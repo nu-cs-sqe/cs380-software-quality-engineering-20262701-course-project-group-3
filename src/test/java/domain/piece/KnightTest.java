@@ -184,4 +184,38 @@ public class KnightTest {
         assertEquals(8, destinations.size());
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC10_AdjacentPiecesDoNotBlockMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Knight knight = new Knight(WHITE);
+        board.setPiece(from, knight);
+
+        // Surround the knight with friendly and enemy pieces
+        board.setPiece(new Location(2, 3), new Pawn(WHITE));
+        board.setPiece(new Location(4, 3), new Pawn(BLACK));
+        board.setPiece(new Location(3, 2), new Pawn(WHITE));
+        board.setPiece(new Location(3, 4), new Pawn(BLACK));
+        board.setPiece(new Location(2, 2), new Pawn(WHITE));
+        board.setPiece(new Location(2, 4), new Pawn(BLACK));
+        board.setPiece(new Location(4, 2), new Pawn(WHITE));
+        board.setPiece(new Location(4, 4), new Pawn(BLACK));
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify all eight destinations remain available
+        assertEquals(8, destinations.size());
+
+        assertTrue(destinations.contains(new Location(5, 4)));
+        assertTrue(destinations.contains(new Location(5, 2)));
+        assertTrue(destinations.contains(new Location(4, 1)));
+        assertTrue(destinations.contains(new Location(2, 1)));
+        assertTrue(destinations.contains(new Location(1, 2)));
+        assertTrue(destinations.contains(new Location(1, 4)));
+        assertTrue(destinations.contains(new Location(4, 5)));
+        assertTrue(destinations.contains(new Location(2, 5)));
+    }
+
+
 }
