@@ -369,4 +369,29 @@ public class KnightTest {
         assertTrue(destinations.contains(enemy8));
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC15_BoardRemainsUnchanged() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Knight knight = new Knight(WHITE);
+        board.setPiece(from, knight);
+
+        // Add pieces to make the board state more meaningful
+        board.setPiece(new Location(1, 2), new Pawn(WHITE));
+        board.setPiece(new Location(5, 5), new Pawn(BLACK));
+
+        // Capture the board state before calling the method
+        Piece[][] before = board.getSnapshot();
+
+        knight.getPseudoLegalDestinations(board, from);
+
+        // Capture the board state after calling the method
+        Piece[][] after = board.getSnapshot();
+
+        // Verify that every row of the board remains unchanged
+        for (int row = 0; row < 8; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+    }
 }
