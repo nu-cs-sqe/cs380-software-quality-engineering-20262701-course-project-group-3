@@ -104,4 +104,22 @@ public class KnightTest {
         assertTrue(destinations.contains(new Location(2, 5)));
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC06_KnightInCorner() {
+        Board board = new Board(false);
+        Location from = new Location(0, 0);
+
+        Knight knight = new Knight(WHITE);
+        board.setPiece(from, knight);
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly two destinations are returned
+        assertEquals(2, destinations.size());
+
+        // Verify the knight can move to b6 and c7
+        assertTrue(destinations.contains(new Location(2, 1)));
+        assertTrue(destinations.contains(new Location(1, 2)));
+    }
+
 }
