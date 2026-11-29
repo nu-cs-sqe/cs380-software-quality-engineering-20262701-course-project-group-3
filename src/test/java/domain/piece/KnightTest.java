@@ -217,5 +217,37 @@ public class KnightTest {
         assertTrue(destinations.contains(new Location(2, 5)));
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC11_MultipleFriendlyPiecesOccupyDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
 
+        Knight knight = new Knight(WHITE);
+
+        // Place friendly pieces on three valid destinations
+        Location friendly1 = new Location(5, 4);
+        Location friendly2 = new Location(5, 2);
+        Location friendly3 = new Location(4, 1);
+
+        board.setPiece(from, knight);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify all three friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+
+        // Verify the remaining five destinations are included
+        assertEquals(5, destinations.size());
+
+        assertTrue(destinations.contains(new Location(2, 1)));
+        assertTrue(destinations.contains(new Location(1, 2)));
+        assertTrue(destinations.contains(new Location(1, 4)));
+        assertTrue(destinations.contains(new Location(4, 5)));
+        assertTrue(destinations.contains(new Location(2, 5)));
+    }
 }
