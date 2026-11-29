@@ -29,4 +29,23 @@ public class KnightTest {
         assertTrue(destinations.contains(new Location(5, 2)));
     }
 
+
+    @Test
+    void getPseudoLegalDestinationsTC02_WhiteKnightAtG1() {
+        Board board = new Board(true);
+        Location from = new Location(7, 6);
+
+        Knight knight = (Knight) board.getPiece(from);
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly two destinations are returned
+        assertEquals(2, destinations.size());
+
+        // Verify the knight can move to f3 and h3
+        assertTrue(destinations.contains(new Location(5, 5)));
+        assertTrue(destinations.contains(new Location(5, 7)));
+    }
+
+
 }
