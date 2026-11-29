@@ -3,10 +3,10 @@ package domain.piece;
 import domain.Board;
 import domain.Location;
 import org.junit.jupiter.api.Test;
+import static domain.piece.PieceColor.BLACK;
+import static domain.piece.PieceColor.WHITE;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -78,6 +78,30 @@ public class KnightTest {
         // Verify the knight can move to f6 and h6
         assertTrue(destinations.contains(new Location(2, 5)));
         assertTrue(destinations.contains(new Location(2, 7)));
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC05_KnightInCenterOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Knight knight = new Knight(WHITE);
+        board.setPiece(from, knight);
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly eight destinations are returned
+        assertEquals(8, destinations.size());
+
+        // Verify all eight valid destinations
+        assertTrue(destinations.contains(new Location(5, 4)));
+        assertTrue(destinations.contains(new Location(5, 2)));
+        assertTrue(destinations.contains(new Location(4, 1)));
+        assertTrue(destinations.contains(new Location(2, 1)));
+        assertTrue(destinations.contains(new Location(1, 2)));
+        assertTrue(destinations.contains(new Location(1, 4)));
+        assertTrue(destinations.contains(new Location(4, 5)));
+        assertTrue(destinations.contains(new Location(2, 5)));
     }
 
 }
