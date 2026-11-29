@@ -163,7 +163,25 @@ public class KnightTest {
         assertEquals(7, destinations.size());
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC09_EnemyPieceOccupiesDestination() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location enemyPieceLocation = new Location(1, 2);
 
+        Knight knight = new Knight(WHITE);
+        Pawn enemyPawn = new Pawn(BLACK);
 
+        board.setPiece(from, knight);
+        board.setPiece(enemyPieceLocation, enemyPawn);
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify the enemy-occupied destination is included
+        assertTrue(destinations.contains(enemyPieceLocation));
+
+        // Verify all eight destinations are returned, including the capture
+        assertEquals(8, destinations.size());
+    }
 
 }
