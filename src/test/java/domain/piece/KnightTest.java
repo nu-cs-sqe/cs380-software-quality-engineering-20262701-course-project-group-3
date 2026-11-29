@@ -284,4 +284,89 @@ public class KnightTest {
         assertTrue(destinations.contains(new Location(4, 5)));
         assertTrue(destinations.contains(new Location(2, 5)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC13_MultipleFriendlyPiecesOccupyAllDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Knight knight = new Knight(WHITE);
+
+        // Place friendly pieces on eight valid destinations
+        Location friendly1 = new Location(5, 4);
+        Location friendly2 = new Location(5, 2);
+        Location friendly3 = new Location(4, 1);
+        Location friendly4 = new Location(2, 1);
+        Location friendly5 = new Location(1, 2);
+        Location friendly6 = new Location(1, 4);
+        Location friendly7 = new Location(4, 5);
+        Location friendly8 = new Location(2, 5);
+
+        board.setPiece(from, knight);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+        board.setPiece(friendly4, new Pawn(WHITE));
+        board.setPiece(friendly5, new Pawn(WHITE));
+        board.setPiece(friendly6, new Pawn(WHITE));
+        board.setPiece(friendly7, new Pawn(WHITE));
+        board.setPiece(friendly8, new Pawn(WHITE));
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify all eight friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+        assertFalse(destinations.contains(friendly4));
+        assertFalse(destinations.contains(friendly5));
+        assertFalse(destinations.contains(friendly6));
+        assertFalse(destinations.contains(friendly7));
+        assertFalse(destinations.contains(friendly8));
+
+        // Verify no destinations are included
+        assertEquals(0, destinations.size());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC14_MultipleEnemyPiecesOccupyAllDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Knight knight = new Knight(WHITE);
+
+        // Place friendly pieces on eight valid destinations
+        Location enemy1 = new Location(5, 4);
+        Location enemy2 = new Location(5, 2);
+        Location enemy3 = new Location(4, 1);
+        Location enemy4 = new Location(2, 1);
+        Location enemy5 = new Location(1, 2);
+        Location enemy6 = new Location(1, 4);
+        Location enemy7 = new Location(4, 5);
+        Location enemy8 = new Location(2, 5);
+
+        board.setPiece(from, knight);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+        board.setPiece(enemy4, new Pawn(BLACK));
+        board.setPiece(enemy5, new Pawn(BLACK));
+        board.setPiece(enemy6, new Pawn(BLACK));
+        board.setPiece(enemy7, new Pawn(BLACK));
+        board.setPiece(enemy8, new Pawn(BLACK));
+
+        List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
+
+        // Verify all eight enemy-occupied destinations are included
+        assertEquals(8, destinations.size());
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+        assertTrue(destinations.contains(enemy4));
+        assertTrue(destinations.contains(enemy5));
+        assertTrue(destinations.contains(enemy6));
+        assertTrue(destinations.contains(enemy7));
+        assertTrue(destinations.contains(enemy8));
+    }
+
 }
