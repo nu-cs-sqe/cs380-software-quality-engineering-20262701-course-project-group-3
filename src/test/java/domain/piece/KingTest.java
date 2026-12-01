@@ -1,0 +1,69 @@
+package domain.piece;
+
+import domain.Board;
+import domain.Location;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class KingTest {
+
+    @Test
+    void getPseudoLegalDestinationsTC01_WhiteKingAtE1() {
+        Board board = new Board(true);
+        Location from = new Location(7, 4);
+
+        King king = (King) board.getPiece(from);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC02_BlackKingAtE8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 4);
+
+        King king = (King) board.getPiece(from);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC03_BoardRemainsUnchanged() {
+        Board board = new Board(true);
+
+        // Capture the board state before calling the methods
+        Piece[][] before = board.getSnapshot();
+
+        // Call the method for the White king
+        Location whiteKingLocation = new Location(7, 4);
+        King whiteKing = (King) board.getPiece(whiteKingLocation);
+
+        whiteKing.getPseudoLegalDestinations(board, whiteKingLocation);
+
+        // Call the method for the Black king
+        Location blackKingLocation = new Location(0, 4);
+        King blackKing = (King) board.getPiece(blackKingLocation);
+
+        blackKing.getPseudoLegalDestinations(board, blackKingLocation);
+
+        // Capture the board state after calling the methods
+        Piece[][] after = board.getSnapshot();
+
+        // Verify that every row of the board remains unchanged
+        for (int row = 0; row < 8; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+    }
+
+}

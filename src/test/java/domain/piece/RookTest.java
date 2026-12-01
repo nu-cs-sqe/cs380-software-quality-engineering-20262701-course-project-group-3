@@ -1,0 +1,105 @@
+package domain.piece;
+
+import domain.Board;
+import domain.Location;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class RookTest {
+
+    @Test
+    void getPseudoLegalDestinationsTC01_WhiteRookAtA1() {
+        Board board = new Board(true);
+        Location from = new Location(7, 0);
+
+        Rook rook = (Rook) board.getPiece(from);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC02_WhiteRookAtH1() {
+        Board board = new Board(true);
+        Location from = new Location(7, 7);
+
+        Rook rook = (Rook) board.getPiece(from);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC03_BlackRookAtA8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 0);
+
+        Rook rook = (Rook) board.getPiece(from);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC04_BlackRookAtH8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 7);
+
+        Rook rook = (Rook) board.getPiece(from);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC05_BoardRemainsUnchanged() {
+        Board board = new Board(true);
+
+        // Capture the board state before calling the methods
+        Piece[][] before = board.getSnapshot();
+
+        // Call the method for both White rooks
+        Location whiteRook1 = new Location(7, 0);
+        Location whiteRook2 = new Location(7, 7);
+
+        Rook rook1 = (Rook) board.getPiece(whiteRook1);
+        Rook rook2 = (Rook) board.getPiece(whiteRook2);
+
+        rook1.getPseudoLegalDestinations(board, whiteRook1);
+        rook2.getPseudoLegalDestinations(board, whiteRook2);
+
+        // Call the method for both Black rooks
+        Location blackRook1 = new Location(0, 0);
+        Location blackRook2 = new Location(0, 7);
+
+        Rook rook3 = (Rook) board.getPiece(blackRook1);
+        Rook rook4 = (Rook) board.getPiece(blackRook2);
+
+        rook3.getPseudoLegalDestinations(board, blackRook1);
+        rook4.getPseudoLegalDestinations(board, blackRook2);
+
+        // Capture the board state after calling the methods
+        Piece[][] after = board.getSnapshot();
+
+        // Verify that every row of the board remains unchanged
+        for (int row = 0; row < 8; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+    }
+
+}
