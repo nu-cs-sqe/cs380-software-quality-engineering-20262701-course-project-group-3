@@ -52,4 +52,18 @@ public class BishopTest {
         assertNotNull(destinations);
         assertTrue(destinations.isEmpty());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC04_BlackBishopAtF8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 5);
+
+        Bishop bishop = (Bishop) board.getPiece(from);
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
 }
