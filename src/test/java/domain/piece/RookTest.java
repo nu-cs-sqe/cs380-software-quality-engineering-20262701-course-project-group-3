@@ -53,4 +53,17 @@ public class RookTest {
         assertTrue(destinations.isEmpty());
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC04_BlackRookAtH8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 7);
+
+        Rook rook = (Rook) board.getPiece(from);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
 }
