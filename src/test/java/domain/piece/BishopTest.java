@@ -26,9 +26,23 @@ public class BishopTest {
     }
 
     @Test
-    void getPseudoLegalDestinationsTC01_WhiteBishopAtF1() {
+    void getPseudoLegalDestinationsTC02_WhiteBishopAtF1() {
         Board board = new Board(true);
         Location from = new Location(7, 5);
+
+        Bishop bishop = (Bishop) board.getPiece(from);
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC03_BlackBishopAtC8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 2);
 
         Bishop bishop = (Bishop) board.getPiece(from);
 
