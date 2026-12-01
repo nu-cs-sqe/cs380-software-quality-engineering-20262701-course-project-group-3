@@ -24,4 +24,18 @@ public class QueenTest {
         assertTrue(destinations.isEmpty());
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC02_BlackQueenAtD8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 3);
+
+        Queen queen = (Queen) board.getPiece(from);
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
 }
