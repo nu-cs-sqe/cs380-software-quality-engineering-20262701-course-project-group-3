@@ -24,4 +24,18 @@ public class KingTest {
         assertTrue(destinations.isEmpty());
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC02_BlackKingAtE8() {
+        Board board = new Board(true);
+        Location from = new Location(0, 4);
+
+        King king = (King) board.getPiece(from);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertNotNull(destinations);
+        assertTrue(destinations.isEmpty());
+    }
+
 }
