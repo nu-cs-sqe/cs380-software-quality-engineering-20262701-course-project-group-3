@@ -17,7 +17,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnOffStartingRank_ReturnsOneForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
 
         assertDestinations(pawn, board, "e4", "e5");
@@ -25,7 +25,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnOffStartingRank_ReturnsOneForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e5", PieceColor.BLACK);
 
         assertDestinations(pawn, board, "e5", "e4");
@@ -33,7 +33,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnOnStartingRank_ReturnsTwoForwardSquares() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e2", PieceColor.WHITE);
 
         assertDestinations(pawn, board, "e2", "e3", "e4");
@@ -41,7 +41,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnOnStartingRank_ReturnsTwoForwardSquares() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e7", PieceColor.BLACK);
 
         assertDestinations(pawn, board, "e7", "e6", "e5");
@@ -49,7 +49,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnPastStartingRank_ReturnsOneForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e3", PieceColor.WHITE);
 
         assertDestinations(pawn, board, "e3", "e4");
@@ -57,7 +57,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnPastStartingRank_ReturnsOneForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e6", PieceColor.BLACK);
 
         assertDestinations(pawn, board, "e6", "e5");
@@ -65,7 +65,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnFirstSquareBlocked_ReturnsNoDestinations() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e2", PieceColor.WHITE);
 
         board.setPiece(location("e3"), new Knight(PieceColor.WHITE));
@@ -75,7 +75,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnSecondSquareBlocked_ReturnsOnlyFirstSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e2", PieceColor.WHITE);
 
         board.setPiece(location("e4"), new Rook(PieceColor.BLACK));
@@ -85,7 +85,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnFirstSquareBlocked_ReturnsNoDestinations() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e7", PieceColor.BLACK);
 
         board.setPiece(location("e6"), new Knight(PieceColor.WHITE));
@@ -95,7 +95,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnSecondSquareBlocked_ReturnsOnlyFirstSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e7", PieceColor.BLACK);
 
         board.setPiece(location("e5"), new Rook(PieceColor.BLACK));
@@ -105,7 +105,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhiteLeftEnemyRightFriendly_IncludesOnlyLeftCapture() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
         board.setPiece(location("d5"), new Knight(PieceColor.BLACK));
         board.setPiece(location("f5"), new Bishop(PieceColor.WHITE));
@@ -115,7 +115,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhiteRightEnemyLeftFriendly_IncludesOnlyRightCapture() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
         board.setPiece(location("d5"), new Knight(PieceColor.WHITE));
         board.setPiece(location("f5"), new Bishop(PieceColor.BLACK));
@@ -125,7 +125,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhiteBothDiagonalEnemies_IncludesBothCaptures() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
         board.setPiece(location("d5"), new Knight(PieceColor.BLACK));
         board.setPiece(location("f5"), new Bishop(PieceColor.BLACK));
@@ -135,7 +135,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackLeftEnemyRightFriendly_IncludesOnlyLeftCapture() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e5", PieceColor.BLACK);
         board.setPiece(location("d4"), new Knight(PieceColor.WHITE));
         board.setPiece(location("f4"), new Bishop(PieceColor.BLACK));
@@ -145,7 +145,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackRightEnemyLeftFriendly_IncludesOnlyRightCapture() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e5", PieceColor.BLACK);
         board.setPiece(location("d4"), new Knight(PieceColor.BLACK));
         board.setPiece(location("f4"), new Bishop(PieceColor.WHITE));
@@ -155,7 +155,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_ForwardBlockedBothCapturesAvailable_ReturnsOnlyCaptures() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e5", PieceColor.BLACK);
         board.setPiece(location("e4"), new Rook(PieceColor.WHITE));
         board.setPiece(location("d4"), new Knight(PieceColor.WHITE));
@@ -166,7 +166,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhiteStartingRankWithTwoCaptures_ReturnsFourMoves() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e2", PieceColor.WHITE);
         board.setPiece(location("d3"), new Knight(PieceColor.BLACK));
         board.setPiece(location("f3"), new Bishop(PieceColor.BLACK));
@@ -176,7 +176,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackStartingRankWithTwoCaptures_ReturnsFourMoves() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e7", PieceColor.BLACK);
         board.setPiece(location("d6"), new Knight(PieceColor.WHITE));
         board.setPiece(location("f6"), new Bishop(PieceColor.WHITE));
@@ -186,7 +186,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnOnLeftFile_ExcludesOffBoardDiagonal() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "a4", PieceColor.WHITE);
         board.setPiece(location("b5"), new Knight(PieceColor.BLACK));
 
@@ -195,7 +195,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnOnRightFile_ExcludesOffBoardDiagonal() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "h4", PieceColor.WHITE);
         board.setPiece(location("g5"), new Knight(PieceColor.BLACK));
 
@@ -204,7 +204,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnOnLeftFile_ExcludesOffBoardDiagonal() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "a5", PieceColor.BLACK);
         board.setPiece(location("b4"), new Knight(PieceColor.WHITE));
 
@@ -213,7 +213,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnOnRightFile_ExcludesOffBoardDiagonal() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "h5", PieceColor.BLACK);
         board.setPiece(location("g4"), new Knight(PieceColor.WHITE));
 
@@ -222,7 +222,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnBeforePromotion_ReturnsFinalRankSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "a7", PieceColor.WHITE);
 
         assertDestinations(pawn, board, "a7", "a8");
@@ -230,7 +230,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnBeforePromotion_ReturnsFinalRankSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "h2", PieceColor.BLACK);
 
         assertDestinations(pawn, board, "h2", "h1");
@@ -238,7 +238,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnOnFinalRank_ReturnsNoDestinations() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "a8", PieceColor.WHITE);
 
         assertDestinations(pawn, board, "a8");
@@ -246,7 +246,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnOnFinalRank_ReturnsNoDestinations() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "h1", PieceColor.BLACK);
 
         assertDestinations(pawn, board, "h1");
@@ -254,7 +254,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_WhitePawnWithBackwardAndSidewaysEnemies_ReturnsOnlyForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
 
         for (String square : List.of("d3", "e3", "f3", "d4", "f4")) {
@@ -266,7 +266,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_BlackPawnWithBackwardAndSidewaysEnemies_ReturnsOnlyForwardSquare() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e5", PieceColor.BLACK);
 
         for (String square : List.of("d6", "e6", "f6", "d5", "f5")) {
@@ -278,7 +278,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_StandardStartingBoard_ReturnsTwoMovesForEveryPawn() {
-        Board board = new Board();
+        Board board = new Board(true);
         Piece[][] originalPieces = captureBoardReferences(board);
 
         for (int column = 0; column < 8; column++) {
@@ -299,7 +299,7 @@ public class PawnTest {
 
     @Test
     void getPseudoLegalDestinations_RepeatedCalls_DoesNotModifyBoard() {
-        Board board = Board.emptyBoard();
+        Board board = new Board(false);
         Pawn pawn = placePawn(board, "e4", PieceColor.WHITE);
 
         board.setPiece(location("d5"), new Knight(PieceColor.BLACK));
