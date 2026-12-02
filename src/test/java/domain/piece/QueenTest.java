@@ -15,8 +15,9 @@ public class QueenTest {
         Board board = new Board(true);
         Location from = new Location(7, 3);
 
-        Queen queen = (Queen) board.getPiece(from);
+        Queen queen = (Queen) board.getPiece(from).orElse(null);
 
+        assertNotNull(queen);
         List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -29,8 +30,9 @@ public class QueenTest {
         Board board = new Board(true);
         Location from = new Location(0, 3);
 
-        Queen queen = (Queen) board.getPiece(from);
+        Queen queen = (Queen) board.getPiece(from).orElse(null);
 
+        assertNotNull(queen);
         List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -47,14 +49,16 @@ public class QueenTest {
 
         // Call the method for the White queen
         Location whiteQueenLocation = new Location(7, 3);
-        Queen whiteQueen = (Queen) board.getPiece(whiteQueenLocation);
+        Queen whiteQueen = (Queen) board.getPiece(whiteQueenLocation).orElse(null);
 
+        assertNotNull(whiteQueen);
         whiteQueen.getPseudoLegalDestinations(board, whiteQueenLocation);
 
         // Call the method for the Black queen
         Location blackQueenLocation = new Location(0, 3);
-        Queen blackQueen = (Queen) board.getPiece(blackQueenLocation);
+        Queen blackQueen = (Queen) board.getPiece(blackQueenLocation).orElse(null);
 
+        assertNotNull(blackQueen);
         blackQueen.getPseudoLegalDestinations(board, blackQueenLocation);
 
         // Capture the board state after calling the methods

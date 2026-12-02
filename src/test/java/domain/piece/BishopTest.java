@@ -14,8 +14,9 @@ public class BishopTest {
         Board board = new Board(true);
         Location from = new Location(7, 2);
 
-        Bishop bishop = (Bishop) board.getPiece(from);
+        Bishop bishop = (Bishop) board.getPiece(from).orElse(null);
 
+        assertNotNull(bishop);
         List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -28,8 +29,9 @@ public class BishopTest {
         Board board = new Board(true);
         Location from = new Location(7, 5);
 
-        Bishop bishop = (Bishop) board.getPiece(from);
+        Bishop bishop = (Bishop) board.getPiece(from).orElse(null);
 
+        assertNotNull(bishop);
         List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -42,8 +44,9 @@ public class BishopTest {
         Board board = new Board(true);
         Location from = new Location(0, 2);
 
-        Bishop bishop = (Bishop) board.getPiece(from);
+        Bishop bishop = (Bishop) board.getPiece(from).orElse(null);
 
+        assertNotNull(bishop);
         List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -56,8 +59,9 @@ public class BishopTest {
         Board board = new Board(true);
         Location from = new Location(0, 5);
 
-        Bishop bishop = (Bishop) board.getPiece(from);
+        Bishop bishop = (Bishop) board.getPiece(from).orElse(null);
 
+        assertNotNull(bishop);
         List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -76,20 +80,24 @@ public class BishopTest {
         Location whiteBishop1 = new Location(7, 2);
         Location whiteBishop2 = new Location(7, 5);
 
-        Bishop bishop1 = (Bishop) board.getPiece(whiteBishop1);
-        Bishop bishop2 = (Bishop) board.getPiece(whiteBishop2);
+        Bishop bishop1 = (Bishop) board.getPiece(whiteBishop1).orElse(null);
+        Bishop bishop2 = (Bishop) board.getPiece(whiteBishop2).orElse(null);
 
+        assertNotNull(bishop1);
         bishop1.getPseudoLegalDestinations(board, whiteBishop1);
+        assertNotNull(bishop2);
         bishop2.getPseudoLegalDestinations(board, whiteBishop2);
 
         // Call the method for both Black bishops
         Location blackBishop1 = new Location(0, 2);
         Location blackBishop2 = new Location(0, 5);
 
-        Bishop bishop3 = (Bishop) board.getPiece(blackBishop1);
-        Bishop bishop4 = (Bishop) board.getPiece(blackBishop2);
+        Bishop bishop3 = (Bishop) board.getPiece(blackBishop1).orElse(null);
+        Bishop bishop4 = (Bishop) board.getPiece(blackBishop2).orElse(null);
 
+        assertNotNull(bishop3);
         bishop3.getPseudoLegalDestinations(board, blackBishop1);
+        assertNotNull(bishop4);
         bishop4.getPseudoLegalDestinations(board, blackBishop2);
 
         // Capture the board state after calling the methods

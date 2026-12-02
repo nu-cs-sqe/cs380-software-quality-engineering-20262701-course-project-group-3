@@ -10,7 +10,6 @@ import domain.piece.King;
 import domain.state.Move;
 import domain.state.MoveType;
 
-import java.util.Objects;
 import java.util.Optional;
 
 import static domain.piece.PieceColor.BLACK;
@@ -81,8 +80,8 @@ public class Board {
         pieces[location.getX()][location.getY()] = piece;
     }
 
-    public Piece getPiece(Location location) {
-        return pieces[location.getX()][location.getY()];
+    public Optional<Piece> getPiece(Location location) {
+        return Optional.ofNullable(pieces[location.getX()][location.getY()]);
     }
 
     public Board copy() {
@@ -114,17 +113,16 @@ public class Board {
             throw new UnsupportedOperationException("Promotion is not supported yet");
         }
 
-        Piece movedPiece = Optional.ofNullable(getPiece(move.getFrom()))
-            .orElseThrow(() -> new IllegalStateException("Piece must exist on the board"));
+        Piece movedPiece = getPiece(move.getFrom())
+                .orElseThrow(() -> new IllegalStateException("Piece must exist on the board"));
 
         if (!movedPiece.equals(move.getMovedPiece())) {
             throw new IllegalArgumentException("Moved pieces do not match");
         }
 
-        Piece capturedPiece = getPiece(move.getTo());
-        Piece moveCapturedPiece = move.getCapturedPiece().orElse(null);
+        Optional<Piece> capturedPiece = getPiece(move.getTo());
 
-        if (!Objects.equals(capturedPiece, moveCapturedPiece)) {
+        if (!capturedPiece.equals(move.getCapturedPiece())) {
             throw new IllegalArgumentException("Captured pieces do not match");
         }
 

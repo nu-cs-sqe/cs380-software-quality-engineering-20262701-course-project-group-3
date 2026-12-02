@@ -158,7 +158,7 @@ public class BoardTest {
 
         board.setPiece(location, pawn);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Pawn.class, retrievedPiece);
         assertEquals(WHITE, retrievedPiece.getColor());
@@ -169,7 +169,7 @@ public class BoardTest {
         Board board = new Board(false);
         Location location = new Location(4, 4);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertNull(retrievedPiece);
     }
@@ -182,7 +182,7 @@ public class BoardTest {
 
         board.setPiece(location, rook);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Rook.class, retrievedPiece);
         assertEquals(WHITE, retrievedPiece.getColor());
@@ -196,7 +196,7 @@ public class BoardTest {
 
         board.setPiece(location, knight);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Knight.class, retrievedPiece);
         assertEquals(BLACK, retrievedPiece.getColor());
@@ -213,7 +213,7 @@ public class BoardTest {
         board.setPiece(location, firstPiece);
         board.setPiece(location, secondPiece);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Rook.class, retrievedPiece);
         assertEquals(BLACK, retrievedPiece.getColor());
@@ -313,7 +313,7 @@ public class BoardTest {
         snapshot[4][4] = new Rook(BLACK);
 
         // Verify the original board remains unchanged
-        Piece originalPiece = board.getPiece(location);
+        Piece originalPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Pawn.class, originalPiece);
         assertEquals(WHITE, originalPiece.getColor());
@@ -332,7 +332,7 @@ public class BoardTest {
 
         // Verify the snapshot contains a copy, not the original object
         Piece snapshotPiece = snapshot[4][4];
-        Piece originalPiece = board.getPiece(location);
+        Piece originalPiece = board.getPiece(location).orElse(null);
 
         assertNotSame(originalPiece, snapshotPiece);
         assertInstanceOf(Pawn.class, snapshotPiece);
@@ -396,11 +396,11 @@ public class BoardTest {
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
-        assertNull(board.getPiece(pawnStart));
-        assertInstanceOf(Pawn.class, board.getPiece(pawnEnd));
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertInstanceOf(Pawn.class, board.getPiece(pawnEnd).orElse(null));
 
-        assertInstanceOf(Pawn.class, boardCopy.getPiece(pawnStart));
-        assertNull(boardCopy.getPiece(pawnEnd));
+        assertInstanceOf(Pawn.class, boardCopy.getPiece(pawnStart).orElse(null));
+        assertNull(boardCopy.getPiece(pawnEnd).orElse(null));
     }
 
     @Test
@@ -430,8 +430,8 @@ public class BoardTest {
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
-        assertNull(board.getPiece(pawnStart));
-        assertSame(pawn, board.getPiece(pawnEnd));
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertSame(pawn, board.getPiece(pawnEnd).orElse(null));
     }
 
     @Test
@@ -445,8 +445,8 @@ public class BoardTest {
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
-        assertNull(board.getPiece(pawnStart));
-        assertSame(pawn, board.getPiece(pawnEnd));
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertSame(pawn, board.getPiece(pawnEnd).orElse(null));
     }
 
     @Test
@@ -463,8 +463,8 @@ public class BoardTest {
         Move move = new Move(whitePawnStart, whitePawnEnd, whitePawn, blackPawn, null, MoveType.NORMAL);
         board.applyMove(move);
 
-        assertNull(board.getPiece(whitePawnStart));
-        assertSame(whitePawn, board.getPiece(whitePawnEnd));
+        assertNull(board.getPiece(whitePawnStart).orElse(null));
+        assertSame(whitePawn, board.getPiece(whitePawnEnd).orElse(null));
     }
 
     @Test

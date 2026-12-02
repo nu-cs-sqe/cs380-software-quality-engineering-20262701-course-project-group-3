@@ -5,6 +5,7 @@ import domain.Location;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class Knight extends Piece {
     public Knight(PieceColor color) {
@@ -37,10 +38,10 @@ public class Knight extends Piece {
             }
 
             Location destination = new Location(row, col);
-            Piece target = board.getPiece(destination);
+            Optional<Piece> target = board.getPiece(destination);
 
             // Allow empty squares and enemy pieces
-            if (target == null || target.getColor() != this.getColor()) {
+            if (target.isEmpty() || target.get().getColor() != this.getColor()) {
                 destinations.add(destination);
             }
         }
