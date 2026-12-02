@@ -80,7 +80,7 @@
 |--------------------------------------------------|---------------------------------------------------------------------------------|--------------------------------------------------|--------------|
 | TC01: White bishop attacks diagonally            | Place a White bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅           |
 | TC02: White bishop does not attack target square | Place a White bishop on a square that is not diagonally aligned with the target | Returns `false`                                  | ✅           |
-| TC03: Black bishop attacks diagonally            | Place a Black bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally |              |
+| TC03: Black bishop attacks diagonally            | Place a Black bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅           |
 | TC04: Black bishop does not attack target square | Place a Black bishop on a square that is not diagonally aligned with the target | Returns `false`                                  |              |
 
 ### Method under test: `attackedByRook(Location square, Color attackerColor)`
