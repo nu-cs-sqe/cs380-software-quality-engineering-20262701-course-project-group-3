@@ -7,6 +7,7 @@ import domain.piece.Rook;
 import domain.piece.Bishop;
 import domain.piece.Queen;
 import domain.piece.King;
+import domain.piece.PieceColor;
 
 import java.util.Optional;
 
