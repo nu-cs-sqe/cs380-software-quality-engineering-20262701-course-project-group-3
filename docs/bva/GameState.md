@@ -1,5 +1,5 @@
 # BVA Analysis for GameState
-# Author: Sebastian Pacheco
+# Author: Sebastian Pacheco, Raymond Gu
 
 **Scope:** GameState initialization, player naming, and initial game state. Turn switching, move recording, captures, and game completion will be implemented in later features.
 
@@ -21,6 +21,24 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC05: Initial move history    | Create a new GameState  | Move history is empty                                    | :white_check_mark: |
 | TC06: Initial captured pieces | Create a new GameState  | White and Black have zero captures for every `PieceType` | :white_check_mark: |
 
+### Method under test: `leavesKingAttacked(Board board, Color mover, Move move)`
+
+| Test case                               | System under test                                                                                      | Expected output                                                            | Implemented? |
+|-----------------------------------------|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
+| TC01: Move leaves king attacked         | Simulate a move that exposes the mover's king to an opposing pawn or knight                            | Returns `true` because the mover's king is attacked after the move         | ✅           |
+| TC02: Move does not leave king attacked | Simulate a move that does not leave the mover's king attacked                                          | Returns `false`                                                            | ✅           |
+| TC03: Original board remains unchanged  | Capture a snapshot of the board, call `leavesKingAttacked()`, and compare the original board afterward | The original board remains unchanged because the move is applied to a copy | ✅           |
+
+### Method under test: `filterLegal(Board board, Color mover, List<Move> candidates)`
+
+| Test case                                    | System under test                                                                                   | Expected output                                                                         | Implemented? |
+|----------------------------------------------|-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|--------------|
+| TC01: Filter a single illegal move           | Provide a candidate list containing one move that leaves the mover's king attacked                  | Returns an empty list because the move is illegal                                       | ✅           |
+| TC02: Filter multiple candidate moves        | Provide a candidate list containing both legal and illegal moves                                    | Returns a new list containing only the legal moves                                      | ✅           |
+| TC03: No candidate moves leave king attacked | Provide a candidate list containing only legal moves                                                | Returns all candidate moves                                                             | ✅           |
+| TC04: Starting position legal moves          | Call `filterLegal()` with all pseudo-legal moves for White from the standard starting position      | Returns all 20 legal moves                                                              | ✅           |
+| TC05: Original board remains unchanged       | Capture a snapshot of the board, call `filterLegal()`, and compare the board afterward              | The original board's piece positions remain unchanged                                   | ✅           |
+| TC06: Candidate list remains unchanged       | Capture a copy of the candidate list, call `filterLegal()`, and compare the original list afterward | The original candidate list remains unchanged, and the returned list is a separate list | ✅           |
 ### Method under test: `createMove()`
 
 |                                    | System under test                                           | Expected output                                                                                     | Implemented?       |

@@ -6,10 +6,10 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class GameState {
     private final String whitePlayerName;
@@ -54,6 +54,55 @@ public class GameState {
             default:
                 throw new IllegalArgumentException("Invalid piece color");
         }
+    }
+
+    public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
+        Board simulatedBoard = new Board(false);
+
+        // Copy the original board
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location location = new Location(row, col);
+                Piece piece = board.getPiece(location).orElse(null);
+
+                if (piece != null) {
+                    simulatedBoard.setPiece(location, piece);
+                }
+            }
+        }
+
+        // Remove the piece from its original position
+        simulatedBoard.setPiece(move.getFrom(), null);
+
+        // Handle en passant captures
+        if (move.getMoveType() == MoveType.EN_PASSANT) {
+            Location capturedLocation = move.getCapturedLocation()
+                    .orElseThrow(() ->
+                            new IllegalArgumentException(
+                                    "En passant requires a captured location"));
+
+            simulatedBoard.setPiece(capturedLocation, null);
+        }
+
+        // Place the moved piece at its destination
+        simulatedBoard.setPiece(move.getTo(), move.getMovedPiece());
+
+        // Check whether the mover's king is attacked
+        return simulatedBoard.isKingAttacked(mover);
+    }
+
+    public List<Move> filterLegal(
+            Board board, PieceColor mover, List<Move> candidates) {
+
+        List<Move> legalMoves = new ArrayList<>();
+
+        for (Move move : candidates) {
+            if (!leavesKingAttacked(board, mover, move)) {
+                legalMoves.add(move);
+            }
+        }
+
+        return legalMoves;
     }
 
     public Move createMove(Board board, Location from, Location to) {

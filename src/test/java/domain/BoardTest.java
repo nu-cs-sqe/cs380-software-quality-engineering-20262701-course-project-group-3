@@ -6,6 +6,8 @@ import domain.state.MoveType;
 import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.*;
@@ -340,6 +342,426 @@ public class BoardTest {
     }
 
     @Test
+    void attackedByPawnTC01_WhitePawnAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // White pawns attack toward decreasing row indices
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+
+        assertTrue(board.attackedByPawn(target, WHITE));
+    }
+
+    @Test
+    void attackedByPawnTC02_WhitePawnDoesNotAttackForward() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white pawn directly below the target
+        board.setPiece(new Location(5, 4), new Pawn(WHITE));
+
+        assertFalse(board.attackedByPawn(target, WHITE));
+    }
+
+    @Test
+    void attackedByPawnTC03_BlackPawnAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Black pawns attack toward increasing row indices
+        board.setPiece(new Location(3, 3), new Pawn(BLACK));
+
+        assertTrue(board.attackedByPawn(target, BLACK));
+    }
+
+    @Test
+    void attackedByPawnTC04_BlackPawnDoesNotAttackForward() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black pawn directly above the target
+        board.setPiece(new Location(3, 4), new Pawn(BLACK));
+
+        assertFalse(board.attackedByPawn(target, BLACK));
+    }
+
+    @Test
+    void attackedByKnightTC01_WhiteKnightAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(3, 3);
+
+        // Place a White knight at a valid L-shaped position
+        board.setPiece(new Location(1, 2), new Knight(WHITE));
+
+        assertTrue(board.attackedByKnight(target, WHITE));
+    }
+
+    @Test
+    void attackedByKnightTC02_WhiteKnightDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(3, 3);
+
+        // Place a White knight at a position that is not L-shaped
+        board.setPiece(new Location(1, 1), new Knight(WHITE));
+
+        assertFalse(board.attackedByKnight(target, WHITE));
+    }
+
+    @Test
+    void attackedByKnightTC03_BlackKnightAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(3, 3);
+
+        // Place a Black knight at a valid L-shaped position
+        board.setPiece(new Location(5, 4), new Knight(BLACK));
+
+        assertTrue(board.attackedByKnight(target, BLACK));
+    }
+
+    @Test
+    void attackedByKnightTC04_BlackKnightDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(3, 3);
+
+        // Place a Black knight at a position that is not L-shaped
+        board.setPiece(new Location(5, 5), new Knight(BLACK));
+
+        assertFalse(board.attackedByKnight(target, BLACK));
+    }
+
+    @Test
+    void attackedByKingTC01_WhiteKingAttacksAdjacentSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white king diagonally adjacent to the target
+        board.setPiece(new Location(3, 3), new King(WHITE));
+
+        assertTrue(board.attackedByKing(target, WHITE));
+    }
+
+    @Test
+    void attackedByKingTC02_WhiteKingDoesNotAttackDistantSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white king two squares away from the target
+        board.setPiece(new Location(2, 4), new King(WHITE));
+
+        assertFalse(board.attackedByKing(target, WHITE));
+    }
+
+    @Test
+    void attackedByKingTC03_BlackKingAttacksAdjacentSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black king diagonally adjacent to the target
+        board.setPiece(new Location(5, 5), new King(BLACK));
+
+        assertTrue(board.attackedByKing(target, BLACK));
+    }
+
+    @Test
+    void attackedByKingTC04_BlackKingDoesNotAttackDistantSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black king two squares away from the target
+        board.setPiece(new Location(6, 4), new King(BLACK));
+
+        assertFalse(board.attackedByKing(target, BLACK));
+    }
+
+    @Test
+    void attackedByQueenTC01_WhiteQueenAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white queen along a horizontal path
+        board.setPiece(new Location(4, 1), new Queen(WHITE));
+
+        assertTrue(board.attackedByQueen(target, WHITE));
+    }
+
+    @Test
+    void attackedByQueenTC02_WhiteQueenDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white queen that is not horizontally, vertically, or diagonally aligned
+        board.setPiece(new Location(2, 1), new Queen(WHITE));
+
+        assertFalse(board.attackedByQueen(target, WHITE));
+    }
+
+    @Test
+    void attackedByQueenTC03_BlackQueenAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black queen along a diagonal path
+        board.setPiece(new Location(2, 2), new Queen(BLACK));
+
+        assertTrue(board.attackedByQueen(target, BLACK));
+    }
+
+    @Test
+    void attackedByQueenTC04_BlackQueenDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black queen that is not horizontally, vertically, or diagonally aligned
+        board.setPiece(new Location(1, 2), new Queen(BLACK));
+
+        assertFalse(board.attackedByQueen(target, BLACK));
+    }
+
+    @Test
+    void attackedByBishopTC01_WhiteBishopAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white bishop diagonally from the target
+        board.setPiece(new Location(6, 2), new Bishop(WHITE));
+
+        assertTrue(board.attackedByBishop(target, WHITE));
+    }
+
+    @Test
+    void attackedByBishopTC02_WhiteBishopDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white bishop that is not diagonally aligned
+        board.setPiece(new Location(6, 3), new Bishop(WHITE));
+
+        assertFalse(board.attackedByBishop(target, WHITE));
+    }
+
+    @Test
+    void attackedByBishopTC03_BlackBishopAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black bishop diagonally from the target
+        board.setPiece(new Location(2, 6), new Bishop(BLACK));
+
+        assertTrue(board.attackedByBishop(target, BLACK));
+    }
+
+    @Test
+    void attackedByBishopTC04_BlackBishopDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black bishop that is not diagonally aligned
+        board.setPiece(new Location(2, 5), new Bishop(BLACK));
+
+        assertFalse(board.attackedByBishop(target, BLACK));
+    }
+
+    @Test
+    void attackedByRookTC01_WhiteRookAttacksHorizontally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a White rook on the same row as the target
+        board.setPiece(new Location(4, 1), new Rook(WHITE));
+
+        assertTrue(board.attackedByRook(target, WHITE));
+    }
+
+    @Test
+    void attackedByRookTC02_WhiteRookDoesNotAttackDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a White rook diagonally from the target
+        board.setPiece(new Location(2, 2), new Rook(WHITE));
+
+        assertFalse(board.attackedByRook(target, WHITE));
+    }
+
+    @Test
+    void attackedByRookTC03_BlackRookAttacksVertically() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a Black rook on the same column as the target
+        board.setPiece(new Location(1, 4), new Rook(BLACK));
+
+        assertTrue(board.attackedByRook(target, BLACK));
+    }
+
+    @Test
+    void attackedByRookTC04_BlackRookDoesNotAttackDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a Black rook diagonally from the target
+        board.setPiece(new Location(6, 6), new Rook(BLACK));
+
+        assertFalse(board.attackedByRook(target, BLACK));
+    }
+
+    @Test
+    void isSquareAttackedTC01_SingleAttackingPiece() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white pawn diagonally above the target
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+
+        // Verify the target square is attacked
+        assertTrue(board.isSquareAttacked(target, WHITE));
+    }
+
+    @Test
+    void isSquareAttackedTC02_MultipleAttackingPieces() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place multiple white pieces that attack the target
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+        board.setPiece(new Location(5, 5), new Pawn(WHITE));
+        board.setPiece(new Location(2, 3), new Knight(WHITE));
+
+        // Verify the target square is attacked
+        assertTrue(board.isSquareAttacked(target, WHITE));
+    }
+
+    @Test
+    void isSquareAttackedTC03_NoAttackingPieces() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place white pieces that do not attack the target
+        board.setPiece(new Location(5, 4), new Pawn(WHITE));
+        board.setPiece(new Location(1, 1), new Knight(WHITE));
+
+        // Verify the target square is not attacked
+        assertFalse(board.isSquareAttacked(target, WHITE));
+    }
+
+    @Test
+    void findKingTC01_WhiteKingExistsOnBoard() {
+        Board board = new Board(false);
+        Location kingLocation = new Location(7, 4);
+
+        board.setPiece(kingLocation, new King(WHITE));
+
+        Optional<Location> result = board.findKing(WHITE);
+
+        // Verify the white king's location is returned
+        assertTrue(result.isPresent());
+        assertEquals(kingLocation, result.get());
+    }
+
+    @Test
+    void findKingTC02_BlackKingExistsOnBoard() {
+        Board board = new Board(false);
+        Location kingLocation = new Location(0, 4);
+
+        board.setPiece(kingLocation, new King(BLACK));
+
+        Optional<Location> result = board.findKing(BLACK);
+
+        // Verify the black king's location is returned
+        assertTrue(result.isPresent());
+        assertEquals(kingLocation, result.get());
+    }
+
+    @Test
+    void findKingTC03_WhiteKingDoesNotExistOnBoard() {
+        Board board = new Board(false);
+
+        // Place a black king but no white king
+        board.setPiece(new Location(0, 4), new King(BLACK));
+
+        Optional<Location> result = board.findKing(WHITE);
+
+        // Verify an empty Optional is returned
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findKingTC04_BlackKingDoesNotExistOnBoard() {
+        Board board = new Board(false);
+
+        // Place a white king but no black king
+        board.setPiece(new Location(7, 4), new King(WHITE));
+
+        Optional<Location> result = board.findKing(BLACK);
+
+        // Verify an empty Optional is returned
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void isKingAttackedTC01_WhiteKingIsAttacked() {
+        Board board = new Board(false);
+
+        // Place White king and an attacking Black pawn
+        board.setPiece(new Location(4, 4), new King(WHITE));
+        board.setPiece(new Location(3, 3), new Pawn(BLACK));
+
+        assertTrue(board.isKingAttacked(WHITE));
+    }
+
+    @Test
+    void isKingAttackedTC02_WhiteKingIsNotAttacked() {
+        Board board = new Board(false);
+
+        // Place White king and a Black pawn that does not attack it
+        board.setPiece(new Location(4, 4), new King(WHITE));
+        board.setPiece(new Location(2, 2), new Pawn(BLACK));
+
+        assertFalse(board.isKingAttacked(WHITE));
+    }
+
+    @Test
+    void isKingAttackedTC03_BlackKingIsAttackedByKnight() {
+        Board board = new Board(false);
+
+        // Place Black king and an attacking White knight
+        board.setPiece(new Location(4, 4), new King(BLACK));
+        board.setPiece(new Location(6, 3), new Knight(WHITE));
+
+        assertTrue(board.isKingAttacked(BLACK));
+    }
+
+    @Test
+    void isKingAttackedTC04_BlackKingIsNotAttacked() {
+        Board board = new Board(false);
+
+        // Place Black king and a White pawn that does not attack it
+        board.setPiece(new Location(4, 4), new King(BLACK));
+        board.setPiece(new Location(6, 2), new Pawn(WHITE));
+
+        assertFalse(board.isKingAttacked(BLACK));
+    }
+
+    @Test
+    void isKingAttackedTC05_WhiteKingDoesNotExist() {
+        Board board = new Board(false);
+
+        // Place a Black king but no White king
+        board.setPiece(new Location(0, 4), new King(BLACK));
+
+        assertFalse(board.isKingAttacked(WHITE));
+    }
+
+    @Test
+    void isKingAttackedTC06_BlackKingDoesNotExist() {
+        Board board = new Board(false);
+
+        // Place a White king but no Black king
+        board.setPiece(new Location(7, 4), new King(WHITE));
+
+        assertFalse(board.isKingAttacked(BLACK));
+    }
+
     void copy_StandardBoard() {
         Board board = new Board(true);
         Board boardCopy = board.copy();

@@ -3,17 +3,17 @@ package domain.state;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
-import static org.junit.jupiter.api.Assertions.*;
-
 import domain.Board;
 import domain.Location;
-import domain.piece.Pawn;
-import domain.piece.PieceColor;
-import domain.piece.PieceType;
+import domain.piece.*;
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.easymock.EasyMock;
 
 import java.util.Optional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 class GameStateTest {
 
@@ -57,12 +57,338 @@ class GameStateTest {
         GameState gameState = new GameState("Alice", "Bob");
 
         for (PieceType type : PieceType.values()) {
-            assertEquals(0, gameState.getCapturedPieceCount(PieceColor.WHITE, type));
+            assertEquals(0, gameState.getCapturedPieceCount(WHITE, type));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, type));
         }
     }
 
     @Test
+    void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
+        Board board = new Board(false);
+
+        // Place the White king and Black knight
+        King whiteKing = new King(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(5, 3), blackKnight);
+
+        // Move the White king to a square attacked by the Black knight
+        Move move = new Move(
+                new Location(7, 4),
+                new Location(6, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.leavesKingAttacked(board, WHITE, move));
+    }
+
+    @Test
+    void leavesKingAttackedTC02_MoveDoesNotLeaveKingAttacked() {
+        Board board = new Board(false);
+
+        // Place the White king, White pawn, and Black knight
+        King whiteKing = new King(WHITE);
+        Pawn whitePawn = new Pawn(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+        board.setPiece(new Location(0, 0), blackKnight);
+
+        // Move the White pawn forward without exposing the king
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertFalse(gameState.leavesKingAttacked(board, WHITE, move));
+    }
+
+    @Test
+    void leavesKingAttackedTC03_OriginalBoardRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place the White king, White pawn, Black king, and Black knight
+        King whiteKing = new King(WHITE);
+        Pawn whitePawn = new Pawn(WHITE);
+        King blackKing = new King(BLACK);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(0, 0), blackKnight);
+
+        // Create a normal pawn move
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Capture the board before calling the method
+        Piece[][] before = board.getSnapshot();
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.leavesKingAttacked(board, WHITE, move);
+
+        // Capture the board after calling the method
+        Piece[][] after = board.getSnapshot();
+
+        // Verify that the original board remains unchanged
+        for (int row = 0; row < 8; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+    }
+
+    @Test
+    void filterLegalTC01_FilterSingleIllegalMove() {
+        Board board = new Board(false);
+
+        // Place the White king and an attacking Black knight
+        King whiteKing = new King(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 3), blackKnight);
+
+        // Move the White king onto a square attacked by the Black knight
+        Move illegalMove = new Move(
+                new Location(7, 4),
+                new Location(7, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(illegalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void filterLegalTC02_FilterMultipleCandidateMoves() {
+        Board board = new Board(false);
+
+        // Place the White king, White pawn, and Black knight
+        King whiteKing = new King(WHITE);
+        Pawn whitePawn = new Pawn(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+        board.setPiece(new Location(6, 3), blackKnight);
+
+        // Illegal: White king moves onto a square attacked by the knight
+        Move illegalMove = new Move(
+                new Location(7, 4),
+                new Location(7, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Legal: White pawn moves forward without exposing the king
+        Move legalMove = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(illegalMove, legalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(List.of(legalMove), result);
+    }
+
+    @Test
+    void filterLegalTC03_NoCandidateMovesLeaveKingAttacked() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        // Move the White pawn forward
+        Move legalMove = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(legalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(candidates, result);
+    }
+
+    @Test
+    void filterLegalTC04_StartingPositionReturnsTwentyLegalMoves() {
+        Board board = new Board(true);
+
+        List<Move> candidates = new ArrayList<>();
+
+        // White pawn moves: one-square and two-square advances
+        for (int col = 0; col < 8; col++) {
+            Piece pawn = board.getPiece(new Location(6, col)).orElse(null);
+
+            candidates.add(new Move(
+                    new Location(6, col),
+                    new Location(5, col),
+                    pawn,
+                    null,
+                    null,
+                    MoveType.NORMAL
+            ));
+
+            candidates.add(new Move(
+                    new Location(6, col),
+                    new Location(4, col),
+                    pawn,
+                    null,
+                    null,
+                    MoveType.NORMAL
+            ));
+        }
+
+        // White knight moves from b1
+        Piece b1Knight = board.getPiece(new Location(7, 1)).orElse(null);
+
+        candidates.add(new Move(
+                new Location(7, 1),
+                new Location(5, 0),
+                b1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        candidates.add(new Move(
+                new Location(7, 1),
+                new Location(5, 2),
+                b1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        // White knight moves from g1
+        Piece g1Knight = board.getPiece(new Location(7, 6)).orElse(null);
+
+        candidates.add(new Move(
+                new Location(7, 6),
+                new Location(5, 5),
+                g1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        candidates.add(new Move(
+                new Location(7, 6),
+                new Location(5, 7),
+                g1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(20, result.size());
+        assertEquals(candidates, result);
+    }
+
+    @Test
+    void filterLegalTC05_OriginalBoardRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Capture the board before filtering
+        Piece[][] before = board.getSnapshot();
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.filterLegal(board, WHITE, List.of(move));
+
+        // Capture the board after filtering
+        Piece[][] after = board.getSnapshot();
+
+        // Compare every square on the board
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Piece beforePiece = before[row][col];
+                Piece afterPiece = after[row][col];
+
+                if (beforePiece == null) {
+                    assertNull(afterPiece);
+                } else {
+                    assertNotNull(afterPiece);
+                    assertEquals(beforePiece.getClass(), afterPiece.getClass());
+                    assertEquals(beforePiece.getColor(), afterPiece.getColor());
+                }
+            }
+        }
+    }
+
     void createMove_ValidLocations() {
         Board board = EasyMock.createMock(Board.class);
 
@@ -193,5 +519,58 @@ class GameStateTest {
         assertEquals(move1, move2);
 
         EasyMock.verify(board);
+    }
+
+    @Test
+    void filterLegalTC06_CandidateListRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place both kings and two White pawns
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn e2Pawn = new Pawn(WHITE);
+        Pawn d2Pawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), e2Pawn);
+        board.setPiece(new Location(6, 3), d2Pawn);
+
+        // Create two legal pawn moves
+        Move e2Move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                e2Pawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        Move d2Move = new Move(
+                new Location(6, 3),
+                new Location(5, 3),
+                d2Pawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = new ArrayList<>(List.of(e2Move, d2Move));
+
+        // Save a copy of the original candidate list
+        List<Move> originalCandidates = new ArrayList<>(candidates);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        // Verify the original candidate list was not modified
+        assertEquals(originalCandidates, candidates);
+
+        // Verify the returned list is a separate list
+        assertNotSame(candidates, result);
+
+        // Verify both legal moves were retained
+        assertEquals(originalCandidates, result);
     }
 }

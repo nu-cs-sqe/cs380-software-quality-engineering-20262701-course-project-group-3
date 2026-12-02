@@ -1,12 +1,13 @@
 package domain;
 
-import domain.piece.Piece;
-import domain.piece.Pawn;
-import domain.piece.Rook;
 import domain.piece.Knight;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.Rook;
 import domain.piece.Bishop;
 import domain.piece.Queen;
 import domain.piece.King;
+import domain.piece.PieceColor;
 import domain.state.Move;
 import domain.state.MoveType;
 
@@ -30,7 +31,7 @@ public class Board {
         }
     }
 
-    private void initializeBoard(){
+    private void initializeBoard() {
         pieces = new Piece[TOTAL_ROWS][TOTAL_COLS];
 
         // Initialize pawns
@@ -66,7 +67,7 @@ public class Board {
 
     public Piece[][] getSnapshot() {
         Piece[][] snapshot = new Piece[TOTAL_ROWS][TOTAL_COLS];
-        for(int i = 0; i < TOTAL_ROWS; i++) {
+        for (int i = 0; i < TOTAL_ROWS; i++) {
             for (int j = 0; j < TOTAL_COLS; j++) {
                 if (pieces[i][j] != null) {
                     snapshot[i][j] = pieces[i][j].makeCopy();
@@ -128,5 +129,244 @@ public class Board {
 
         setPiece(move.getFrom(), null);
         setPiece(move.getTo(), movedPiece);
+    }
+
+    public boolean attackedByPawn(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // Determine the row where attacking pawns must be located
+        int pawnRow = attackerColor == PieceColor.WHITE ? row + 1 : row - 1;
+
+        // Check both diagonal positions
+        for (int colOffset : new int[]{-1, 1}) {
+            int pawnCol = col + colOffset;
+
+            // Ensure the potential pawn position is within board boundaries
+            if (pawnRow >= 0 && pawnRow < 8 && pawnCol >= 0 && pawnCol < 8) {
+                Piece piece = getPiece(new Location(pawnRow, pawnCol)).orElse(null);
+
+                // Check whether the piece is a pawn of the attacking color
+                if (piece instanceof Pawn && piece.getColor() == attackerColor) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean attackedByKnight(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // All eight possible knight offsets
+        int[][] offsets = {
+                {-2, -1},
+                {-2, 1},
+                {-1, -2},
+                {-1, 2},
+                {1, -2},
+                {1, 2},
+                {2, -1},
+                {2, 1}
+        };
+
+        for (int[] offset : offsets) {
+            int newRow = row + offset[0];
+            int newCol = col + offset[1];
+
+            // Check that the position is within board boundaries
+            if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                Piece piece = getPiece(new Location(newRow, newCol)).orElse(null);
+
+                // Check whether the piece is a knight of the attacking color
+                if (piece instanceof Knight && piece.getColor() == attackerColor) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean attackedByKing(Location square, PieceColor attackerColor) {
+        int[][] directions = {
+                {-1, -1}, {-1, 0}, {-1, 1},
+                {0, -1}, {0, 1},
+                {1, -1}, {1, 0}, {1, 1}
+        };
+
+        int row = square.getX();
+        int col = square.getY();
+
+        for (int[] direction : directions) {
+            int newRow = row + direction[0];
+            int newCol = col + direction[1];
+
+            // Check that the adjacent square is within board boundaries
+            if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) {
+                continue;
+            }
+
+            Piece piece = getPiece(new Location(newRow, newCol)).orElse(null);
+
+            // Check whether the adjacent piece is a king of the attacking color
+            if (piece instanceof King && piece.getColor() == attackerColor) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public boolean attackedByQueen(Location square, PieceColor attackerColor) {
+        int targetRow = square.getX();
+        int targetCol = square.getY();
+
+        // Check all eight possible directions
+        int[][] directions = {
+                {-1, 0},  // Up
+                {1, 0},   // Down
+                {0, -1},  // Left
+                {0, 1},   // Right
+                {-1, -1}, // Up-left
+                {-1, 1},  // Up-right
+                {1, -1},  // Down-left
+                {1, 1}    // Down-right
+        };
+
+        for (int[] direction : directions) {
+            int row = targetRow + direction[0];
+            int col = targetCol + direction[1];
+
+            // Continue searching in this direction until reaching a piece or board edge
+            while (row >= 0 && row < 8 && col >= 0 && col < 8) {
+                Piece piece = getPiece(new Location(row, col)).orElse(null);
+
+                if (piece != null) {
+                    // Only an attacking queen of the specified color counts
+                    if (piece instanceof Queen && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks the queen's attack
+                    break;
+                }
+
+                row += direction[0];
+                col += direction[1];
+            }
+        }
+
+        return false;
+    }
+
+    public boolean attackedByBishop(Location square, PieceColor attackerColor) {
+        // Four diagonal directions
+        int[][] directions = {
+                {-1, -1},
+                {-1, 1},
+                {1, -1},
+                {1, 1}
+        };
+
+        for (int[] direction : directions) {
+            int row = square.getX() + direction[0];
+            int col = square.getY() + direction[1];
+
+            // Continue along the diagonal while inside the board
+            while (row >= 0 && row < 8 && col >= 0 && col < 8) {
+                Piece piece = getPiece(new Location(row, col)).orElse(null);
+
+                if (piece != null) {
+                    // A bishop of the attacking color attacks the square
+                    if (piece instanceof Bishop && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks the diagonal
+                    break;
+                }
+
+                row += direction[0];
+                col += direction[1];
+            }
+        }
+
+        return false;
+    }
+
+    public boolean attackedByRook(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // Check all four directions: up, down, left, right
+        int[][] directions = {
+                {-1, 0},
+                {1, 0},
+                {0, -1},
+                {0, 1}
+        };
+
+        for (int[] direction : directions) {
+            int currentRow = row + direction[0];
+            int currentCol = col + direction[1];
+
+            while (currentRow >= 0 && currentRow < 8 && currentCol >= 0 && currentCol < 8) {
+                Piece piece = getPiece(new Location(currentRow, currentCol)).orElse(null);
+
+                if (piece != null) {
+                    // A piece blocks the path, so only check whether it is an attacking rook
+                    if (piece instanceof Rook && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks further attacks in this direction
+                    break;
+                }
+
+                currentRow += direction[0];
+                currentCol += direction[1];
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isSquareAttacked(Location square, PieceColor attackerColor) {
+        return attackedByPawn(square, attackerColor)
+                || attackedByKnight(square, attackerColor)
+                || attackedByKing(square, attackerColor)
+                || attackedByQueen(square, attackerColor)
+                || attackedByBishop(square, attackerColor)
+                || attackedByRook(square, attackerColor);
+    }
+
+    public Optional<Location> findKing(PieceColor color) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location location = new Location(row, col);
+                Piece piece = getPiece(location).orElse(null);
+
+                if (piece instanceof King && piece.getColor() == color) {
+                    return Optional.of(location);
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    public boolean isKingAttacked(PieceColor color) {
+        Optional<Location> kingLocation = findKing(color);
+
+        if (kingLocation.isEmpty()) {
+            return false;
+        }
+
+        PieceColor attackerColor = (color == WHITE) ? BLACK : WHITE;
+
+        return isSquareAttacked(kingLocation.get(), attackerColor);
     }
 }
