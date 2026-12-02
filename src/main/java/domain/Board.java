@@ -289,6 +289,17 @@ public class Board {
     }
 
     public Optional<Location> findKing(PieceColor color) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location location = new Location(row, col);
+                Piece piece = getPiece(location);
+
+                if (piece instanceof King && piece.getColor() == color) {
+                    return Optional.of(location);
+                }
+            }
+        }
+
         return Optional.empty();
     }
 }
