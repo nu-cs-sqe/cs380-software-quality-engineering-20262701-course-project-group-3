@@ -99,7 +99,37 @@ public class Board {
         return false;
     }
 
-    public boolean attackedByKnight(Location target, PieceColor pieceColor) {
+    public boolean attackedByKnight(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // All eight possible knight offsets
+        int[][] offsets = {
+                {-2, -1},
+                {-2, 1},
+                {-1, -2},
+                {-1, 2},
+                {1, -2},
+                {1, 2},
+                {2, -1},
+                {2, 1}
+        };
+
+        for (int[] offset : offsets) {
+            int newRow = row + offset[0];
+            int newCol = col + offset[1];
+
+            // Check that the position is within board boundaries
+            if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                Piece piece = getPiece(new Location(newRow, newCol));
+
+                // Check whether the piece is a knight of the attacking color
+                if (piece instanceof Knight && piece.getColor() == attackerColor) {
+                    return true;
+                }
+            }
+        }
+
         return false;
     }
 }
