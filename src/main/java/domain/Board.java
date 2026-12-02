@@ -239,4 +239,8 @@ public class Board {
 
         return false;
     }
+
+    public boolean attackedByRook(Location square, PieceColor attackerColor) {
+        return false;
+    }
 }

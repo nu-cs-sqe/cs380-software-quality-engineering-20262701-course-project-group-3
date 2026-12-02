@@ -555,4 +555,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByBishop(target, BLACK));
     }
+
+    @Test
+    void attackedByRookTC01_WhiteRookAttacksHorizontally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a White rook on the same row as the target
+        board.setPiece(new Location(4, 1), new Rook(WHITE));
+
+        assertTrue(board.attackedByRook(target, WHITE));
+    }
 }
