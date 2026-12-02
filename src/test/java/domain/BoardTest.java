@@ -335,4 +335,64 @@ public class BoardTest {
         assertInstanceOf(Pawn.class, snapshotPiece);
         assertEquals(WHITE, snapshotPiece.getColor());
     }
+
+    @Test
+    void copy_StandardBoard() {
+        Board board = new Board(true);
+        Board boardCopy = board.copy();
+
+        // Compare snapshots of the two boards to see if they're identical
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertEquals(snapshot.length, snapshotCopy.length);
+
+        for (int row = 0; row < 8; row++) {
+            assertEquals(snapshot[row].length, snapshotCopy[row].length);
+        }
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                assertEquals(snapshot[row][col], snapshotCopy[row][col]);
+            }
+        }
+    }
+
+    @Test
+    void copy_EmptyBoard() {
+        Board board = new Board(false);
+        Board boardCopy = board.copy();
+
+        // Compare snapshots of the two boards to see if they're identical
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertEquals(snapshot.length, snapshotCopy.length);
+
+        for (int row = 0; row < 8; row++) {
+            assertEquals(snapshot[row].length, snapshotCopy[row].length);
+        }
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                assertEquals(snapshot[row][col], snapshotCopy[row][col]);
+            }
+        }
+    }
+
+    @Test
+    void copy_PieceIndependence() {
+        Board board = new Board(false);
+        Location location = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(location, pawn);
+
+        Board boardCopy = board.copy();
+
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertNotSame(snapshot[4][4], snapshotCopy[4][4]);
+        assertEquals(snapshot[4][4], snapshotCopy[4][4]);
+    }
 }
