@@ -611,4 +611,18 @@ public class BoardTest {
         // Verify the target square is attacked
         assertTrue(board.isSquareAttacked(target, WHITE));
     }
+
+    @Test
+    void isSquareAttackedTC02_MultipleAttackingPieces() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place multiple white pieces that attack the target
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+        board.setPiece(new Location(5, 5), new Pawn(WHITE));
+        board.setPiece(new Location(2, 3), new Knight(WHITE));
+
+        // Verify the target square is attacked
+        assertTrue(board.isSquareAttacked(target, WHITE));
+    }
 }
