@@ -705,4 +705,15 @@ public class BoardTest {
 
         assertTrue(board.isKingAttacked(WHITE));
     }
+
+    @Test
+    void isKingAttackedTC02_WhiteKingIsNotAttacked() {
+        Board board = new Board(false);
+
+        // Place White king and a Black pawn that does not attack it
+        board.setPiece(new Location(4, 4), new King(WHITE));
+        board.setPiece(new Location(2, 2), new Pawn(BLACK));
+
+        assertFalse(board.isKingAttacked(WHITE));
+    }
 }

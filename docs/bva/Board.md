@@ -114,7 +114,7 @@
 | Test case                        | System under test                                                       | Expected output                               | Implemented? |
 |----------------------------------|-------------------------------------------------------------------------|-----------------------------------------------|--------------|
 | TC01: White king is attacked     | Place White king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅           |
-| TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               |              |
+| TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅           |
 | TC03: Black king is attacked     | Place Black king on a square attacked by an opposing pawn or knight     | Returns `true`                                |              |
 | TC04: Black King is not attacked | Place Black king on a square that is not attacked by any opposing piece | Returns `false`                               |              |
 | TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception |              |
