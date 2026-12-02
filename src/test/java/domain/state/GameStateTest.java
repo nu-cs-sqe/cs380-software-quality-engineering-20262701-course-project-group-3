@@ -1,9 +1,13 @@
 
 package domain.state;
 
+import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import domain.Board;
+import domain.Location;
+import domain.piece.Pawn;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
@@ -50,8 +54,19 @@ class GameStateTest {
         GameState gameState = new GameState("Alice", "Bob");
 
         for (PieceType type : PieceType.values()) {
-            assertEquals(0, gameState.getCapturedPieceCount(PieceColor.WHITE, type));
+            assertEquals(0, gameState.getCapturedPieceCount(WHITE, type));
             assertEquals(0, gameState.getCapturedPieceCount(PieceColor.BLACK, type));
         }
+    }
+
+    @Test
+    void attackedByPawnTC01_WhitePawnAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // White pawns attack toward decreasing row indices
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+
+        assertTrue(board.attackedByPawn(target, WHITE));
     }
 }

@@ -1,12 +1,6 @@
 package domain;
 
-import domain.piece.Piece;
-import domain.piece.Pawn;
-import domain.piece.Rook;
-import domain.piece.Knight;
-import domain.piece.Bishop;
-import domain.piece.Queen;
-import domain.piece.King;
+import domain.piece.*;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
@@ -78,5 +72,9 @@ public class Board {
 
     public Piece getPiece(Location location) {
         return pieces[location.getX()][location.getY()];
+    }
+
+    public boolean attackedByPawn(Location target, PieceColor pieceColor) {
+        return false;
     }
 }
