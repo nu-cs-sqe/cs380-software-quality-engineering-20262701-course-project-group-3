@@ -89,4 +89,18 @@ public class GameState {
         // Check whether the mover's king is attacked
         return simulatedBoard.isKingAttacked(mover);
     }
+
+    public List<Move> filterLegal(
+            Board board, PieceColor mover, List<Move> candidates) {
+
+        List<Move> legalMoves = new ArrayList<>();
+
+        for (Move move : candidates) {
+            if (!leavesKingAttacked(board, mover, move)) {
+                legalMoves.add(move);
+            }
+        }
+
+        return legalMoves;
+    }
 }

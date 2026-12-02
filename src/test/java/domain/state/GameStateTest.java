@@ -13,6 +13,8 @@ import domain.Location;
 import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 class GameStateTest {
 
     @Test
@@ -153,5 +155,35 @@ class GameStateTest {
         for (int row = 0; row < 8; row++) {
             assertArrayEquals(before[row], after[row]);
         }
+    }
+
+    @Test
+    void filterLegalTC01_FilterSingleIllegalMove() {
+        Board board = new Board(false);
+
+        // Place the White king and an attacking Black knight
+        King whiteKing = new King(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 3), blackKnight);
+
+        // Move the White king onto a square attacked by the Black knight
+        Move illegalMove = new Move(
+                new Location(7, 4),
+                new Location(7, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(illegalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertTrue(result.isEmpty());
     }
 }
