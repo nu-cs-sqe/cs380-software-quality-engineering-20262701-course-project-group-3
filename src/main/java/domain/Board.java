@@ -74,7 +74,7 @@ public class Board {
         return pieces[location.getX()][location.getY()];
     }
 
-    boolean attackedByPawn(Location square, PieceColor attackerColor) {
+    public boolean attackedByPawn(Location square, PieceColor attackerColor) {
         int row = square.getX();
         int col = square.getY();
 
@@ -133,7 +133,33 @@ public class Board {
         return false;
     }
 
-    public boolean attackedByKing(Location target, PieceColor pieceColor) {
+    public boolean attackedByKing(Location square, PieceColor attackerColor) {
+        int[][] directions = {
+                {-1, -1}, {-1, 0}, {-1, 1},
+                {0, -1},           {0, 1},
+                {1, -1},  {1, 0},  {1, 1}
+        };
+
+        int row = square.getX();
+        int col = square.getY();
+
+        for (int[] direction : directions) {
+            int newRow = row + direction[0];
+            int newCol = col + direction[1];
+
+            // Check that the adjacent square is within board boundaries
+            if (newRow < 0 || newRow >= 8 || newCol < 0 || newCol >= 8) {
+                continue;
+            }
+
+            Piece piece = getPiece(new Location(newRow, newCol));
+
+            // Check whether the adjacent piece is a king of the attacking color
+            if (piece instanceof King && piece.getColor() == attackerColor) {
+                return true;
+            }
+        }
+
         return false;
     }
 }
