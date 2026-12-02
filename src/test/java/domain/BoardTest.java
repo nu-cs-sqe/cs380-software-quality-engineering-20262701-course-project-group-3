@@ -668,4 +668,17 @@ public class BoardTest {
         assertTrue(result.isPresent());
         assertEquals(kingLocation, result.get());
     }
+
+    @Test
+    void findKingTC03_WhiteKingDoesNotExistOnBoard() {
+        Board board = new Board(false);
+
+        // Place a black king but no white king
+        board.setPiece(new Location(0, 4), new King(BLACK));
+
+        Optional<Location> result = board.findKing(WHITE);
+
+        // Verify an empty Optional is returned
+        assertTrue(result.isEmpty());
+    }
 }
