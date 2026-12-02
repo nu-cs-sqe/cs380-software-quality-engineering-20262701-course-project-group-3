@@ -22,7 +22,7 @@ public class Board {
         }
     }
 
-    private void initializeBoard(){
+    private void initializeBoard() {
         pieces = new Piece[TOTAL_ROWS][TOTAL_COLS];
 
         // Initialize pawns
@@ -58,7 +58,7 @@ public class Board {
 
     public Piece[][] getSnapshot() {
         Piece[][] snapshot = new Piece[TOTAL_ROWS][TOTAL_COLS];
-        for(int i = 0; i < TOTAL_ROWS; i++) {
+        for (int i = 0; i < TOTAL_ROWS; i++) {
             for (int j = 0; j < TOTAL_COLS; j++) {
                 if (pieces[i][j] != null) {
                     snapshot[i][j] = pieces[i][j].makeCopy();
@@ -138,8 +138,8 @@ public class Board {
     public boolean attackedByKing(Location square, PieceColor attackerColor) {
         int[][] directions = {
                 {-1, -1}, {-1, 0}, {-1, 1},
-                {0, -1},           {0, 1},
-                {1, -1},  {1, 0},  {1, 1}
+                {0, -1}, {0, 1},
+                {1, -1}, {1, 0}, {1, 1}
         };
 
         int row = square.getX();
@@ -302,4 +302,9 @@ public class Board {
 
         return Optional.empty();
     }
+
+    public boolean isKingAttacked(PieceColor color) {
+        return false;
+    }
 }
+

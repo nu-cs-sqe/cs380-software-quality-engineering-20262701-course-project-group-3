@@ -694,4 +694,15 @@ public class BoardTest {
         // Verify an empty Optional is returned
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void isKingAttackedTC01_WhiteKingIsAttacked() {
+        Board board = new Board(false);
+
+        // Place White king and an attacking Black pawn
+        board.setPiece(new Location(4, 4), new King(WHITE));
+        board.setPiece(new Location(3, 3), new Pawn(BLACK));
+
+        assertTrue(board.isKingAttacked(WHITE));
+    }
 }
