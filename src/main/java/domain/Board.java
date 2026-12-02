@@ -241,6 +241,39 @@ public class Board {
     }
 
     public boolean attackedByRook(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // Check all four directions: up, down, left, right
+        int[][] directions = {
+                {-1, 0},
+                {1, 0},
+                {0, -1},
+                {0, 1}
+        };
+
+        for (int[] direction : directions) {
+            int currentRow = row + direction[0];
+            int currentCol = col + direction[1];
+
+            while (currentRow >= 0 && currentRow < 8 && currentCol >= 0 && currentCol < 8) {
+                Piece piece = getPiece(new Location(currentRow, currentCol));
+
+                if (piece != null) {
+                    // A piece blocks the path, so only check whether it is an attacking rook
+                    if (piece instanceof Rook && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks further attacks in this direction
+                    break;
+                }
+
+                currentRow += direction[0];
+                currentCol += direction[1];
+            }
+        }
+
         return false;
     }
 }
