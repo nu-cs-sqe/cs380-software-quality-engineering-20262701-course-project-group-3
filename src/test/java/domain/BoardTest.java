@@ -748,4 +748,14 @@ public class BoardTest {
 
         assertFalse(board.isKingAttacked(WHITE));
     }
+
+    @Test
+    void isKingAttackedTC06_BlackKingDoesNotExist() {
+        Board board = new Board(false);
+
+        // Place a White king but no Black king
+        board.setPiece(new Location(7, 4), new King(WHITE));
+
+        assertFalse(board.isKingAttacked(BLACK));
+    }
 }
