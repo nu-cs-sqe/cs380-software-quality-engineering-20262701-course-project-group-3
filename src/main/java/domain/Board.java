@@ -7,6 +7,11 @@ import domain.piece.Knight;
 import domain.piece.Bishop;
 import domain.piece.Queen;
 import domain.piece.King;
+import domain.state.Move;
+import domain.state.MoveType;
+
+import java.util.Objects;
+import java.util.Optional;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
@@ -96,5 +101,34 @@ public class Board {
         }
 
         return boardCopy;
+    }
+
+    public void applyMove(Move move) {
+        if (move.getMoveType() == MoveType.CASTLE) {
+            throw new UnsupportedOperationException("Castling is not supported yet");
+        }
+        if (move.getMoveType() == MoveType.EN_PASSANT) {
+            throw new UnsupportedOperationException("En passant is not supported yet");
+        }
+        if (move.getPromotion().isPresent()) {
+            throw new UnsupportedOperationException("Promotion is not supported yet");
+        }
+
+        Piece movedPiece = Optional.ofNullable(getPiece(move.getFrom()))
+            .orElseThrow(() -> new IllegalStateException("Piece must exist on the board"));
+
+        if (!movedPiece.equals(move.getMovedPiece())) {
+            throw new IllegalArgumentException("Moved pieces do not match");
+        }
+
+        Piece capturedPiece = getPiece(move.getTo());
+        Piece moveCapturedPiece = move.getCapturedPiece().orElse(null);
+
+        if (!Objects.equals(capturedPiece, moveCapturedPiece)) {
+            throw new IllegalArgumentException("Captured pieces do not match");
+        }
+
+        setPiece(move.getFrom(), null);
+        setPiece(move.getTo(), movedPiece);
     }
 }
