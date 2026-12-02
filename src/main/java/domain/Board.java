@@ -163,7 +163,45 @@ public class Board {
         return false;
     }
 
-    public boolean attackedByQueen(Location target, PieceColor pieceColor) {
+    public boolean attackedByQueen(Location square, PieceColor attackerColor) {
+        int targetRow = square.getX();
+        int targetCol = square.getY();
+
+        // Check all eight possible directions
+        int[][] directions = {
+                {-1, 0},  // Up
+                {1, 0},   // Down
+                {0, -1},  // Left
+                {0, 1},   // Right
+                {-1, -1}, // Up-left
+                {-1, 1},  // Up-right
+                {1, -1},  // Down-left
+                {1, 1}    // Down-right
+        };
+
+        for (int[] direction : directions) {
+            int row = targetRow + direction[0];
+            int col = targetCol + direction[1];
+
+            // Continue searching in this direction until reaching a piece or board edge
+            while (row >= 0 && row < 8 && col >= 0 && col < 8) {
+                Piece piece = getPiece(new Location(row, col));
+
+                if (piece != null) {
+                    // Only an attacking queen of the specified color counts
+                    if (piece instanceof Queen && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks the queen's attack
+                    break;
+                }
+
+                row += direction[0];
+                col += direction[1];
+            }
+        }
+
         return false;
     }
 }
