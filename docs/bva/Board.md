@@ -89,7 +89,7 @@
 |------------------------------------------------|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------|--------------|
 | TC01: White rook attacks target square         | Place a White rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅           |
 | TC02: White rook does not attack target square | Place a White rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           | ✅           |
-| TC03: Black rook attacks target square         | Place a Black rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files |              |
+| TC03: Black rook attacks target square         | Place a Black rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅           |
 | TC04: Black rook does not attack target square | Place a Black rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           |              |
 
 ### Method under test: `isSquareAttacked(Location square, Color attackerColor)`

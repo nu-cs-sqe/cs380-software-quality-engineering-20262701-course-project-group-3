@@ -577,4 +577,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByRook(target, WHITE));
     }
+
+    @Test
+    void attackedByRookTC03_BlackRookAttacksVertically() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a Black rook on the same column as the target
+        board.setPiece(new Location(1, 4), new Rook(BLACK));
+
+        assertTrue(board.attackedByRook(target, BLACK));
+    }
 }
