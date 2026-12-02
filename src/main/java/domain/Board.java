@@ -79,4 +79,22 @@ public class Board {
     public Piece getPiece(Location location) {
         return pieces[location.getX()][location.getY()];
     }
+
+    public Board copy() {
+        Board boardCopy = new Board(false);
+
+        for (int i = 0; i < TOTAL_ROWS; i++) {
+            for (int j = 0; j < TOTAL_COLS; j++) {
+                Piece pieceToCopy = pieces[i][j];
+
+                if (pieceToCopy == null) {
+                    continue;
+                }
+
+                boardCopy.setPiece(new Location(i, j), pieceToCopy.makeCopy());
+            }
+        }
+
+        return boardCopy;
+    }
 }
