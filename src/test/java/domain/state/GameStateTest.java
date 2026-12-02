@@ -6,14 +6,11 @@ import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import domain.Board;
 import domain.Location;
-import domain.piece.King;
-import domain.piece.Knight;
-import domain.piece.Pawn;
-import domain.piece.PieceColor;
-import domain.piece.PieceType;
+import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
 class GameStateTest {
@@ -115,5 +112,46 @@ class GameStateTest {
         GameState gameState = new GameState("White", "Black");
 
         assertFalse(gameState.leavesKingAttacked(board, WHITE, move));
+    }
+
+    @Test
+    void leavesKingAttackedTC03_OriginalBoardRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place the White king, White pawn, Black king, and Black knight
+        King whiteKing = new King(WHITE);
+        Pawn whitePawn = new Pawn(WHITE);
+        King blackKing = new King(BLACK);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(0, 0), blackKnight);
+
+        // Create a normal pawn move
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Capture the board before calling the method
+        Piece[][] before = board.getSnapshot();
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.leavesKingAttacked(board, WHITE, move);
+
+        // Capture the board after calling the method
+        Piece[][] after = board.getSnapshot();
+
+        // Verify that the original board remains unchanged
+        for (int row = 0; row < 8; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
     }
 }
