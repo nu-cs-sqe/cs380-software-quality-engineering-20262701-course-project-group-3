@@ -54,7 +54,7 @@
 | TC01: White knight attacks target square         | Place a White knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the White knight attacks the target square | ✅           |
 | TC02: White knight does not attack target square | Place a White knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅           |
 | TC03: Black knight attacks target square         | Place a Black knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the Black knight attacks the target square | ✅           |
-| TC04: Black knight does not attack target square | Place a Black knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   |              |
+| TC04: Black knight does not attack target square | Place a Black knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅           |
 
 ### Method under test: `attackedByKing(Location square, Color attackerColor)`
 
