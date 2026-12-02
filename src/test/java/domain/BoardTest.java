@@ -625,4 +625,17 @@ public class BoardTest {
         // Verify the target square is attacked
         assertTrue(board.isSquareAttacked(target, WHITE));
     }
+
+    @Test
+    void isSquareAttackedTC03_NoAttackingPieces() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place white pieces that do not attack the target
+        board.setPiece(new Location(5, 4), new Pawn(WHITE));
+        board.setPiece(new Location(1, 1), new Knight(WHITE));
+
+        // Verify the target square is not attacked
+        assertFalse(board.isSquareAttacked(target, WHITE));
+    }
 }

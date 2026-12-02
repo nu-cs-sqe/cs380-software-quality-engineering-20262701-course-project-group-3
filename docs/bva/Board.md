@@ -98,7 +98,7 @@
 |---------------------------------|-------------------------------------------------------------------------------------------------------|-----------------|--------------|
 | TC01: Single attacking piece    | Place one attacking pawn or knight in a position where it attacks the target square                   | Returns `true`  | ✅           |
 | TC02: Multiple attacking pieces | Place multiple attacking pieces of the specified color, with at least one attacking the target square | Returns `true`  | ✅           |
-| TC03: No attacking pieces       | Place pieces of the specified color on the board, none of which attack the target square              | Returns `false` |              |
+| TC03: No attacking pieces       | Place pieces of the specified color on the board, none of which attack the target square              | Returns `false` | ✅           |
 
 ### Method under test: `findKing(Color color)`
 
