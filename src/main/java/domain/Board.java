@@ -98,4 +98,8 @@ public class Board {
 
         return false;
     }
+
+    public boolean attackedByKnight(Location target, PieceColor pieceColor) {
+        return false;
+    }
 }
