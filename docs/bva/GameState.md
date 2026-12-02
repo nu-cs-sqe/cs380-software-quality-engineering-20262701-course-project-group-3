@@ -26,7 +26,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | Test case                               | System under test                                                                                      | Expected output                                                            | Implemented? |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|--------------|
 | TC01: Move leaves king attacked         | Simulate a move that exposes the mover's king to an opposing pawn or knight                            | Returns `true` because the mover's king is attacked after the move         | ✅           |
-| TC02: Move does not leave king attacked | Simulate a move that does not leave the mover's king attacked                                          | Returns `false`                                                            |              |
+| TC02: Move does not leave king attacked | Simulate a move that does not leave the mover's king attacked                                          | Returns `false`                                                            | ✅           |
 | TC03: Original board remains unchanged  | Capture a snapshot of the board, call `leavesKingAttacked()`, and compare the original board afterward | The original board remains unchanged because the move is applied to a copy |              |
 
 ### Method under test: `filterLegal(Board board, Color mover, List<Move> candidates)`
