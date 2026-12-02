@@ -269,7 +269,7 @@ class GameStateTest {
 
         // White pawn moves: one-square and two-square advances
         for (int col = 0; col < 8; col++) {
-            Piece pawn = board.getPiece(new Location(6, col));
+            Piece pawn = board.getPiece(new Location(6, col)).orElse(null);
 
             candidates.add(new Move(
                     new Location(6, col),
@@ -291,7 +291,7 @@ class GameStateTest {
         }
 
         // White knight moves from b1
-        Piece b1Knight = board.getPiece(new Location(7, 1));
+        Piece b1Knight = board.getPiece(new Location(7, 1)).orElse(null);
 
         candidates.add(new Move(
                 new Location(7, 1),
@@ -312,7 +312,7 @@ class GameStateTest {
         ));
 
         // White knight moves from g1
-        Piece g1Knight = board.getPiece(new Location(7, 6));
+        Piece g1Knight = board.getPiece(new Location(7, 6)).orElse(null);
 
         candidates.add(new Move(
                 new Location(7, 6),
@@ -386,6 +386,9 @@ class GameStateTest {
                     assertEquals(beforePiece.getColor(), afterPiece.getColor());
                 }
             }
+        }
+    }
+
     void createMove_ValidLocations() {
         Board board = EasyMock.createMock(Board.class);
 

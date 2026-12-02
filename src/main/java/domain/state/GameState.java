@@ -6,10 +6,10 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class GameState {
     private final String whitePlayerName;
@@ -63,7 +63,7 @@ public class GameState {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 Location location = new Location(row, col);
-                Piece piece = board.getPiece(location);
+                Piece piece = board.getPiece(location).orElse(null);
 
                 if (piece != null) {
                     simulatedBoard.setPiece(location, piece);
@@ -103,6 +103,8 @@ public class GameState {
         }
 
         return legalMoves;
+    }
+
     public Move createMove(Board board, Location from, Location to) {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Invalid from and/or to Locations");

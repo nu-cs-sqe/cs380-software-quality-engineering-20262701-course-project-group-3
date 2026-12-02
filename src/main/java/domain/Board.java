@@ -144,7 +144,7 @@ public class Board {
 
             // Ensure the potential pawn position is within board boundaries
             if (pawnRow >= 0 && pawnRow < 8 && pawnCol >= 0 && pawnCol < 8) {
-                Piece piece = getPiece(new Location(pawnRow, pawnCol));
+                Piece piece = getPiece(new Location(pawnRow, pawnCol)).orElse(null);
 
                 // Check whether the piece is a pawn of the attacking color
                 if (piece instanceof Pawn && piece.getColor() == attackerColor) {
@@ -178,7 +178,7 @@ public class Board {
 
             // Check that the position is within board boundaries
             if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
-                Piece piece = getPiece(new Location(newRow, newCol));
+                Piece piece = getPiece(new Location(newRow, newCol)).orElse(null);
 
                 // Check whether the piece is a knight of the attacking color
                 if (piece instanceof Knight && piece.getColor() == attackerColor) {
@@ -209,7 +209,7 @@ public class Board {
                 continue;
             }
 
-            Piece piece = getPiece(new Location(newRow, newCol));
+            Piece piece = getPiece(new Location(newRow, newCol)).orElse(null);
 
             // Check whether the adjacent piece is a king of the attacking color
             if (piece instanceof King && piece.getColor() == attackerColor) {
@@ -242,7 +242,7 @@ public class Board {
 
             // Continue searching in this direction until reaching a piece or board edge
             while (row >= 0 && row < 8 && col >= 0 && col < 8) {
-                Piece piece = getPiece(new Location(row, col));
+                Piece piece = getPiece(new Location(row, col)).orElse(null);
 
                 if (piece != null) {
                     // Only an attacking queen of the specified color counts
@@ -277,7 +277,7 @@ public class Board {
 
             // Continue along the diagonal while inside the board
             while (row >= 0 && row < 8 && col >= 0 && col < 8) {
-                Piece piece = getPiece(new Location(row, col));
+                Piece piece = getPiece(new Location(row, col)).orElse(null);
 
                 if (piece != null) {
                     // A bishop of the attacking color attacks the square
@@ -314,7 +314,7 @@ public class Board {
             int currentCol = col + direction[1];
 
             while (currentRow >= 0 && currentRow < 8 && currentCol >= 0 && currentCol < 8) {
-                Piece piece = getPiece(new Location(currentRow, currentCol));
+                Piece piece = getPiece(new Location(currentRow, currentCol)).orElse(null);
 
                 if (piece != null) {
                     // A piece blocks the path, so only check whether it is an attacking rook
@@ -347,7 +347,7 @@ public class Board {
         for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
                 Location location = new Location(row, col);
-                Piece piece = getPiece(location);
+                Piece piece = getPiece(location).orElse(null);
 
                 if (piece instanceof King && piece.getColor() == color) {
                     return Optional.of(location);

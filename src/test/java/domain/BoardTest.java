@@ -760,6 +760,8 @@ public class BoardTest {
         board.setPiece(new Location(7, 4), new King(WHITE));
 
         assertFalse(board.isKingAttacked(BLACK));
+    }
+
     void copy_StandardBoard() {
         Board board = new Board(true);
         Board boardCopy = board.copy();
