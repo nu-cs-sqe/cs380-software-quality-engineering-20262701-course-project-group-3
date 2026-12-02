@@ -423,4 +423,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByKnight(target, BLACK));
     }
+
+    @Test
+    void attackedByKingTC01_WhiteKingAttacksAdjacentSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white king diagonally adjacent to the target
+        board.setPiece(new Location(3, 3), new King(WHITE));
+
+        assertTrue(board.attackedByKing(target, WHITE));
+    }
 }
