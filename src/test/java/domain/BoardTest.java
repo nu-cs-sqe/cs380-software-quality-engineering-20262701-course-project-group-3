@@ -478,4 +478,15 @@ public class BoardTest {
 
         assertTrue(board.attackedByQueen(target, WHITE));
     }
+
+    @Test
+    void attackedByQueenTC02_WhiteQueenDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white queen that is not horizontally, vertically, or diagonally aligned
+        board.setPiece(new Location(2, 1), new Queen(WHITE));
+
+        assertFalse(board.attackedByQueen(target, WHITE));
+    }
 }

@@ -70,7 +70,7 @@
 | Test case                                       | System under test                                                                                             | Expected output                                                        | Implemented? |
 |-------------------------------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|--------------|
 | TC01: White queen attacks target square         | Place a White queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals | ✅           |
-| TC02: White queen does not attack target square | Place a White queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        |              |
+| TC02: White queen does not attack target square | Place a White queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        | ✅           |
 | TC03: Black queen attacks target square         | Place a Black queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals |              |
 | TC04: Black queen does not attack target square | Place a Black queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        |              |
 
