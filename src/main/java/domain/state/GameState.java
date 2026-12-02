@@ -78,7 +78,8 @@ public class GameState {
         if (move.getMoveType() == MoveType.EN_PASSANT) {
             Location capturedLocation = move.getCapturedLocation()
                     .orElseThrow(() ->
-                            new IllegalArgumentException("En passant requires a captured location"));
+                            new IllegalArgumentException(
+                                    "En passant requires a captured location"));
 
             simulatedBoard.setPiece(capturedLocation, null);
         }
