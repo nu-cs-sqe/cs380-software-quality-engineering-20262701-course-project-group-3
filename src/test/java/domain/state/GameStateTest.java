@@ -13,6 +13,7 @@ import domain.Location;
 import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 class GameStateTest {
@@ -258,6 +259,85 @@ class GameStateTest {
 
         List<Move> result = gameState.filterLegal(board, WHITE, candidates);
 
+        assertEquals(candidates, result);
+    }
+
+    @Test
+    void filterLegalTC04_StartingPositionReturnsTwentyLegalMoves() {
+        Board board = new Board(true);
+
+        List<Move> candidates = new ArrayList<>();
+
+        // White pawn moves: one-square and two-square advances
+        for (int col = 0; col < 8; col++) {
+            Piece pawn = board.getPiece(new Location(6, col));
+
+            candidates.add(new Move(
+                    new Location(6, col),
+                    new Location(5, col),
+                    pawn,
+                    null,
+                    null,
+                    MoveType.NORMAL
+            ));
+
+            candidates.add(new Move(
+                    new Location(6, col),
+                    new Location(4, col),
+                    pawn,
+                    null,
+                    null,
+                    MoveType.NORMAL
+            ));
+        }
+
+        // White knight moves from b1
+        Piece b1Knight = board.getPiece(new Location(7, 1));
+
+        candidates.add(new Move(
+                new Location(7, 1),
+                new Location(5, 0),
+                b1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        candidates.add(new Move(
+                new Location(7, 1),
+                new Location(5, 2),
+                b1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        // White knight moves from g1
+        Piece g1Knight = board.getPiece(new Location(7, 6));
+
+        candidates.add(new Move(
+                new Location(7, 6),
+                new Location(5, 5),
+                g1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        candidates.add(new Move(
+                new Location(7, 6),
+                new Location(5, 7),
+                g1Knight,
+                null,
+                null,
+                MoveType.NORMAL
+        ));
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(20, result.size());
         assertEquals(candidates, result);
     }
 }
