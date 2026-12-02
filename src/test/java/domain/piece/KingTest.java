@@ -15,8 +15,9 @@ public class KingTest {
         Board board = new Board(true);
         Location from = new Location(7, 4);
 
-        King king = (King) board.getPiece(from);
+        King king = (King) board.getPiece(from).orElse(null);
 
+        assertNotNull(king);
         List<Location> destinations = king.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -29,8 +30,9 @@ public class KingTest {
         Board board = new Board(true);
         Location from = new Location(0, 4);
 
-        King king = (King) board.getPiece(from);
+        King king = (King) board.getPiece(from).orElse(null);
 
+        assertNotNull(king);
         List<Location> destinations = king.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -47,14 +49,16 @@ public class KingTest {
 
         // Call the method for the White king
         Location whiteKingLocation = new Location(7, 4);
-        King whiteKing = (King) board.getPiece(whiteKingLocation);
+        King whiteKing = (King) board.getPiece(whiteKingLocation).orElse(null);
 
+        assertNotNull(whiteKing);
         whiteKing.getPseudoLegalDestinations(board, whiteKingLocation);
 
         // Call the method for the Black king
         Location blackKingLocation = new Location(0, 4);
-        King blackKing = (King) board.getPiece(blackKingLocation);
+        King blackKing = (King) board.getPiece(blackKingLocation).orElse(null);
 
+        assertNotNull(blackKing);
         blackKing.getPseudoLegalDestinations(board, blackKingLocation);
 
         // Capture the board state after calling the methods

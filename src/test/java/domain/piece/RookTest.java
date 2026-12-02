@@ -15,8 +15,9 @@ public class RookTest {
         Board board = new Board(true);
         Location from = new Location(7, 0);
 
-        Rook rook = (Rook) board.getPiece(from);
+        Rook rook = (Rook) board.getPiece(from).orElse(null);
 
+        assertNotNull(rook);
         List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -29,8 +30,9 @@ public class RookTest {
         Board board = new Board(true);
         Location from = new Location(7, 7);
 
-        Rook rook = (Rook) board.getPiece(from);
+        Rook rook = (Rook) board.getPiece(from).orElse(null);
 
+        assertNotNull(rook);
         List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -43,8 +45,9 @@ public class RookTest {
         Board board = new Board(true);
         Location from = new Location(0, 0);
 
-        Rook rook = (Rook) board.getPiece(from);
+        Rook rook = (Rook) board.getPiece(from).orElse(null);
 
+        assertNotNull(rook);
         List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -57,8 +60,9 @@ public class RookTest {
         Board board = new Board(true);
         Location from = new Location(0, 7);
 
-        Rook rook = (Rook) board.getPiece(from);
+        Rook rook = (Rook) board.getPiece(from).orElse(null);
 
+        assertNotNull(rook);
         List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
 
         // Verify no destinations are returned
@@ -77,20 +81,24 @@ public class RookTest {
         Location whiteRook1 = new Location(7, 0);
         Location whiteRook2 = new Location(7, 7);
 
-        Rook rook1 = (Rook) board.getPiece(whiteRook1);
-        Rook rook2 = (Rook) board.getPiece(whiteRook2);
+        Rook rook1 = (Rook) board.getPiece(whiteRook1).orElse(null);
+        Rook rook2 = (Rook) board.getPiece(whiteRook2).orElse(null);
 
+        assertNotNull(rook1);
         rook1.getPseudoLegalDestinations(board, whiteRook1);
+        assertNotNull(rook2);
         rook2.getPseudoLegalDestinations(board, whiteRook2);
 
         // Call the method for both Black rooks
         Location blackRook1 = new Location(0, 0);
         Location blackRook2 = new Location(0, 7);
 
-        Rook rook3 = (Rook) board.getPiece(blackRook1);
-        Rook rook4 = (Rook) board.getPiece(blackRook2);
+        Rook rook3 = (Rook) board.getPiece(blackRook1).orElse(null);
+        Rook rook4 = (Rook) board.getPiece(blackRook2).orElse(null);
 
+        assertNotNull(rook3);
         rook3.getPseudoLegalDestinations(board, blackRook1);
+        assertNotNull(rook4);
         rook4.getPseudoLegalDestinations(board, blackRook2);
 
         // Capture the board state after calling the methods

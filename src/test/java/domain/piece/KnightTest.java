@@ -17,8 +17,9 @@ public class KnightTest {
         Board board = new Board(true);
         Location from = new Location(7, 1);
 
-        Knight knight = (Knight) board.getPiece(from);
+        Knight knight = (Knight) board.getPiece(from).orElse(null);
 
+        assertNotNull(knight);
         List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
 
         // Verify exactly two destinations are returned
@@ -34,8 +35,9 @@ public class KnightTest {
         Board board = new Board(true);
         Location from = new Location(7, 6);
 
-        Knight knight = (Knight) board.getPiece(from);
+        Knight knight = (Knight) board.getPiece(from).orElse(null);
 
+        assertNotNull(knight);
         List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
 
         // Verify exactly two destinations are returned
@@ -51,8 +53,9 @@ public class KnightTest {
         Board board = new Board(true);
         Location from = new Location(0, 1);
 
-        Knight knight = (Knight) board.getPiece(from);
+        Knight knight = (Knight) board.getPiece(from).orElse(null);
 
+        assertNotNull(knight);
         List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
 
         // Verify exactly two destinations are returned
@@ -68,8 +71,9 @@ public class KnightTest {
         Board board = new Board(true);
         Location from = new Location(0, 6);
 
-        Knight knight = (Knight) board.getPiece(from);
+        Knight knight = (Knight) board.getPiece(from).orElse(null);
 
+        assertNotNull(knight);
         List<Location> destinations = knight.getPseudoLegalDestinations(board, from);
 
         // Verify exactly two destinations are returned

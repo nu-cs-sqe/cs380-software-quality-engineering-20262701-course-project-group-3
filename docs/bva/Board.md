@@ -37,3 +37,26 @@
 | TC02: Snapshot of empty board     | Call: `getSnapshot()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                            | ✅           |
 | TC03: Snapshot independence       | Call: `getSnapshot()` and modify the returned array                        | Original board remains unchanged                                                              | ✅           |
 | TC04: Snapshot piece independence | Call: `getSnapshot()` and compare pieces in corresponding occupied squares | Snapshot contains copies of the original pieces rather than references to the original pieces | ✅           |
+
+### Method under test: `copy()`
+
+|                               | System under test                                                   | Expected output                                                                           | Implemented? |
+|-------------------------------|---------------------------------------------------------------------|-------------------------------------------------------------------------------------------|--------------|
+| TC01: Copy of standard board  | Call: `copy()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                  | ✅           |
+| TC02: Copy of empty board     | Call: `copy()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                        | ✅           |
+| TC03: Copy independence       | Call: `copy()` and modify the returned array by applying a move     | Original board remains unchanged                                                          | ✅           |
+| TC04: Copy piece independence | Call: `copy()` and compare pieces in corresponding occupied squares | Copy contains copies of the original pieces rather than references to the original pieces | ✅           |
+
+### Method under test: `applyMove()`
+
+|                                                   | System under test                                                                                                       | Expected output                                                           | Implemented? |
+|---------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|--------------|
+| TC01: Apply move on existing piece, normal move   | Call: `applyMove()` on an existing piece on the board                                                                   | Nothing is returned, but the board is updated to reflect the applied move | ✅           |
+| TC02: Apply move on existing piece, invalid move  | Call: `applyMove()` with a move is not legal but in bounds                                                              | Nothing is returned, but the board is updated to reflect the applied move | ✅           |
+| TC03: Apply move on existing piece, capture piece | Call: `applyMove()` with a move that captures opponent's piece                                                          | Nothing is returned, but the board is updated to reflect the applied move | ✅           |
+| TC04: Apply move with mismatched moved piece      | Call: `applyMove()` on an existing piece on the board, but the Move's `movedPiece` parameter does not match             | `IllegalArgumentException` is raised                                      | ✅           |
+| TC05: Apply move with mismatched captured piece   | Call: `applyMove()` with a move that captures opponent's piece, but the Move's `capturedPiece` parameter does not match | `IllegalArgumentException` is raised                                      | ✅           |
+| TC06: Apply move on empty square                  | Call: `applyMove()` on an empty square on the board                                                                     | `IllegalStateException` is raised                                         | ✅           |
+| TC07: Apply Castle move                           | Call: `applyMove()` with a castling move                                                                                | `UnsupportedOperationException` is raised                                 | ✅           |
+| TC08: Apply En Passant move                       | Call: `applyMove()` with an En Passant move                                                                             | `UnsupportedOperationException` is raised                                 | ✅           |
+| TC09: Apply Promotion move                        | Call: `applyMove()` with a promotion move                                                                               | `UnsupportedOperationException` is raised                                 | ✅           |
