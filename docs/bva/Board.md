@@ -44,7 +44,7 @@
 |-------------------------------|---------------------------------------------------------------------|-------------------------------------------------------------------------------------------|--------------|
 | TC01: Copy of standard board  | Call: `copy()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                  | ✅           |
 | TC02: Copy of empty board     | Call: `copy()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                        | ✅           |
-| TC03: Copy independence       | Call: `copy()` and modify the returned array by applying a move     | Original board remains unchanged                                                          |              |
+| TC03: Copy independence       | Call: `copy()` and modify the returned array by applying a move     | Original board remains unchanged                                                          | ✅           |
 | TC04: Copy piece independence | Call: `copy()` and compare pieces in corresponding occupied squares | Copy contains copies of the original pieces rather than references to the original pieces | ✅           |
 
 ### Method under test: `applyMove()`

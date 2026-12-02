@@ -384,6 +384,26 @@ public class BoardTest {
     }
 
     @Test
+    void copy_CopyIndependence() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Board boardCopy = board.copy();
+
+        Location pawnEnd = new Location(4, 6);
+        Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
+        board.applyMove(move);
+
+        assertNull(board.getPiece(pawnStart));
+        assertInstanceOf(Pawn.class, board.getPiece(pawnEnd));
+
+        assertInstanceOf(Pawn.class, boardCopy.getPiece(pawnStart));
+        assertNull(boardCopy.getPiece(pawnEnd));
+    }
+
+    @Test
     void copy_PieceIndependence() {
         Board board = new Board(false);
         Location location = new Location(4, 4);
