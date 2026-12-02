@@ -456,4 +456,17 @@ public class BoardTest {
 
         assertTrue(board.attackedByKing(target, BLACK));
     }
+
+    @Test
+    void attackedByKingTC04_BlackKingDoesNotAttackDistantSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black king two squares away from the target
+        board.setPiece(new Location(6, 4), new King(BLACK));
+
+        assertFalse(board.attackedByKing(target, BLACK));
+    }
+
+
 }

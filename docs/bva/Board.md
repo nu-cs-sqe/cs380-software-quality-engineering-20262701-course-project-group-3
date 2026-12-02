@@ -63,7 +63,7 @@
 | TC01: White king attacks adjacent square        | Place a White king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅           |
 | TC02: White king does not attack distant square | Place a White king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅           |
 | TC03: Black king attacks adjacent square        | Place a Black king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅           |
-| TC04: Black king does not attack distant square | Place a Black king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares |              |
+| TC04: Black king does not attack distant square | Place a Black king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅           |
 
 ### Method under test: `attackedByQueen(Location square, Color attackerColor)`
 
