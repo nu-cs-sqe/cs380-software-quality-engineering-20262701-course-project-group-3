@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import domain.Board;
 import domain.Location;
@@ -339,5 +341,54 @@ class GameStateTest {
 
         assertEquals(20, result.size());
         assertEquals(candidates, result);
+    }
+
+    @Test
+    void filterLegalTC05_OriginalBoardRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Capture the board before filtering
+        Piece[][] before = board.getSnapshot();
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.filterLegal(board, WHITE, List.of(move));
+
+        // Capture the board after filtering
+        Piece[][] after = board.getSnapshot();
+
+        // Compare every square on the board
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Piece beforePiece = before[row][col];
+                Piece afterPiece = after[row][col];
+
+                if (beforePiece == null) {
+                    assertNull(afterPiece);
+                } else {
+                    assertNotNull(afterPiece);
+                    assertEquals(beforePiece.getClass(), afterPiece.getClass());
+                    assertEquals(beforePiece.getColor(), afterPiece.getColor());
+                }
+            }
+        }
     }
 }
