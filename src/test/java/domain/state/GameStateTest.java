@@ -58,15 +58,4 @@ class GameStateTest {
             assertEquals(0, gameState.getCapturedPieceCount(PieceColor.BLACK, type));
         }
     }
-
-    @Test
-    void attackedByPawnTC01_WhitePawnAttacksDiagonally() {
-        Board board = new Board(false);
-        Location target = new Location(4, 4);
-
-        // White pawns attack toward decreasing row indices
-        board.setPiece(new Location(5, 3), new Pawn(WHITE));
-
-        assertTrue(board.attackedByPawn(target, WHITE));
-    }
 }

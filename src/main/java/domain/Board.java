@@ -74,7 +74,28 @@ public class Board {
         return pieces[location.getX()][location.getY()];
     }
 
-    public boolean attackedByPawn(Location target, PieceColor pieceColor) {
+    boolean attackedByPawn(Location square, PieceColor attackerColor) {
+        int row = square.getX();
+        int col = square.getY();
+
+        // Determine the row where attacking pawns must be located
+        int pawnRow = attackerColor == PieceColor.WHITE ? row + 1 : row - 1;
+
+        // Check both diagonal positions
+        for (int colOffset : new int[]{-1, 1}) {
+            int pawnCol = col + colOffset;
+
+            // Ensure the potential pawn position is within board boundaries
+            if (pawnRow >= 0 && pawnRow < 8 && pawnCol >= 0 && pawnCol < 8) {
+                Piece piece = getPiece(new Location(pawnRow, pawnCol));
+
+                // Check whether the piece is a pawn of the attacking color
+                if (piece instanceof Pawn && piece.getColor() == attackerColor) {
+                    return true;
+                }
+            }
+        }
+
         return false;
     }
 }

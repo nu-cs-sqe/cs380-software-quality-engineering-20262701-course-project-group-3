@@ -335,4 +335,15 @@ public class BoardTest {
         assertInstanceOf(Pawn.class, snapshotPiece);
         assertEquals(WHITE, snapshotPiece.getColor());
     }
+
+    @Test
+    void attackedByPawnTC01_WhitePawnAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // White pawns attack toward decreasing row indices
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+
+        assertTrue(board.attackedByPawn(target, WHITE));
+    }
 }
