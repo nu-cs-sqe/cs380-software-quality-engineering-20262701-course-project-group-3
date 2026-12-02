@@ -489,4 +489,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByQueen(target, WHITE));
     }
+
+    @Test
+    void attackedByQueenTC03_BlackQueenAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a black queen along a diagonal path
+        board.setPiece(new Location(2, 2), new Queen(BLACK));
+
+        assertTrue(board.attackedByQueen(target, BLACK));
+    }
 }
