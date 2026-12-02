@@ -204,4 +204,8 @@ public class Board {
 
         return false;
     }
+
+    public boolean attackedByBishop(Location target, PieceColor pieceColor) {
+        return false;
+    }
 }

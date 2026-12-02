@@ -511,4 +511,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByQueen(target, BLACK));
     }
+
+    @Test
+    void attackedByBishopTC01_WhiteBishopAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white bishop diagonally from the target
+        board.setPiece(new Location(6, 2), new Bishop(WHITE));
+
+        assertTrue(board.attackedByBishop(target, WHITE));
+    }
 }
