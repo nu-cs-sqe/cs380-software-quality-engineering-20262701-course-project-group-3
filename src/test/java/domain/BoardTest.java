@@ -346,4 +346,15 @@ public class BoardTest {
 
         assertTrue(board.attackedByPawn(target, WHITE));
     }
+
+    @Test
+    void attackedByPawnTC02_WhitePawnDoesNotAttackForward() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white pawn directly below the target
+        board.setPiece(new Location(5, 4), new Pawn(WHITE));
+
+        assertFalse(board.attackedByPawn(target, WHITE));
+    }
 }
