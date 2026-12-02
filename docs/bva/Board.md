@@ -44,7 +44,7 @@
 |------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------|--------------|
 | TC01: White pawn attacks diagonally      | Place a White pawn diagonally in front of the target square | Returns `true` because the White pawn attacks the target square | ✅           |
 | TC02: White pawn does not attack forward | Place a White pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            | ✅           |
-| TC03: Black pawn attacks diagonally      | Place a Black pawn diagonally in front of the target square | Returns `true` because the Black pawn attacks the target square |              |
+| TC03: Black pawn attacks diagonally      | Place a Black pawn diagonally in front of the target square | Returns `true` because the Black pawn attacks the target square | ✅           |
 | TC04: Black pawn does not attack forward | Place a Black pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            |              |
 
 ### Method under test: `attackedByKnight(Location square, Color attackerColor)`

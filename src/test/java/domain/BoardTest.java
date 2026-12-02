@@ -357,4 +357,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByPawn(target, WHITE));
     }
+
+    @Test
+    void attackedByPawnTC03_BlackPawnAttacksDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Black pawns attack toward increasing row indices
+        board.setPiece(new Location(3, 3), new Pawn(BLACK));
+
+        assertTrue(board.attackedByPawn(target, BLACK));
+    }
 }
