@@ -3,6 +3,8 @@ package domain;
 import domain.piece.*;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.*;
@@ -637,5 +639,19 @@ public class BoardTest {
 
         // Verify the target square is not attacked
         assertFalse(board.isSquareAttacked(target, WHITE));
+    }
+
+    @Test
+    void findKingTC01_WhiteKingExistsOnBoard() {
+        Board board = new Board(false);
+        Location kingLocation = new Location(7, 4);
+
+        board.setPiece(kingLocation, new King(WHITE));
+
+        Optional<Location> result = board.findKing(WHITE);
+
+        // Verify the white king's location is returned
+        assertTrue(result.isPresent());
+        assertEquals(kingLocation, result.get());
     }
 }
