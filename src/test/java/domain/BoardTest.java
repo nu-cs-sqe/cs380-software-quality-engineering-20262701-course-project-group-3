@@ -522,4 +522,15 @@ public class BoardTest {
 
         assertTrue(board.attackedByBishop(target, WHITE));
     }
+
+    @Test
+    void attackedByBishopTC02_WhiteBishopDoesNotAttackTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white bishop that is not diagonally aligned
+        board.setPiece(new Location(6, 3), new Bishop(WHITE));
+
+        assertFalse(board.attackedByBishop(target, WHITE));
+    }
 }
