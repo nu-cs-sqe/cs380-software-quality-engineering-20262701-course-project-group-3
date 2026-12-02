@@ -716,4 +716,15 @@ public class BoardTest {
 
         assertFalse(board.isKingAttacked(WHITE));
     }
+
+    @Test
+    void isKingAttackedTC03_BlackKingIsAttackedByKnight() {
+        Board board = new Board(false);
+
+        // Place Black king and an attacking White knight
+        board.setPiece(new Location(4, 4), new King(BLACK));
+        board.setPiece(new Location(6, 3), new Knight(WHITE));
+
+        assertTrue(board.isKingAttacked(BLACK));
+    }
 }
