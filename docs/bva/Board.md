@@ -104,8 +104,8 @@
 
 | Test case                          | System under test                                                           | Expected output                                      | Implemented? |
 |------------------------------------|-----------------------------------------------------------------------------|------------------------------------------------------|--------------|
-| TC01: White king exists on board   | Place a king of White color on the board and call `findKing(color)`         | Returns an `Optional` containing the king's location |              |
-| TC02: Black king exists on board   | Place a king of Black color on the board and call `findKing(color)`         | Returns an `Optional` containing the king's location |              |
+| TC01: White king exists on board   | Place a king of White color on the board and call `findKing(color)`         | Returns an `Optional` containing the king's location | ✅           |
+| TC02: Black king exists on board   | Place a king of Black color on the board and call `findKing(color)`         | Returns an `Optional` containing the king's location | ✅           |
 | TC03: King does not exist on board | Call `findKing(color)` on a board without a king of the specified color     | Returns `Optional.empty()`                           |              |
 
 ### Method under test: `isKingAttacked(Color color)`
