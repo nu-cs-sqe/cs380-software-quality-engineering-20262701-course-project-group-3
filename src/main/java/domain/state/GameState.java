@@ -52,4 +52,6 @@ public class GameState {
                 throw new IllegalArgumentException("Invalid piece color");
         }
     }
+
+
 }
