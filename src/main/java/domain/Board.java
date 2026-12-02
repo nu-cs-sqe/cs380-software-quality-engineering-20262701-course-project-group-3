@@ -276,4 +276,8 @@ public class Board {
 
         return false;
     }
+
+    public boolean isSquareAttacked(Location square, PieceColor attackerColor) {
+        return false;
+    }
 }

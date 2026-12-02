@@ -599,4 +599,16 @@ public class BoardTest {
 
         assertFalse(board.attackedByRook(target, BLACK));
     }
+
+    @Test
+    void isSquareAttackedTC01_SingleAttackingPiece() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a white pawn diagonally above the target
+        board.setPiece(new Location(5, 3), new Pawn(WHITE));
+
+        // Verify the target square is attacked
+        assertTrue(board.isSquareAttacked(target, WHITE));
+    }
 }
