@@ -566,4 +566,15 @@ public class BoardTest {
 
         assertTrue(board.attackedByRook(target, WHITE));
     }
+
+    @Test
+    void attackedByRookTC02_WhiteRookDoesNotAttackDiagonally() {
+        Board board = new Board(false);
+        Location target = new Location(4, 4);
+
+        // Place a White rook diagonally from the target
+        board.setPiece(new Location(2, 2), new Rook(WHITE));
+
+        assertFalse(board.attackedByRook(target, WHITE));
+    }
 }
