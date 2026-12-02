@@ -304,7 +304,15 @@ public class Board {
     }
 
     public boolean isKingAttacked(PieceColor color) {
-        return false;
+        Optional<Location> kingLocation = findKing(color);
+
+        if (kingLocation.isEmpty()) {
+            return false;
+        }
+
+        PieceColor attackerColor = (color == WHITE) ? BLACK : WHITE;
+
+        return isSquareAttacked(kingLocation.get(), attackerColor);
     }
 }
 
