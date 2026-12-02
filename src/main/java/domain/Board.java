@@ -162,4 +162,8 @@ public class Board {
 
         return false;
     }
+
+    public boolean attackedByQueen(Location target, PieceColor pieceColor) {
+        return false;
+    }
 }
