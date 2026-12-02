@@ -111,8 +111,12 @@
 
 ### Method under test: `isKingAttacked(Color color)`
 
-| Test case                  | System under test                                                                       | Expected output                               | Implemented? |
-|----------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------|--------------|
-| TC01: King is attacked     | Place the specified color's king on a square attacked by an opposing pawn or knight     | Returns `true`                                |              |
-| TC02: King is not attacked | Place the specified color's king on a square that is not attacked by any opposing piece | Returns `false`                               |              |
-| TC03: King does not exist  | Call `isKingAttacked(color)` on a board without a king of the specified color           | Returns `false` without throwing an exception |              |
+| Test case                        | System under test                                                       | Expected output                               | Implemented? |
+|----------------------------------|-------------------------------------------------------------------------|-----------------------------------------------|--------------|
+| TC01: White king is attacked     | Place White king on a square attacked by an opposing pawn or knight     | Returns `true`                                |              |
+| TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               |              |
+| TC03: Black king is attacked     | Place Black king on a square attacked by an opposing pawn or knight     | Returns `true`                                |              |
+| TC04: Black King is not attacked | Place Black king on a square that is not attacked by any opposing piece | Returns `false`                               |              |
+| TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception |              |
+| TC06: Black king does not exist  | Call `isKingAttacked(color)` on a board without a Black king            | Returns `false` without throwing an exception |              |
+
