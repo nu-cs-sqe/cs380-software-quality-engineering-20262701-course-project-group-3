@@ -278,6 +278,11 @@ public class Board {
     }
 
     public boolean isSquareAttacked(Location square, PieceColor attackerColor) {
-        return false;
+        return attackedByPawn(square, attackerColor)
+                || attackedByKnight(square, attackerColor)
+                || attackedByKing(square, attackerColor)
+                || attackedByQueen(square, attackerColor)
+                || attackedByBishop(square, attackerColor)
+                || attackedByRook(square, attackerColor);
     }
 }
