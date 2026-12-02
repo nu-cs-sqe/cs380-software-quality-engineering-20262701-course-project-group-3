@@ -39,3 +39,13 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC04: Starting position legal moves          | Call `filterLegal()` with all pseudo-legal moves for White from the standard starting position      | Returns all 20 legal moves                                                              | ✅           |
 | TC05: Original board remains unchanged       | Capture a snapshot of the board, call `filterLegal()`, and compare the board afterward              | The original board's piece positions remain unchanged                                   | ✅           |
 | TC06: Candidate list remains unchanged       | Capture a copy of the candidate list, call `filterLegal()`, and compare the original list afterward | The original candidate list remains unchanged, and the returned list is a separate list | ✅           |
+### Method under test: `createMove()`
+
+|                                    | System under test                                           | Expected output                                                                                     | Implemented?       |
+|------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|--------------------|
+| TC01: Valid `from` and `to` inputs | Call: `createMove()` with valid locations                   | new Normal `Move` object is returned, `Move.getFrom()` and `Move.getTo()` return the same locations | :white_check_mark: |
+| TC02: Capture piece                | Call: `createMove()` where `to` points to opponent piece    | new Normal `Move` object is returned, `Move.capturedPiece()` returns opponent piece                 | :white_check_mark: |
+| TC03: Null `from` input            | Call: `createMove()` with null `from` location              | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC04: Null `to` input              | Call: `createMove()` with null `to` location                | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC05: Empty square                 | Call: `createMove()` where `from` points to an empty square | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC06: Equal moves                  | Two calls to `createMove()` with same inputs,               | returned `Move`'s should be equal                                                                   | :white_check_mark: |

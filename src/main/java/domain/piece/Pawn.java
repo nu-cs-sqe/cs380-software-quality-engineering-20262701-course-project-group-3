@@ -4,6 +4,7 @@ import domain.Board;
 import domain.Location;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class Pawn extends Piece {
     private static final int WHITE_START_ROW = 6;
@@ -42,14 +43,14 @@ public class Pawn extends Piece {
         List<Location> destinations = new ArrayList<>();
         Location oneStepForward = new Location(from.getX() + direction, from.getY());
 
-        if (board.getPiece(oneStepForward) == null) {
+        if (board.getPiece(oneStepForward).orElse(null) == null) {
             destinations.add(oneStepForward);
 
             if (isStartingRow(from.getX())) {
                 Location twoStepsForward =
                         new Location(from.getX() + 2 * direction, from.getY());
 
-                if (board.getPiece(twoStepsForward) == null) {
+                if (board.getPiece(twoStepsForward).orElse(null) == null) {
                     destinations.add(twoStepsForward);
                 }
             }
@@ -64,9 +65,9 @@ public class Pawn extends Piece {
             return;
         }
 
-        Piece occupant = board.getPiece(square);
+        Optional<Piece> occupant = board.getPiece(square);
 
-        if (occupant != null && occupant.getColor() != getColor()) {
+        if (occupant.isPresent() && occupant.get().getColor() != getColor()) {
             destinations.add(square);
         }
     }

@@ -1,17 +1,13 @@
 package domain.piece;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import domain.Board;
 import domain.Location;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PawnTest {
 
@@ -284,12 +280,14 @@ public class PawnTest {
         for (int column = 0; column < 8; column++) {
             String file = String.valueOf((char) ('a' + column));
 
-            Pawn whitePawn = (Pawn) board.getPiece(location(file + "2"));
-            Pawn blackPawn = (Pawn) board.getPiece(location(file + "7"));
+            Pawn whitePawn = (Pawn) board.getPiece(location(file + "2")).orElse(null);
+            Pawn blackPawn = (Pawn) board.getPiece(location(file + "7")).orElse(null);
 
+            assertNotNull(whitePawn);
             assertDestinations(
                     whitePawn, board, file + "2", file + "3", file + "4");
 
+            assertNotNull(blackPawn);
             assertDestinations(
                     blackPawn, board, file + "7", file + "6", file + "5");
         }
@@ -341,7 +339,7 @@ public class PawnTest {
         Piece copy = original.makeCopy();
 
         assertNotSame(original, copy);
-        assertTrue(copy instanceof Pawn);
+        assertInstanceOf(Pawn.class, copy);
         assertEquals(PieceType.PAWN, copy.getType());
         assertEquals(PieceColor.WHITE, copy.getColor());
 
@@ -356,7 +354,7 @@ public class PawnTest {
         Piece copy = original.makeCopy();
 
         assertNotSame(original, copy);
-        assertTrue(copy instanceof Pawn);
+        assertInstanceOf(Pawn.class, copy);
         assertEquals(PieceType.PAWN, copy.getType());
         assertEquals(PieceColor.BLACK, copy.getColor());
 
@@ -400,7 +398,7 @@ public class PawnTest {
         for (int row = 0; row < 8; row++) {
             for (int column = 0; column < 8; column++) {
                 references[row][column] =
-                        board.getPiece(new Location(row, column));
+                        board.getPiece(new Location(row, column)).orElse(null);
             }
         }
 
@@ -414,7 +412,7 @@ public class PawnTest {
             for (int column = 0; column < 8; column++) {
                 assertSame(
                         originals[row][column],
-                        board.getPiece(new Location(row, column)));
+                        board.getPiece(new Location(row, column)).orElse(null));
             }
         }
     }

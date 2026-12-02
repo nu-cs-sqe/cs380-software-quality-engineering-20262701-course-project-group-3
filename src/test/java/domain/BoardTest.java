@@ -1,6 +1,9 @@
 package domain;
 
 import domain.piece.*;
+import domain.state.Move;
+import domain.state.MoveType;
+import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -157,7 +160,7 @@ public class BoardTest {
 
         board.setPiece(location, pawn);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Pawn.class, retrievedPiece);
         assertEquals(WHITE, retrievedPiece.getColor());
@@ -168,7 +171,7 @@ public class BoardTest {
         Board board = new Board(false);
         Location location = new Location(4, 4);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertNull(retrievedPiece);
     }
@@ -181,7 +184,7 @@ public class BoardTest {
 
         board.setPiece(location, rook);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Rook.class, retrievedPiece);
         assertEquals(WHITE, retrievedPiece.getColor());
@@ -195,7 +198,7 @@ public class BoardTest {
 
         board.setPiece(location, knight);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Knight.class, retrievedPiece);
         assertEquals(BLACK, retrievedPiece.getColor());
@@ -212,7 +215,7 @@ public class BoardTest {
         board.setPiece(location, firstPiece);
         board.setPiece(location, secondPiece);
 
-        Piece retrievedPiece = board.getPiece(location);
+        Piece retrievedPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Rook.class, retrievedPiece);
         assertEquals(BLACK, retrievedPiece.getColor());
@@ -312,7 +315,7 @@ public class BoardTest {
         snapshot[4][4] = new Rook(BLACK);
 
         // Verify the original board remains unchanged
-        Piece originalPiece = board.getPiece(location);
+        Piece originalPiece = board.getPiece(location).orElse(null);
 
         assertInstanceOf(Pawn.class, originalPiece);
         assertEquals(WHITE, originalPiece.getColor());
@@ -331,7 +334,7 @@ public class BoardTest {
 
         // Verify the snapshot contains a copy, not the original object
         Piece snapshotPiece = snapshot[4][4];
-        Piece originalPiece = board.getPiece(location);
+        Piece originalPiece = board.getPiece(location).orElse(null);
 
         assertNotSame(originalPiece, snapshotPiece);
         assertInstanceOf(Pawn.class, snapshotPiece);
@@ -757,5 +760,227 @@ public class BoardTest {
         board.setPiece(new Location(7, 4), new King(WHITE));
 
         assertFalse(board.isKingAttacked(BLACK));
+    void copy_StandardBoard() {
+        Board board = new Board(true);
+        Board boardCopy = board.copy();
+
+        // Compare snapshots of the two boards to see if they're identical
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertEquals(snapshot.length, snapshotCopy.length);
+
+        for (int row = 0; row < 8; row++) {
+            assertEquals(snapshot[row].length, snapshotCopy[row].length);
+        }
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                assertEquals(snapshot[row][col], snapshotCopy[row][col]);
+            }
+        }
+    }
+
+    @Test
+    void copy_EmptyBoard() {
+        Board board = new Board(false);
+        Board boardCopy = board.copy();
+
+        // Compare snapshots of the two boards to see if they're identical
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertEquals(snapshot.length, snapshotCopy.length);
+
+        for (int row = 0; row < 8; row++) {
+            assertEquals(snapshot[row].length, snapshotCopy[row].length);
+        }
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                assertEquals(snapshot[row][col], snapshotCopy[row][col]);
+            }
+        }
+    }
+
+    @Test
+    void copy_CopyIndependence() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Board boardCopy = board.copy();
+
+        Location pawnEnd = new Location(4, 6);
+        Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
+        board.applyMove(move);
+
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertInstanceOf(Pawn.class, board.getPiece(pawnEnd).orElse(null));
+
+        assertInstanceOf(Pawn.class, boardCopy.getPiece(pawnStart).orElse(null));
+        assertNull(boardCopy.getPiece(pawnEnd).orElse(null));
+    }
+
+    @Test
+    void copy_PieceIndependence() {
+        Board board = new Board(false);
+        Location location = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(location, pawn);
+
+        Board boardCopy = board.copy();
+
+        Piece[][] snapshot = board.getSnapshot();
+        Piece[][] snapshotCopy = boardCopy.getSnapshot();
+
+        assertNotSame(snapshot[4][4], snapshotCopy[4][4]);
+        assertEquals(snapshot[4][4], snapshotCopy[4][4]);
+    }
+
+    @Test
+    void applyMove_ExistingPiece() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Location pawnEnd = new Location(4, 6);
+        Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
+        board.applyMove(move);
+
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertSame(pawn, board.getPiece(pawnEnd).orElse(null));
+    }
+
+    @Test
+    void applyMove_ExistingPiece_IllegalMove() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Location pawnEnd = new Location(5, 7);
+        Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
+        board.applyMove(move);
+
+        assertNull(board.getPiece(pawnStart).orElse(null));
+        assertSame(pawn, board.getPiece(pawnEnd).orElse(null));
+    }
+
+    @Test
+    void applyMove_ExistingPiece_CaptureMove() {
+        Board board = new Board(false);
+        Location whitePawnStart = new Location(4, 4);
+        Pawn whitePawn = new Pawn(WHITE);
+        board.setPiece(whitePawnStart, whitePawn);
+
+        Location whitePawnEnd = new Location(4, 6);
+        Pawn blackPawn = new Pawn(BLACK);
+        board.setPiece(whitePawnEnd, blackPawn);
+
+        Move move = new Move(whitePawnStart, whitePawnEnd, whitePawn, blackPawn, null, MoveType.NORMAL);
+        board.applyMove(move);
+
+        assertNull(board.getPiece(whitePawnStart).orElse(null));
+        assertSame(whitePawn, board.getPiece(whitePawnEnd).orElse(null));
+    }
+
+    @Test
+    void applyMove_MovedPieceMismatch() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Location pawnEnd = new Location(4, 6);
+        Move move = new Move(pawnStart, pawnEnd, new Pawn(BLACK), null, null, MoveType.NORMAL);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            board.applyMove(move);
+        });
+    }
+
+    @Test
+    void applyMove_CapturedPieceMismatch() {
+        Board board = new Board(false);
+        Location whitePawnStart = new Location(4, 4);
+        Pawn whitePawn = new Pawn(WHITE);
+        board.setPiece(whitePawnStart, whitePawn);
+
+        Location whitePawnEnd = new Location(4, 6);
+        Pawn blackPawn = new Pawn(BLACK);
+        board.setPiece(whitePawnEnd, blackPawn);
+        Move move = new Move(whitePawnStart, whitePawnEnd, whitePawn, new Knight(BLACK), null, MoveType.NORMAL);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            board.applyMove(move);
+        });
+    }
+
+    @Test
+    void applyMove_EmptySquare() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Location emptyStart = new Location(4, 5);
+        Location emptyEnd = new Location(4, 5);
+
+        Move move = new Move(emptyStart, emptyEnd, pawn, null, null, MoveType.NORMAL);
+
+        assertThrows(IllegalStateException.class, () -> {
+            board.applyMove(move);
+        });
+    }
+
+    @Test
+    void applyMove_CastleMove() {
+        Board board = new Board(false);
+        Location kingStart = new Location(0, 4);
+        Location kingEnd = new Location(0, 6);
+        King king = new King(WHITE);
+        board.setPiece(kingStart, king);
+        board.setPiece(new Location(0, 7), new Rook(WHITE));
+
+        RookMovement rookMovement = new RookMovement(new Location(0, 7), new Location(0, 5));
+        Move move = new Move(kingStart, kingEnd, king, null, null,
+                MoveType.CASTLE, rookMovement);
+
+        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+    }
+
+    @Test
+    void applyMove_EnPassantMove() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(4, 4);
+        Location pawnEnd = new Location(5, 5);
+        Location capturedLocation = new Location(4, 5);
+
+        Pawn whitePawn = new Pawn(WHITE);
+        Pawn blackPawn = new Pawn(BLACK);
+        board.setPiece(pawnStart, whitePawn);
+        board.setPiece(capturedLocation, blackPawn);
+
+        Move move = new Move(pawnStart, pawnEnd, whitePawn, blackPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+    }
+
+    @Test
+    void applyMove_PromotionMove() {
+        Board board = new Board(false);
+        Location pawnStart = new Location(6, 4);
+        Location pawnEnd = new Location(7, 4);
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(pawnStart, pawn);
+
+        Move move = new Move(pawnStart, pawnEnd, pawn, null, PieceType.QUEEN,
+                MoveType.NORMAL);
+
+        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
     }
 }

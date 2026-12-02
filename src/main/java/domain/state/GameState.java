@@ -103,5 +103,16 @@ public class GameState {
         }
 
         return legalMoves;
+    public Move createMove(Board board, Location from, Location to) {
+        if (from == null || to == null) {
+            throw new IllegalArgumentException("Invalid from and/or to Locations");
+        }
+
+        Piece movedPiece = board.getPiece(from)
+                .orElseThrow(() -> new IllegalArgumentException("No piece at " + from));
+
+        Piece capturedPiece = board.getPiece(to).orElse(null);
+
+        return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
     }
 }
