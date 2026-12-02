@@ -186,4 +186,46 @@ class GameStateTest {
 
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void filterLegalTC02_FilterMultipleCandidateMoves() {
+        Board board = new Board(false);
+
+        // Place the White king, White pawn, and Black knight
+        King whiteKing = new King(WHITE);
+        Pawn whitePawn = new Pawn(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+        board.setPiece(new Location(6, 3), blackKnight);
+
+        // Illegal: White king moves onto a square attacked by the knight
+        Move illegalMove = new Move(
+                new Location(7, 4),
+                new Location(7, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        // Legal: White pawn moves forward without exposing the king
+        Move legalMove = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(illegalMove, legalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(List.of(legalMove), result);
+    }
 }
