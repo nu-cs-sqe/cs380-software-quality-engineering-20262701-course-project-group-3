@@ -205,7 +205,38 @@ public class Board {
         return false;
     }
 
-    public boolean attackedByBishop(Location target, PieceColor pieceColor) {
+    public boolean attackedByBishop(Location square, PieceColor attackerColor) {
+        // Four diagonal directions
+        int[][] directions = {
+                {-1, -1},
+                {-1, 1},
+                {1, -1},
+                {1, 1}
+        };
+
+        for (int[] direction : directions) {
+            int row = square.getX() + direction[0];
+            int col = square.getY() + direction[1];
+
+            // Continue along the diagonal while inside the board
+            while (row >= 0 && row < 8 && col >= 0 && col < 8) {
+                Piece piece = getPiece(new Location(row, col));
+
+                if (piece != null) {
+                    // A bishop of the attacking color attacks the square
+                    if (piece instanceof Bishop && piece.getColor() == attackerColor) {
+                        return true;
+                    }
+
+                    // Any piece blocks the diagonal
+                    break;
+                }
+
+                row += direction[0];
+                col += direction[1];
+            }
+        }
+
         return false;
     }
 }
