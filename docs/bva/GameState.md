@@ -20,3 +20,14 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC04: Initial status          | Create a new GameState  | Status is `PLAYING`                                      | :white_check_mark: |
 | TC05: Initial move history    | Create a new GameState  | Move history is empty                                    | :white_check_mark: |
 | TC06: Initial captured pieces | Create a new GameState  | White and Black have zero captures for every `PieceType` | :white_check_mark: |
+
+### Method under test: `createMove()`
+
+|                                    | System under test                                           | Expected output                                                                                     | Implemented?       |
+|------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|--------------------|
+| TC01: Valid `from` and `to` inputs | Call: `createMove()` with valid locations                   | new Normal `Move` object is returned, `Move.getFrom()` and `Move.getTo()` return the same locations | :white_check_mark: |
+| TC02: Capture piece                | Call: `createMove()` where `to` points to opponent piece    | new Normal `Move` object is returned, `Move.capturedPiece()` returns opponent piece                 | :white_check_mark: |
+| TC03: Null `from` input            | Call: `createMove()` with null `from` location              | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC04: Null `to` input              | Call: `createMove()` with null `to` location                | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC05: Empty square                 | Call: `createMove()` where `from` points to an empty square | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
+| TC06: Equal moves                  | Two calls to `createMove()` with same inputs,               | returned `Move`'s should be equal                                                                   | :white_check_mark: |
