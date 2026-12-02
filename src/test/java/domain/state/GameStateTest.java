@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import domain.Board;
 import domain.Location;
@@ -390,5 +391,58 @@ class GameStateTest {
                 }
             }
         }
+    }
+
+    @Test
+    void filterLegalTC06_CandidateListRemainsUnchanged() {
+        Board board = new Board(false);
+
+        // Place both kings and two White pawns
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn e2Pawn = new Pawn(WHITE);
+        Pawn d2Pawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), e2Pawn);
+        board.setPiece(new Location(6, 3), d2Pawn);
+
+        // Create two legal pawn moves
+        Move e2Move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                e2Pawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        Move d2Move = new Move(
+                new Location(6, 3),
+                new Location(5, 3),
+                d2Pawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = new ArrayList<>(List.of(e2Move, d2Move));
+
+        // Save a copy of the original candidate list
+        List<Move> originalCandidates = new ArrayList<>(candidates);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        // Verify the original candidate list was not modified
+        assertEquals(originalCandidates, candidates);
+
+        // Verify the returned list is a separate list
+        assertNotSame(candidates, result);
+
+        // Verify both legal moves were retained
+        assertEquals(originalCandidates, result);
     }
 }
