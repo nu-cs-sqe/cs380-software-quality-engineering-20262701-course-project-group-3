@@ -228,4 +228,36 @@ class GameStateTest {
 
         assertEquals(List.of(legalMove), result);
     }
+
+    @Test
+    void filterLegalTC03_NoCandidateMovesLeaveKingAttacked() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        // Move the White pawn forward
+        Move legalMove = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                whitePawn,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        List<Move> candidates = List.of(legalMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Move> result = gameState.filterLegal(board, WHITE, candidates);
+
+        assertEquals(candidates, result);
+    }
 }
