@@ -117,6 +117,6 @@
 | TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅           |
 | TC03: Black king is attacked     | Place Black king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅           |
 | TC04: Black King is not attacked | Place Black king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅           |
-| TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception |              |
+| TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception | ✅           |
 | TC06: Black king does not exist  | Call `isKingAttacked(color)` on a board without a Black king            | Returns `false` without throwing an exception |              |
 
