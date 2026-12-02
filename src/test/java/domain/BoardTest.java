@@ -681,4 +681,17 @@ public class BoardTest {
         // Verify an empty Optional is returned
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void findKingTC04_BlackKingDoesNotExistOnBoard() {
+        Board board = new Board(false);
+
+        // Place a white king but no black king
+        board.setPiece(new Location(7, 4), new King(WHITE));
+
+        Optional<Location> result = board.findKing(BLACK);
+
+        // Verify an empty Optional is returned
+        assertTrue(result.isEmpty());
+    }
 }
