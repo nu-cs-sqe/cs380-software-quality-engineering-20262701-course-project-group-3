@@ -1,6 +1,12 @@
 package domain;
 
-import domain.piece.*;
+import domain.piece.Knight;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.Rook;
+import domain.piece.Bishop;
+import domain.piece.Queen;
+import domain.piece.King;
 
 import java.util.Optional;
 
@@ -315,4 +321,3 @@ public class Board {
         return isSquareAttacked(kingLocation.get(), attackerColor);
     }
 }
-
