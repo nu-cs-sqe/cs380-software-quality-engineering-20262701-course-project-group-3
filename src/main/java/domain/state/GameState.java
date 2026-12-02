@@ -1,5 +1,6 @@
 package domain.state;
 
+import domain.Board;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
@@ -53,4 +54,7 @@ public class GameState {
         }
     }
 
+    public boolean leavesKingAttacked(Board board, PieceColor pieceColor, Move move) {
+        return false;
+    }
 }

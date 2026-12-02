@@ -1,10 +1,15 @@
 
 package domain.state;
 
+import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import domain.Board;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Knight;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import org.junit.jupiter.api.Test;
@@ -52,7 +57,33 @@ class GameStateTest {
 
         for (PieceType type : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, type));
-            assertEquals(0, gameState.getCapturedPieceCount(PieceColor.BLACK, type));
+            assertEquals(0, gameState.getCapturedPieceCount(BLACK, type));
         }
+    }
+
+    @Test
+    void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
+        Board board = new Board(false);
+
+        // Place the White king and Black knight
+        King whiteKing = new King(WHITE);
+        Knight blackKnight = new Knight(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(5, 3), blackKnight);
+
+        // Move the White king to a square attacked by the Black knight
+        Move move = new Move(
+                new Location(7, 4),
+                new Location(6, 5),
+                whiteKing,
+                null,
+                null,
+                MoveType.NORMAL
+        );
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.leavesKingAttacked(board, WHITE, move));
     }
 }
