@@ -401,4 +401,15 @@ public class BoardTest {
 
         assertFalse(board.attackedByKnight(target, WHITE));
     }
+
+    @Test
+    void attackedByKnightTC03_BlackKnightAttacksTargetSquare() {
+        Board board = new Board(false);
+        Location target = new Location(3, 3);
+
+        // Place a Black knight at a valid L-shaped position
+        board.setPiece(new Location(5, 4), new Knight(BLACK));
+
+        assertTrue(board.attackedByKnight(target, BLACK));
+    }
 }
