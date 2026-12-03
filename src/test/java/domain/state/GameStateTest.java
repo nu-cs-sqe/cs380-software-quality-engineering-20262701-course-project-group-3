@@ -38,7 +38,7 @@ class GameStateTest {
     }
 
     @Test
-    void getStatus_NewGame_ReturnsPlaying() {
+    void getStatus_NewGame_ReturnsIN_PROGRESS() {
         GameState gameState = new GameState("Alice", "Bob");
 
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
@@ -784,7 +784,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -810,7 +810,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged (White is still to move)
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -837,7 +837,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -864,7 +864,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -922,7 +922,7 @@ class GameStateTest {
         // Turn passes to Black, move recorded, nothing captured
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -960,7 +960,7 @@ class GameStateTest {
         // Turn passes to Black and the move is recorded
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
 
         // GameState.makeMove files a capture under the captured piece's color,
         // so the Black pawn White just took counts toward BLACK
