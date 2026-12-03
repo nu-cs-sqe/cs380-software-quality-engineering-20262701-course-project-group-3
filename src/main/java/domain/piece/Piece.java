@@ -1,5 +1,9 @@
 package domain.piece;
 
+import domain.Board;
+import domain.Location;
+
+import java.util.List;
 import java.util.Objects;
 
 public abstract class Piece {
@@ -20,6 +24,8 @@ public abstract class Piece {
     }
 
     public abstract Piece makeCopy();
+
+    public abstract List<Location> getPseudoLegalDestinations(Board board, Location from);
 
     @Override
     public String toString() {
