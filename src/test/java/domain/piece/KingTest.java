@@ -95,4 +95,22 @@ public class KingTest {
         assertTrue(destinations.contains(new Location(4, 4)));
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC05_KingInCorner() {
+        Board board = new Board(false);
+        Location from = new Location(0, 0);
+
+        King king = new King(WHITE);
+        board.setPiece(from, king);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly three destinations are returned
+        assertEquals(3, destinations.size());
+
+        // Verify all three valid destinations
+        assertTrue(destinations.contains(new Location(0, 1)));
+        assertTrue(destinations.contains(new Location(1, 0)));
+        assertTrue(destinations.contains(new Location(1, 1)));
+    }
 }
