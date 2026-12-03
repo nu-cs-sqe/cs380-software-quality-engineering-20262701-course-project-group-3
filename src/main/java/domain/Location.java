@@ -7,6 +7,10 @@ public class Location {
     private final int y;
 
     public Location(int x, int y) {
+        if (x < 0 || x >= 8 || y < 0 || y >= 8) {
+            throw new IllegalArgumentException(String.format("Out of bounds location: (%d, %d)", x, y));
+        }
+
         this.x = x;
         this.y = y;
     }
