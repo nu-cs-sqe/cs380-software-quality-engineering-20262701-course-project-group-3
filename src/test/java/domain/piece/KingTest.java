@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class KingTest {
@@ -68,6 +69,30 @@ public class KingTest {
         for (int row = 0; row < 8; row++) {
             assertArrayEquals(before[row], after[row]);
         }
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC04_KingInCenterOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        King king = new King(WHITE);
+        board.setPiece(from, king);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly eight destinations are returned
+        assertEquals(8, destinations.size());
+
+        // Verify all eight valid destinations
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(2, 3)));
+        assertTrue(destinations.contains(new Location(2, 4)));
+        assertTrue(destinations.contains(new Location(3, 2)));
+        assertTrue(destinations.contains(new Location(3, 4)));
+        assertTrue(destinations.contains(new Location(4, 2)));
+        assertTrue(destinations.contains(new Location(4, 3)));
+        assertTrue(destinations.contains(new Location(4, 4)));
     }
 
 }
