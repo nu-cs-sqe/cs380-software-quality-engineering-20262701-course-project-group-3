@@ -19,7 +19,7 @@ public class GameState {
 
     private Status status = Status.PLAYING;
 
-    private final List<Move> moveHistory = new ArrayList<Move>();
+    private final List<Move> moveHistory = new ArrayList<>();
 
     private final Map<PieceType, Integer> whitePlayerCapturedPieces = new HashMap<>();
     private final Map<PieceType, Integer> blackPlayerCapturedPieces = new HashMap<>();
@@ -112,7 +112,7 @@ public class GameState {
     }
 
     public MoveResult makeMove(Board board, Location from, Location to) {
-        if (getStatus() == Status.COMPLETE) {
+        if (status == Status.COMPLETE) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 

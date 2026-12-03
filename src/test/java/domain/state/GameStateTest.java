@@ -576,14 +576,15 @@ class GameStateTest {
 
     @Test
     void makeMove_EmptySquare() {
-        Board board = EasyMock.createMock(Board.class);
+        Board board = new Board(false);
 
-        Location from = new Location(4, 4);
+        Location from = new Location(4, 4); // left empty
         Location to = new Location(4, 5);
 
-        EasyMock.expect(board.getPiece(from)).andReturn(Optional.empty());
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
 
-        EasyMock.replay(board);
+        Piece[][] before = board.getSnapshot();
 
         GameState gameState = new GameState("White", "Black");
 
@@ -591,23 +592,24 @@ class GameStateTest {
         MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.NO_PIECE, null);
         assertEquals(expectedMoveResult, actualMoveResult);
 
-        // Move not applied (the strict mock rejects any applyMove call) and state unchanged
+        // Move not applied and state unchanged
+        assertBoardUnchanged(before, board.getSnapshot());
         assertNoMoveRecorded(gameState, Status.PLAYING);
-
-        EasyMock.verify(board);
     }
 
     @Test
     void makeMove_OpponentPiece() {
-        Board board = EasyMock.createMock(Board.class);
+        Board board = new Board(false);
 
         Location from = new Location(4, 4);
-        Location to = new Location(5, 5);
+        Location to = new Location(5, 4); // a legal Black pawn step, but it is White's turn
         Pawn opponentPawn = new Pawn(BLACK);
 
-        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(opponentPawn));
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(from, opponentPawn);
 
-        EasyMock.replay(board);
+        Piece[][] before = board.getSnapshot();
 
         GameState gameState = new GameState("White", "Black");
 
@@ -617,9 +619,8 @@ class GameStateTest {
         assertEquals(expectedMoveResult, actualMoveResult);
 
         // Move not applied and state unchanged (White is still to move)
+        assertBoardUnchanged(before, board.getSnapshot());
         assertNoMoveRecorded(gameState, Status.PLAYING);
-
-        EasyMock.verify(board);
     }
 
     @Test
@@ -678,12 +679,16 @@ class GameStateTest {
 
     @Test
     void makeMove_GameOver() {
-        Board board = EasyMock.createMock(Board.class);
+        Board board = new Board(false);
         Location from = new Location(4, 4);
-        Location to = new Location(4, 6);
+        Location to = new Location(3, 4); // would be a legal pawn step in an active game
+        Pawn allyPawn = new Pawn(WHITE);
 
-        // No expectations: a finished game must not touch the board at all
-        EasyMock.replay(board);
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(from, allyPawn);
+
+        Piece[][] before = board.getSnapshot();
 
         GameState gameState = new GameState("White", "Black");
         gameState.setStatus(Status.COMPLETE);
@@ -694,9 +699,8 @@ class GameStateTest {
         assertEquals(expectedMoveResult, actualMoveResult);
 
         // Move not applied and state unchanged
+        assertBoardUnchanged(before, board.getSnapshot());
         assertNoMoveRecorded(gameState, Status.COMPLETE);
-
-        EasyMock.verify(board);
     }
 
     @Test
@@ -725,7 +729,7 @@ class GameStateTest {
         assertEquals(Pawn.class, movedPiece.getClass());
         assertEquals(WHITE, movedPiece.getColor());
 
-        // Game state updated: turn passes to Black, move recorded, nothing captured
+        // Turn passes to Black, move recorded, nothing captured
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
         assertEquals(Status.PLAYING, gameState.getStatus());
@@ -757,13 +761,13 @@ class GameStateTest {
         MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.SUCCESS, appliedMove);
         assertEquals(expectedMoveResult, actualMoveResult);
 
-        // Move applied to the board: White pawn now stands where the Black pawn was
+        // White pawn now stands where the Black pawn was
         assertTrue(board.getPiece(from).isEmpty());
         Piece movedPiece = board.getPiece(to).orElseThrow();
         assertEquals(Pawn.class, movedPiece.getClass());
         assertEquals(WHITE, movedPiece.getColor());
 
-        // Game state updated: turn passes to Black and the move is recorded
+        // Turn passes to Black and the move is recorded
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
         assertEquals(Status.PLAYING, gameState.getStatus());
@@ -776,7 +780,8 @@ class GameStateTest {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
         }
     }
-    
+
+    /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
