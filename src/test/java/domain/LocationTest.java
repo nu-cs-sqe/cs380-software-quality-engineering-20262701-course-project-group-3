@@ -1,0 +1,52 @@
+package domain;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class LocationTest {
+
+    @Test
+    void Location_BottomLeft() {
+        Location location = new Location(0, 0);
+
+        assertEquals(0, location.getX());
+        assertEquals(0, location.getY());
+    }
+
+    @Test
+    void Location_TopRight() {
+        Location location = new Location(7, 7);
+
+        assertEquals(7, location.getX());
+        assertEquals(7, location.getY());
+    }
+
+    @Test
+    void Location_BottomLeft_OutOfBounds() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Location(-1, -1);
+        });
+    }
+
+    @Test
+    void Location_TopRight_OutOfBounds() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Location(8, 8);
+        });
+    }
+
+    @Test
+    void Location_BottomLeft_OutOfBounds_MinValue() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Location(Integer.MIN_VALUE, Integer.MIN_VALUE);
+        });
+    }
+
+    @Test
+    void Location_TopRight_OutOfBounds_MaxValue() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Location(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        });
+    }
+}
