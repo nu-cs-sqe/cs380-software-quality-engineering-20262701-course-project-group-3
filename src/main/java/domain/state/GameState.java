@@ -117,4 +117,8 @@ public class GameState {
 
         return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
     }
+
+    public boolean hasLegalMove(Board board, PieceColor color) {
+        return false;
+    }
 }

@@ -573,4 +573,13 @@ class GameStateTest {
         // Verify both legal moves were retained
         assertEquals(originalCandidates, result);
     }
+
+    @Test
+    void hasLegalMoveTC01_WhiteHasLegalMovesAtStartingPosition() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, WHITE));
+    }
 }
