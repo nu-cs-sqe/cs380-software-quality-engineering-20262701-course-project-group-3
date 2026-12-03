@@ -627,4 +627,22 @@ class GameStateTest {
 
         assertFalse(gameState.hasLegalMove(board, BLACK));
     }
+
+    @Test
+    void hasLegalMoveTC05_KingInCheckButHasLegalMove() {
+        Board board = new Board(false);
+
+        // Place the Black king, White king, and White rook
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Rook whiteRook = new Rook(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(7, 7), whiteKing);
+        board.setPiece(new Location(7, 0), whiteRook);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, BLACK));
+    }
 }
