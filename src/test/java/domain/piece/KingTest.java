@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -154,5 +155,26 @@ public class KingTest {
 
         // Verify the remaining seven destinations are returned
         assertEquals(7, destinations.size());
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC08_EnemyPieceOccupiesDestination() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location enemyPieceLocation = new Location(2, 2);
+
+        King king = new King(WHITE);
+        Pawn enemyPawn = new Pawn(BLACK);
+
+        board.setPiece(from, king);
+        board.setPiece(enemyPieceLocation, enemyPawn);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify the enemy-occupied destination is included
+        assertTrue(destinations.contains(enemyPieceLocation));
+
+        // Verify all eight destinations are returned, including the capture
+        assertEquals(8, destinations.size());
     }
 }
