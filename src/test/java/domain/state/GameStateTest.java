@@ -736,4 +736,31 @@ class GameStateTest {
 
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
+
+    @Test
+    void evaluatePositionTC06_CheckStatusIsDerivedFromBoard() {
+        Board board = new Board(false);
+
+        // Place the White king and Black king
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(2, 2), blackKing);
+
+        GameState gameState = new GameState("White", "Black");
+
+        // Initially, White is not in check
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        // Add a Black queen that places White in checkmate
+        Queen blackQueen = new Queen(BLACK);
+        board.setPiece(new Location(1, 1), blackQueen);
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+    }
 }
