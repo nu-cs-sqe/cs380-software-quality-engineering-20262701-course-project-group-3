@@ -656,4 +656,24 @@ class GameStateTest {
 
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
+
+    @Test
+    void evaluatePositionTC02_PositionResultsInCheckmate() {
+        Board board = new Board(false);
+
+        // Place the White king, Black king, and Black queen
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Queen blackQueen = new Queen(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(2, 2), blackKing);
+        board.setPiece(new Location(1, 1), blackQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+    }
 }
