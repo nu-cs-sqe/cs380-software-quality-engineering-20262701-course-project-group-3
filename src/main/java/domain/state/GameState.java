@@ -119,6 +119,44 @@ public class GameState {
     }
 
     public boolean hasLegalMove(Board board, PieceColor color) {
+        Piece[][] pieces = board.getSnapshot();
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location from = new Location(row, col);
+                Piece piece = pieces[row][col];
+
+                // Skip empty squares and pieces belonging to the other player
+                if (piece == null || piece.getColor() != color) {
+                    continue;
+                }
+
+                // Generate pseudo-legal destinations for this piece
+                List<Location> destinations =
+                        piece.getPseudoLegalDestinations(board, from);
+
+                for (Location to : destinations) {
+                    // Create a candidate move
+                    Piece capturedPiece = board.getPiece(to).orElse(null);
+
+                    Move candidate = new Move(
+                            from,
+                            to,
+                            piece,
+                            capturedPiece,
+                            null,
+                            MoveType.NORMAL
+                    );
+
+                    // Return immediately when a legal move is found
+                    if (!leavesKingAttacked(board, color, candidate)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // No legal moves were found
         return false;
     }
 }
