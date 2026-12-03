@@ -7,6 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Queen extends Piece {
+    // All 8 adjacent squares as {dRow, dCol} around (0, 0) top-left
+    public static final int[][] DIRECTIONS = {
+        {-1, -1}, {-1, 0}, {-1, 1},
+        {0, -1},           {0, 1},
+        {1, -1},  {1, 0},  {1, 1}
+    };
+
     public Queen(PieceColor color) {
         super(PieceType.QUEEN, color);
     }

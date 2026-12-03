@@ -25,7 +25,7 @@ public class Pawn extends Piece {
      */
     public List<Location> getPseudoLegalDestinations(Board board, Location from) {
         int forwardDirection = getColor() == PieceColor.WHITE ? -1 : 1;
-        int nextRow = from.getX() + forwardDirection;
+        int nextRow = from.getRow() + forwardDirection;
 
         if (nextRow < 0 || nextRow >= BOARD_SIZE) {
             return List.of();
@@ -33,12 +33,12 @@ public class Pawn extends Piece {
 
         List<Location> destinations = getForwardDestinations(board, from, forwardDirection);
 
-        if (from.getY() - 1 >= 0) {
-            addCaptureIfAvailable(board, new Location(nextRow, from.getY() - 1), destinations);
+        if (from.getCol() - 1 >= 0) {
+            addCaptureIfAvailable(board, new Location(nextRow, from.getCol() - 1), destinations);
         }
 
-        if (from.getY() + 1 < BOARD_SIZE) {
-            addCaptureIfAvailable(board, new Location(nextRow, from.getY() + 1), destinations);
+        if (from.getCol() + 1 < BOARD_SIZE) {
+            addCaptureIfAvailable(board, new Location(nextRow, from.getCol() + 1), destinations);
         }
 
         return destinations;
@@ -47,14 +47,14 @@ public class Pawn extends Piece {
     private List<Location> getForwardDestinations(
             Board board, Location from, int direction) {
         List<Location> destinations = new ArrayList<>();
-        Location oneStepForward = new Location(from.getX() + direction, from.getY());
+        Location oneStepForward = new Location(from.getRow() + direction, from.getCol());
 
         if (board.getPiece(oneStepForward).orElse(null) == null) {
             destinations.add(oneStepForward);
 
-            if (isStartingRow(from.getX())) {
+            if (isStartingRow(from.getRow())) {
                 Location twoStepsForward =
-                        new Location(from.getX() + 2 * direction, from.getY());
+                        new Location(from.getRow() + 2 * direction, from.getCol());
 
                 if (board.getPiece(twoStepsForward).orElse(null) == null) {
                     destinations.add(twoStepsForward);

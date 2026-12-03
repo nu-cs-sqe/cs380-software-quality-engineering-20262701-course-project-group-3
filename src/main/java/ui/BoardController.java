@@ -36,7 +36,8 @@ public class BoardController {
 
     public void handleSquareClick(Location location) {
         // TODO
-        System.out.println("TEST: Square clicked at " + location.getX() + ", " + location.getY());
+        System.out.println(
+                "TEST: Square clicked at " + location.getRow() + ", " + location.getCol());
     }
 
     public Piece[][] getBoardSnapshot() {

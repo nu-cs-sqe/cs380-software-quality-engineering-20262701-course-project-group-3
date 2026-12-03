@@ -8,6 +8,14 @@ import java.util.List;
 import java.util.Optional;
 
 public class Knight extends Piece {
+    // {dRow, dCol} for all 8 L-shaped knight moves
+    public static final int[][] OFFSETS = {
+        {-2, -1}, {-2, 1},
+        {-1, -2}, {-1, 2},
+        {1, -2}, {1, 2},
+        {2, -1}, {2, 1}
+    };
+
     public Knight(PieceColor color) {
         super(PieceType.KNIGHT, color);
     }
@@ -20,19 +28,10 @@ public class Knight extends Piece {
     public List<Location> getPseudoLegalDestinations(Board board, Location from) {
         List<Location> destinations = new ArrayList<>();
 
-        // All 8 possible L-shaped knight moves
-        int[][] offsets = {
-                {-2, -1}, {-2, 1},
-                {-1, -2}, {-1, 2},
-                {1, -2}, {1, 2},
-                {2, -1}, {2, 1}
-        };
+        for (int[] offset : OFFSETS) {
+            int row = from.getRow() + offset[0];
+            int col = from.getCol() + offset[1];
 
-        for (int[] offset : offsets) {
-            int row = from.getX() + offset[0];
-            int col = from.getY() + offset[1];
-
-            // Skip destinations outside the board
             if (row < 0 || row >= 8 || col < 0 || col >= 8) {
                 continue;
             }
@@ -40,7 +39,6 @@ public class Knight extends Piece {
             Location destination = new Location(row, col);
             Optional<Piece> target = board.getPiece(destination);
 
-            // Allow empty squares and enemy pieces
             if (target.isEmpty() || target.get().getColor() != this.getColor()) {
                 destinations.add(destination);
             }

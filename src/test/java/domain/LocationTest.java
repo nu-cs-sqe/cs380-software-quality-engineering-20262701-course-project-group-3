@@ -10,16 +10,16 @@ public class LocationTest {
     void Location_BottomLeft() {
         Location location = new Location(0, 0);
 
-        assertEquals(0, location.getX());
-        assertEquals(0, location.getY());
+        assertEquals(0, location.getRow());
+        assertEquals(0, location.getCol());
     }
 
     @Test
     void Location_TopRight() {
         Location location = new Location(7, 7);
 
-        assertEquals(7, location.getX());
-        assertEquals(7, location.getY());
+        assertEquals(7, location.getRow());
+        assertEquals(7, location.getCol());
     }
 
     @Test
