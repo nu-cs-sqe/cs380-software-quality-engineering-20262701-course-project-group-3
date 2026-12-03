@@ -16,7 +16,7 @@ public class GameState {
     private final String blackPlayerName;
     private PieceColor activeColor = PieceColor.WHITE;
 
-    private Status status = Status.PLAYING;
+    private Status status = Status.IN_PROGRESS;
 
     private final List<Move> moveHistory = new ArrayList<Move>();
 
@@ -158,5 +158,8 @@ public class GameState {
 
         // No legal moves were found
         return false;
+    }
+
+    public void evaluatePosition(Board board) {
     }
 }

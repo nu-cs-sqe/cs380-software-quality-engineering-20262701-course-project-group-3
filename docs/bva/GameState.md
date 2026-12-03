@@ -51,7 +51,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC05: Empty square                 | Call: `createMove()` where `from` points to an empty square | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
 | TC06: Equal moves                  | Two calls to `createMove()` with same inputs,               | returned `Move`'s should be equal                                                                   | :white_check_mark: |
 
-### Method under test: `hasLegalMove(Color color)`
+### Method under test: `hasLegalMove(Board board, Color color)`
 
 | Test case                                        | System under test                                                                                                    | Expected output                                                           | Implemented? |
 |--------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|--------------|
@@ -61,11 +61,11 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC04: Stalemate position has no legal moves      | Set up a hand-built stalemate position and call `hasLegalMove()` for the side to move                                | Returns `false` because no legal moves exist and the king is not in check | ✅           |
 | TC05: King is in check but has a legal move      | Set up a position where the king is in check but can legally escape or resolve the check, then call `hasLegalMove()` | Returns `true` because at least one legal move exists                     | ✅           |
 
-### Method under test: `evaluatePosition()`
+### Method under test: `evaluatePosition(Board board)`
 
 | Test case                                          | System under test                                                                                                        | Expected output                                                                                         | Implemented? |
 |----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|--------------|
-| TC01: Starting position is in progress             | Call `evaluatePosition()` on a standard starting position                                                                | Status is set to `IN_PROGRESS` because the side to move is not in check and has legal moves             |              |
+| TC01: Starting position is in progress             | Call `evaluatePosition()` on a standard starting position                                                                | Status is set to `IN_PROGRESS` because the side to move is not in check and has legal moves             | ✅           |
 | TC02: Position results in checkmate                | Set up a checkmate position and call `evaluatePosition()`                                                                | Status is set to `CHECKMATE` because the side to move is in check and has no legal moves                |              |
 | TC03: Position results in stalemate                | Set up a stalemate position and call `evaluatePosition()`                                                                | Status is set to `STALEMATE` because the side to move is not in check and has no legal moves            |              |
 | TC04: King is in check but has legal moves         | Set up a position where the side to move is in check but has at least one legal move, then call `evaluatePosition()`     | Status is set to `IN_PROGRESS` because at least one legal response exists                               |              |

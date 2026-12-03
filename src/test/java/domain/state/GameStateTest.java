@@ -42,7 +42,7 @@ class GameStateTest {
     void getStatus_NewGame_ReturnsPlaying() {
         GameState gameState = new GameState("Alice", "Bob");
 
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 
     @Test
@@ -410,7 +410,7 @@ class GameStateTest {
         // Verify game state has not changed
         assertEquals("player1", gameState.getActivePlayerName());
         assertEquals(0, gameState.getMoveHistory().size());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -442,7 +442,7 @@ class GameStateTest {
         // Verify game state has not changed
         assertEquals("player1", gameState.getActivePlayerName());
         assertEquals(0, gameState.getMoveHistory().size());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -644,5 +644,16 @@ class GameStateTest {
         GameState gameState = new GameState("White", "Black");
 
         assertTrue(gameState.hasLegalMove(board, BLACK));
+    }
+
+    @Test
+    void evaluatePositionTC01_StartingPositionIsInProgress() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 }
