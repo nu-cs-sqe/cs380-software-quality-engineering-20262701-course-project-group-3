@@ -237,4 +237,46 @@ public class KingTest {
         // Verify all eight destinations are returned
         assertEquals(8, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC11_MultipleFriendlyPiecesOccupyAllDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        King king = new King(WHITE);
+
+        Location friendly1 = new Location(2, 2);
+        Location friendly2 = new Location(2, 3);
+        Location friendly3 = new Location(2, 4);
+        Location friendly4 = new Location(3, 2);
+        Location friendly5 = new Location(3, 4);
+        Location friendly6 = new Location(4, 2);
+        Location friendly7 = new Location(4, 3);
+        Location friendly8 = new Location(4, 4);
+
+        board.setPiece(from, king);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+        board.setPiece(friendly4, new Pawn(WHITE));
+        board.setPiece(friendly5, new Pawn(WHITE));
+        board.setPiece(friendly6, new Pawn(WHITE));
+        board.setPiece(friendly7, new Pawn(WHITE));
+        board.setPiece(friendly8, new Pawn(WHITE));
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify all eight friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+        assertFalse(destinations.contains(friendly4));
+        assertFalse(destinations.contains(friendly5));
+        assertFalse(destinations.contains(friendly6));
+        assertFalse(destinations.contains(friendly7));
+        assertFalse(destinations.contains(friendly8));
+
+        // Verify no destinations are included
+        assertEquals(0, destinations.size());
+    }
 }
