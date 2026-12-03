@@ -582,4 +582,15 @@ class GameStateTest {
 
         assertTrue(gameState.hasLegalMove(board, WHITE));
     }
+
+    @Test
+    void hasLegalMoveTC02_BlackHasLegalMovesAtStartingPosition() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, BLACK));
+    }
+
+
 }
