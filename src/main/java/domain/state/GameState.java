@@ -17,7 +17,7 @@ public class GameState {
     private final String blackPlayerName;
     private PieceColor activeColor = PieceColor.WHITE;
 
-    private Status status = Status.PLAYING;
+    private Status status = Status.IN_PROGRESS;
 
     private final List<Move> moveHistory = new ArrayList<>();
 
@@ -46,7 +46,7 @@ public class GameState {
         return status;
     }
 
-    public void setStatus(Status status) {
+    void setStatus(Status status) {
         this.status = status;
     }
 
@@ -111,6 +111,64 @@ public class GameState {
         return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
     }
 
+    public boolean hasLegalMove(Board board, PieceColor color) {
+        Piece[][] pieces = board.getSnapshot();
+
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location from = new Location(row, col);
+                Piece piece = pieces[row][col];
+
+                // Skip empty squares and pieces belonging to the other player
+                if (piece == null || piece.getColor() != color) {
+                    continue;
+                }
+
+                // Generate pseudo-legal destinations for this piece
+                List<Location> destinations =
+                        piece.getPseudoLegalDestinations(board, from);
+
+                for (Location to : destinations) {
+                    // Create a candidate move
+                    Piece capturedPiece = board.getPiece(to).orElse(null);
+
+                    Move candidate = new Move(
+                            from,
+                            to,
+                            piece,
+                            capturedPiece,
+                            null,
+                            MoveType.NORMAL
+                    );
+
+                    // Return immediately when a legal move is found
+                    if (!leavesKingAttacked(board, color, candidate)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // No legal moves were found
+        return false;
+    }
+
+    public void evaluatePosition(Board board) {
+        // Check whether the active player's king is attacked
+        boolean inCheck = board.isKingAttacked(activeColor);
+
+        // Check whether the active player has any legal moves
+        boolean hasLegalMoves = hasLegalMove(board, activeColor);
+
+        if (inCheck && !hasLegalMoves) {
+            status = Status.CHECKMATE;
+        } else if (!inCheck && !hasLegalMoves) {
+            status = Status.STALEMATE;
+        } else {
+            status = Status.IN_PROGRESS;
+        }
+    }
+  
     public MoveResult makeMove(Board board, Location from, Location to) {
         if (status == Status.COMPLETE) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);

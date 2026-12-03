@@ -1,6 +1,8 @@
 package domain.state;
 
 public enum Status {
-    PLAYING,
+    IN_PROGRESS,
+    CHECKMATE,
+    STALEMATE,
     COMPLETE;
 }

@@ -38,10 +38,10 @@ class GameStateTest {
     }
 
     @Test
-    void getStatus_NewGame_ReturnsPlaying() {
+    void getStatus_NewGame_ReturnsIN_PROGRESS() {
         GameState gameState = new GameState("Alice", "Bob");
 
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 
     @Test
@@ -410,7 +410,7 @@ class GameStateTest {
         // Verify game state has not changed
         assertEquals("player1", gameState.getActivePlayerName());
         assertEquals(0, gameState.getMoveHistory().size());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -442,7 +442,7 @@ class GameStateTest {
         // Verify game state has not changed
         assertEquals("player1", gameState.getActivePlayerName());
         assertEquals(0, gameState.getMoveHistory().size());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -575,6 +575,196 @@ class GameStateTest {
     }
 
     @Test
+    void hasLegalMoveTC01_WhiteHasLegalMovesAtStartingPosition() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, WHITE));
+    }
+
+    @Test
+    void hasLegalMoveTC02_BlackHasLegalMovesAtStartingPosition() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, BLACK));
+    }
+
+    @Test
+    void hasLegalMoveTC03_CheckmatePositionHasNoLegalMoves() {
+        Board board = new Board(false);
+
+        // Place the Black king, White king, and White queen
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(1, 1), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertFalse(gameState.hasLegalMove(board, BLACK));
+    }
+
+    @Test
+    void hasLegalMoveTC04_StalematePositionHasNoLegalMoves() {
+        Board board = new Board(false);
+
+        // Place the Black king, White king, and White queen
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(1, 2), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertFalse(gameState.hasLegalMove(board, BLACK));
+    }
+
+    @Test
+    void hasLegalMoveTC05_KingInCheckButHasLegalMove() {
+        Board board = new Board(false);
+
+        // Place the Black king, White king, and White rook
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Rook whiteRook = new Rook(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(7, 7), whiteKing);
+        board.setPiece(new Location(7, 0), whiteRook);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.hasLegalMove(board, BLACK));
+    }
+
+    @Test
+    void evaluatePositionTC01_StartingPositionIsInProgress() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
+    @Test
+    void evaluatePositionTC02_PositionResultsInCheckmate() {
+        Board board = new Board(false);
+
+        // Place the White king, Black king, and Black queen
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Queen blackQueen = new Queen(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(2, 2), blackKing);
+        board.setPiece(new Location(1, 1), blackQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+    }
+
+    @Test
+    void evaluatePositionTC03_PositionResultsInStalemate() {
+        Board board = new Board(false);
+
+        // Place the White king, Black king, and Black queen
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Queen blackQueen = new Queen(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(2, 2), blackKing);
+        board.setPiece(new Location(1, 2), blackQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+    }
+
+    @Test
+    void evaluatePositionTC04_KingInCheckButHasLegalMoves() {
+        Board board = new Board(false);
+
+        // Place the White king, Black king, and Black rook
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Rook blackRook = new Rook(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(7, 7), blackKing);
+        board.setPiece(new Location(7, 0), blackRook);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
+    @Test
+    void evaluatePositionTC05_NotInCheckAndHasLegalMoves() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
+    @Test
+    void evaluatePositionTC06_CheckStatusIsDerivedFromBoard() {
+        Board board = new Board(false);
+
+        // Place the White king and Black king
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+
+        board.setPiece(new Location(0, 0), whiteKing);
+        board.setPiece(new Location(2, 2), blackKing);
+
+        GameState gameState = new GameState("White", "Black");
+
+        // Initially, White is not in check
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        // Add a Black queen that places White in checkmate
+        Queen blackQueen = new Queen(BLACK);
+        board.setPiece(new Location(1, 1), blackQueen);
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+    }
+  
+    @Test
     void makeMove_EmptySquare() {
         Board board = new Board(false);
 
@@ -594,7 +784,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -620,7 +810,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged (White is still to move)
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -647,7 +837,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -674,7 +864,7 @@ class GameStateTest {
 
         // Move not applied and state unchanged
         assertBoardUnchanged(before, board.getSnapshot());
-        assertNoMoveRecorded(gameState, Status.PLAYING);
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
     @Test
@@ -732,7 +922,7 @@ class GameStateTest {
         // Turn passes to Black, move recorded, nothing captured
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         for (PieceType pieceType : PieceType.values()) {
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
@@ -770,7 +960,7 @@ class GameStateTest {
         // Turn passes to Black and the move is recorded
         assertEquals("Black", gameState.getActivePlayerName());
         assertEquals(List.of(appliedMove), gameState.getMoveHistory());
-        assertEquals(Status.PLAYING, gameState.getStatus());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
 
         // GameState.makeMove files a capture under the captured piece's color,
         // so the Black pawn White just took counts toward BLACK
