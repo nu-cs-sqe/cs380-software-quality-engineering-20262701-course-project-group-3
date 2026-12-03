@@ -716,4 +716,24 @@ class GameStateTest {
 
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
+
+    @Test
+    void evaluatePositionTC05_NotInCheckAndHasLegalMoves() {
+        Board board = new Board(false);
+
+        // Place both kings and a White pawn
+        King whiteKing = new King(WHITE);
+        King blackKing = new King(BLACK);
+        Pawn whitePawn = new Pawn(WHITE);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(0, 4), blackKing);
+        board.setPiece(new Location(6, 4), whitePawn);
+
+        GameState gameState = new GameState("White", "Black");
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
 }
