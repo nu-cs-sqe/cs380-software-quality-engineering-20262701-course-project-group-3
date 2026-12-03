@@ -279,4 +279,45 @@ public class KingTest {
         // Verify no destinations are included
         assertEquals(0, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC12_MultipleEnemyPiecesOccupyAllDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        King king = new King(WHITE);
+
+        Location enemy1 = new Location(2, 2);
+        Location enemy2 = new Location(2, 3);
+        Location enemy3 = new Location(2, 4);
+        Location enemy4 = new Location(3, 2);
+        Location enemy5 = new Location(3, 4);
+        Location enemy6 = new Location(4, 2);
+        Location enemy7 = new Location(4, 3);
+        Location enemy8 = new Location(4, 4);
+
+        board.setPiece(from, king);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+        board.setPiece(enemy4, new Pawn(BLACK));
+        board.setPiece(enemy5, new Pawn(BLACK));
+        board.setPiece(enemy6, new Pawn(BLACK));
+        board.setPiece(enemy7, new Pawn(BLACK));
+        board.setPiece(enemy8, new Pawn(BLACK));
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify all eight enemy-occupied destinations are included
+        assertEquals(8, destinations.size());
+
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+        assertTrue(destinations.contains(enemy4));
+        assertTrue(destinations.contains(enemy5));
+        assertTrue(destinations.contains(enemy6));
+        assertTrue(destinations.contains(enemy7));
+        assertTrue(destinations.contains(enemy8));
+    }
 }
