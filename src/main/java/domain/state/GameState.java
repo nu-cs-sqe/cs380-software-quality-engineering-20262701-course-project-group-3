@@ -6,10 +6,7 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
-import java.util.List;
-import java.util.Map;
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.*;
 
 public class GameState {
     private final String whitePlayerName;
@@ -20,16 +17,16 @@ public class GameState {
 
     private final List<Move> moveHistory = new ArrayList<Move>();
 
-    private final Map<PieceType, Integer> player1CapturedPieces = new HashMap<>();
-    private final Map<PieceType, Integer> player2CapturedPieces = new HashMap<>();
+    private final Map<PieceType, Integer> whitePlayerCapturedPieces = new HashMap<>();
+    private final Map<PieceType, Integer> blackPlayerCapturedPieces = new HashMap<>();
 
     public GameState(String whitePlayerName, String blackPlayerName) {
         this.whitePlayerName = whitePlayerName;
         this.blackPlayerName = blackPlayerName;
 
         for (PieceType type : PieceType.values()) {
-            player1CapturedPieces.put(type, 0);
-            player2CapturedPieces.put(type, 0);
+            whitePlayerCapturedPieces.put(type, 0);
+            blackPlayerCapturedPieces.put(type, 0);
         }
     }
 
@@ -45,31 +42,23 @@ public class GameState {
         return status;
     }
 
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
         switch (color) {
             case WHITE:
-                return player1CapturedPieces.get(type);
+                return whitePlayerCapturedPieces.get(type);
             case BLACK:
-                return player2CapturedPieces.get(type);
+                return blackPlayerCapturedPieces.get(type);
             default:
                 throw new IllegalArgumentException("Invalid piece color");
         }
     }
 
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
-        Board simulatedBoard = new Board(false);
-
-        // Copy the original board
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                Location location = new Location(row, col);
-                Piece piece = board.getPiece(location).orElse(null);
-
-                if (piece != null) {
-                    simulatedBoard.setPiece(location, piece);
-                }
-            }
-        }
+        Board simulatedBoard = board.copy();
 
         // Remove the piece from its original position
         simulatedBoard.setPiece(move.getFrom(), null);
@@ -105,7 +94,7 @@ public class GameState {
         return legalMoves;
     }
 
-    public Move createMove(Board board, Location from, Location to) {
+    Move createMove(Board board, Location from, Location to) {
         if (from == null || to == null) {
             throw new IllegalArgumentException("Invalid from and/or to Locations");
         }
@@ -116,5 +105,54 @@ public class GameState {
         Piece capturedPiece = board.getPiece(to).orElse(null);
 
         return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
+    }
+
+    public MoveResult makeMove(Board board, Location from, Location to) {
+        if (getStatus() == Status.COMPLETE) {
+            return new MoveResult(MoveResult.Status.GAME_OVER, null);
+        }
+
+        Optional<Piece> movedPiece = board.getPiece(from);
+        if (movedPiece.isEmpty()) {
+            return new MoveResult(MoveResult.Status.NO_PIECE, null);
+        }
+
+        if (movedPiece.get().getColor() != activeColor) {
+            return new MoveResult(MoveResult.Status.NOT_YOUR_PIECE, null);
+        }
+
+        List<Location> legalDestinations = movedPiece.get().getPseudoLegalDestinations(board, from);
+
+        if (!legalDestinations.contains(to)) {
+            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        }
+
+        Move move = createMove(board, from, to);
+
+        List<Move> candidates = List.of(move);
+        if (!filterLegal(board, activeColor, candidates).contains(move)) {
+            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        }
+
+        board.applyMove(move);
+
+        moveHistory.add(move);
+
+        if (move.getCapturedPiece().isPresent()) {
+            PieceType capturedPieceType = move.getCapturedPiece().get().getType();
+
+            Map<PieceType, Integer> targetMap = (activeColor == PieceColor.WHITE)
+                    ? blackPlayerCapturedPieces
+                    : whitePlayerCapturedPieces;
+
+            // Increment captured count for captured piece type
+            targetMap.merge(capturedPieceType, 1, Integer::sum);
+        }
+
+        activeColor = activeColor == PieceColor.WHITE
+                ? PieceColor.BLACK
+                : PieceColor.WHITE;
+
+        return new MoveResult(MoveResult.Status.SUCCESS, move);
     }
 }
