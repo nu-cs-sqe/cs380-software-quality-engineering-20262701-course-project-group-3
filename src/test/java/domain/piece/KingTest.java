@@ -134,4 +134,25 @@ public class KingTest {
         assertTrue(destinations.contains(new Location(1, 4)));
         assertTrue(destinations.contains(new Location(1, 5)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC07_FriendlyPieceOccupiesDestination() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location friendlyPieceLocation = new Location(2, 2);
+
+        King king = new King(WHITE);
+        Pawn friendlyPawn = new Pawn(WHITE);
+
+        board.setPiece(from, king);
+        board.setPiece(friendlyPieceLocation, friendlyPawn);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify the friendly-occupied destination is excluded
+        assertFalse(destinations.contains(friendlyPieceLocation));
+
+        // Verify the remaining seven destinations are returned
+        assertEquals(7, destinations.size());
+    }
 }
