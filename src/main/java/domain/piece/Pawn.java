@@ -33,8 +33,14 @@ public class Pawn extends Piece {
 
         List<Location> destinations = getForwardDestinations(board, from, forwardDirection);
 
-        addCaptureIfAvailable(board, new Location(nextRow, from.getY() - 1), destinations);
-        addCaptureIfAvailable(board, new Location(nextRow, from.getY() + 1), destinations);
+        if (from.getY() - 1 >= 0) {
+            addCaptureIfAvailable(board, new Location(nextRow, from.getY() - 1), destinations);
+        }
+
+        if (from.getY() + 1 < BOARD_SIZE) {
+            addCaptureIfAvailable(board, new Location(nextRow, from.getY() + 1), destinations);
+        }
+
         return destinations;
     }
 
@@ -61,10 +67,6 @@ public class Pawn extends Piece {
 
     private void addCaptureIfAvailable(
             Board board, Location square, List<Location> destinations) {
-        if (square.getY() < 0 || square.getY() >= BOARD_SIZE) {
-            return;
-        }
-
         Optional<Piece> occupant = board.getPiece(square);
 
         if (occupant.isPresent() && occupant.get().getColor() != getColor()) {
