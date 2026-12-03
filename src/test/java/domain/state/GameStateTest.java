@@ -592,5 +592,21 @@ class GameStateTest {
         assertTrue(gameState.hasLegalMove(board, BLACK));
     }
 
+    @Test
+    void hasLegalMoveTC03_CheckmatePositionHasNoLegalMoves() {
+        Board board = new Board(false);
 
+        // Place the Black king, White king, and White queen
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(1, 1), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        assertFalse(gameState.hasLegalMove(board, BLACK));
+    }
 }
