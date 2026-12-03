@@ -113,4 +113,25 @@ public class KingTest {
         assertTrue(destinations.contains(new Location(1, 0)));
         assertTrue(destinations.contains(new Location(1, 1)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC06_KingOnEdge() {
+        Board board = new Board(false);
+        Location from = new Location(0, 4);
+
+        King king = new King(WHITE);
+        board.setPiece(from, king);
+
+        List<Location> destinations = king.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly five destinations are returned
+        assertEquals(5, destinations.size());
+
+        // Verify all five valid destinations
+        assertTrue(destinations.contains(new Location(0, 3)));
+        assertTrue(destinations.contains(new Location(0, 5)));
+        assertTrue(destinations.contains(new Location(1, 3)));
+        assertTrue(destinations.contains(new Location(1, 4)));
+        assertTrue(destinations.contains(new Location(1, 5)));
+    }
 }
