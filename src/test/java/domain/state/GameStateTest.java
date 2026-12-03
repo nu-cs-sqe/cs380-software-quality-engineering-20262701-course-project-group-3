@@ -393,7 +393,7 @@ class GameStateTest {
         Board board = EasyMock.createMock(Board.class);
 
         Location from = new Location(4, 4);
-        Location to = new Location(4, 6);
+        Location to = new Location(3, 4);
         Pawn pawn = new Pawn(WHITE);
 
         EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(pawn));
@@ -424,7 +424,7 @@ class GameStateTest {
         Board board = EasyMock.createMock(Board.class);
 
         Location from = new Location(4, 4);
-        Location to = new Location(4, 6);
+        Location to = new Location(3, 5);
         Pawn whitePawn = new Pawn(WHITE);
         Pawn blackPawn = new Pawn(BLACK);
 
@@ -452,10 +452,10 @@ class GameStateTest {
     }
 
     @Test
-    void createMove_InvalidFromLocation() {
+    void createMove_MissingFromLocation() {
         Board board = EasyMock.createMock(Board.class);
 
-        Location to = new Location(4, 6);
+        Location to = new Location(6, 4);
 
         GameState gameState = new GameState("player1", "player2");
 
@@ -465,7 +465,7 @@ class GameStateTest {
     }
 
     @Test
-    void createMove_InvalidToLocation() {
+    void createMove_MissingToLocation() {
         Board board = EasyMock.createMock(Board.class);
 
         Location from = new Location(4, 4);
@@ -482,7 +482,7 @@ class GameStateTest {
         Board board = EasyMock.createMock(Board.class);
 
         Location from = new Location(4, 4);
-        Location to = new Location(4, 6);
+        Location to = new Location(6, 4);
 
         EasyMock.expect(board.getPiece(from)).andReturn(Optional.empty());
         EasyMock.replay(board);
@@ -499,7 +499,7 @@ class GameStateTest {
         Board board = EasyMock.createMock(Board.class);
 
         Location from = new Location(4, 4);
-        Location to = new Location(4, 6);
+        Location to = new Location(6, 4);
         Pawn whitePawn = new Pawn(WHITE);
 
         // Move 1
@@ -966,8 +966,8 @@ class GameStateTest {
         // so the Black pawn White just took counts toward BLACK
         for (PieceType pieceType : PieceType.values()) {
             int expectedBlackCount = (pieceType == PieceType.PAWN) ? 1 : 0;
-            assertEquals(expectedBlackCount, gameState.getCapturedPieceCount(BLACK, pieceType));
             assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
+            assertEquals(expectedBlackCount, gameState.getCapturedPieceCount(BLACK, pieceType));
         }
     }
 

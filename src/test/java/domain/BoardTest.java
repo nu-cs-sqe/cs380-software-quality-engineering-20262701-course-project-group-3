@@ -478,7 +478,7 @@ public class BoardTest {
         Board board = new Board(false);
         Location target = new Location(4, 4);
 
-        // Place a white queen along a horizontal path
+        // Place a white queen along a horizontal path (same row 4)
         board.setPiece(new Location(4, 1), new Queen(WHITE));
 
         assertTrue(board.attackedByQueen(target, WHITE));
@@ -610,7 +610,7 @@ public class BoardTest {
         Board board = new Board(false);
         Location target = new Location(4, 4);
 
-        // Place a white pawn diagonally above the target
+        // Place a white pawn diagonally below the target (row 5 -> row 4)
         board.setPiece(new Location(5, 3), new Pawn(WHITE));
 
         // Verify the target square is attacked
@@ -762,6 +762,7 @@ public class BoardTest {
         assertFalse(board.isKingAttacked(BLACK));
     }
 
+    @Test
     void copy_StandardBoard() {
         Board board = new Board(true);
         Board boardCopy = board.copy();
@@ -814,7 +815,7 @@ public class BoardTest {
 
         Board boardCopy = board.copy();
 
-        Location pawnEnd = new Location(4, 6);
+        Location pawnEnd = new Location(6, 4);
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
@@ -848,7 +849,7 @@ public class BoardTest {
         Pawn pawn = new Pawn(WHITE);
         board.setPiece(pawnStart, pawn);
 
-        Location pawnEnd = new Location(4, 6);
+        Location pawnEnd = new Location(6, 4);
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
@@ -863,7 +864,7 @@ public class BoardTest {
         Pawn pawn = new Pawn(WHITE);
         board.setPiece(pawnStart, pawn);
 
-        Location pawnEnd = new Location(5, 7);
+        Location pawnEnd = new Location(4, 5);
         Move move = new Move(pawnStart, pawnEnd, pawn, null, null, MoveType.NORMAL);
         board.applyMove(move);
 
@@ -878,7 +879,7 @@ public class BoardTest {
         Pawn whitePawn = new Pawn(WHITE);
         board.setPiece(whitePawnStart, whitePawn);
 
-        Location whitePawnEnd = new Location(4, 6);
+        Location whitePawnEnd = new Location(6, 4);
         Pawn blackPawn = new Pawn(BLACK);
         board.setPiece(whitePawnEnd, blackPawn);
 
@@ -896,7 +897,7 @@ public class BoardTest {
         Pawn pawn = new Pawn(WHITE);
         board.setPiece(pawnStart, pawn);
 
-        Location pawnEnd = new Location(4, 6);
+        Location pawnEnd = new Location(6, 4);
         Move move = new Move(pawnStart, pawnEnd, new Pawn(BLACK), null, null, MoveType.NORMAL);
 
         assertThrows(IllegalArgumentException.class, () -> {
@@ -911,7 +912,7 @@ public class BoardTest {
         Pawn whitePawn = new Pawn(WHITE);
         board.setPiece(whitePawnStart, whitePawn);
 
-        Location whitePawnEnd = new Location(4, 6);
+        Location whitePawnEnd = new Location(6, 4);
         Pawn blackPawn = new Pawn(BLACK);
         board.setPiece(whitePawnEnd, blackPawn);
         Move move = new Move(whitePawnStart, whitePawnEnd, whitePawn, new Knight(BLACK), null, MoveType.NORMAL);
