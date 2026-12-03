@@ -389,6 +389,7 @@ class GameStateTest {
         }
     }
 
+    @Test
     void createMove_ValidLocations() {
         Board board = EasyMock.createMock(Board.class);
 
@@ -572,5 +573,165 @@ class GameStateTest {
 
         // Verify both legal moves were retained
         assertEquals(originalCandidates, result);
+    }
+
+    @Test
+    void makeMove_EmptySquare() {
+        Board board = EasyMock.createMock(Board.class);
+
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 6);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.empty());
+
+        EasyMock.replay(board);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.NO_PIECE, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        EasyMock.verify(board);
+    }
+
+    @Test
+    void makeMove_OpponentPiece() {
+        Board board = EasyMock.createMock(Board.class);
+
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 6);
+        Pawn opponentPawn = new Pawn(BLACK);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(opponentPawn));
+
+        EasyMock.replay(board);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.NOT_YOUR_PIECE, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        EasyMock.verify(board);
+    }
+
+    @Test
+    void makeMove_InvalidDestination() {
+        Board board = EasyMock.createMock(Board.class);
+
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 8);
+        Pawn allyPawn = new Pawn(WHITE);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(allyPawn));
+
+        EasyMock.replay(board);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        EasyMock.verify(board);
+    }
+
+    @Test
+    void makeMove_LeavesKingAttacked() {
+        Board board = EasyMock.createMock(Board.class);
+
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 8);
+        Pawn allyPawn = new Pawn(WHITE);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(allyPawn));
+
+        EasyMock.replay(board);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        EasyMock.verify(board);
+    }
+
+    @Test
+    void makeMove_GameOver() {
+        Board board = EasyMock.createMock(Board.class);
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 6);
+
+        GameState gameState = new GameState("White", "Black");
+        gameState.setStatus(Status.COMPLETE);
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.GAME_OVER, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+    }
+
+    @Test
+    void makeMove_ValidMove_NoCapture() {
+        Board board = EasyMock.createMock(Board.class);
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 6);
+        Pawn allyPawn = new Pawn(WHITE);
+
+        Move appliedMove = EasyMock.createMock(Move.class);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(allyPawn));
+
+        board.applyMove(appliedMove);
+        EasyMock.expectLastCall().andVoid();
+
+        EasyMock.replay(board);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.SUCCESS, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        // TODO Check game state
+
+        EasyMock.verify(board);
+    }
+
+    @Test
+    void makeMove_ValidMove_Capture() {
+        Board board = EasyMock.createMock(Board.class);
+        Location from = new Location(4, 4);
+        Location to = new Location(4, 6);
+        Pawn allyPawn = new Pawn(WHITE);
+        Pawn opponentPawn = new Pawn(WHITE);
+
+        EasyMock.expect(board.getPiece(from)).andReturn(Optional.of(allyPawn));
+
+        Move appliedMove = EasyMock.createMock(Move.class);
+
+        board.applyMove(appliedMove);
+
+        EasyMock.expect(appliedMove.getCapturedPiece()).andReturn(Optional.of(opponentPawn));
+
+        EasyMock.replay(board, appliedMove);
+
+        GameState gameState = new GameState("White", "Black");
+
+        MoveResult actualMoveResult = gameState.makeMove(board, from, to);
+
+        MoveResult expectedMoveResult = new MoveResult(MoveResult.Status.SUCCESS, null);
+        assertEquals(expectedMoveResult, actualMoveResult);
+
+        // TODO Check game state
+
+        EasyMock.verify(board, appliedMove);
     }
 }

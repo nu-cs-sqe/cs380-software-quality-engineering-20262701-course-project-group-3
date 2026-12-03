@@ -39,6 +39,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC04: Starting position legal moves          | Call `filterLegal()` with all pseudo-legal moves for White from the standard starting position      | Returns all 20 legal moves                                                              | ✅           |
 | TC05: Original board remains unchanged       | Capture a snapshot of the board, call `filterLegal()`, and compare the board afterward              | The original board's piece positions remain unchanged                                   | ✅           |
 | TC06: Candidate list remains unchanged       | Capture a copy of the candidate list, call `filterLegal()`, and compare the original list afterward | The original candidate list remains unchanged, and the returned list is a separate list | ✅           |
+
 ### Method under test: `createMove()`
 
 |                                    | System under test                                           | Expected output                                                                                     | Implemented?       |
@@ -49,3 +50,15 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC04: Null `to` input              | Call: `createMove()` with null `to` location                | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
 | TC05: Empty square                 | Call: `createMove()` where `from` points to an empty square | `IllegalArgumentException` is raised                                                                | :white_check_mark: |
 | TC06: Equal moves                  | Two calls to `createMove()` with same inputs,               | returned `Move`'s should be equal                                                                   | :white_check_mark: |
+
+### Method under test: `makeMove()`
+
+|                                                      | System under test                                                                   | Expected output                                                                              | Implemented?       |
+|------------------------------------------------------|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|--------------------|
+| TC01: No piece at `from` Location                    | Call: `makeMove()` where `from` points to an empty square                           | New `NO_PIECE` `MoveResult` object is returned, move not applied, game state unchanged       | :white_check_mark: |
+| TC02: `from` Location points to opponent piece       | Call: `makeMove()` where `from` points to a square occupied by an opponent          | New `NOT_YOUR_PIECE` `MoveResult` object is returned, move not applied, game state unchanged | :white_check_mark: |
+| TC03: `to` Location points to an invalid destination | Call: `makeMove()` where `to` points to a square impossible to reach                | New `ILLEGAL_MOVE` `MoveResult` object is returned, move not applied, game state unchanged   | :white_check_mark: |
+| TC04: `to` Location leaves ally King attacked        | Call: `makeMove()` where move to `to` leaves the King attacked                      | New `ILLEGAL_MOVE` `MoveResult` object is returned, move not applied, game state unchanged   | :white_check_mark: |
+| TC05: Game already finished                          | Call: `makeMove()` when the game is already completed                               | New `GAME_OVER` `MoveResult` object is returned, move not applied, game state unchanged      | :white_check_mark: |
+| TC05: Valid move made                                | Call: `makeMove()` with valid inputs and game state                                 | New `SUCCESS` `MoveResult` object is returned, move applied, game state changes accordingly  | :white_check_mark: |
+| TC05: Valid move made, piece captured                | Call: `makeMove()` with valid inputs and game state, opponent piece located at `to` | New `SUCCESS` `MoveResult` object is returned, move applied, game state changes accordingly  | :white_check_mark: |
