@@ -161,5 +161,18 @@ public class GameState {
     }
 
     public void evaluatePosition(Board board) {
+        // Check whether the active player's king is attacked
+        boolean inCheck = board.isKingAttacked(activeColor);
+
+        // Check whether the active player has any legal moves
+        boolean hasLegalMoves = hasLegalMove(board, activeColor);
+
+        if (inCheck && !hasLegalMoves) {
+            status = Status.CHECKMATE;
+        } else if (!inCheck && !hasLegalMoves) {
+            status = Status.STALEMATE;
+        } else {
+            status = Status.IN_PROGRESS;
+        }
     }
 }
