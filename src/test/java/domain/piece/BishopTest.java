@@ -278,4 +278,44 @@ public class BishopTest {
         assertTrue(destinations.contains(new Location(5, 1)));
         assertTrue(destinations.contains(new Location(6, 0)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC12_MultipleEnemyPiecesBlockDiagonalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        // Place enemy pieces on three different diagonal paths
+        Location enemy1 = new Location(1, 1);
+        Location enemy2 = new Location(5, 5);
+        Location enemy3 = new Location(1, 5);
+
+        board.setPiece(from, bishop);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify all three enemy-occupied destinations are included
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+
+// Verify squares beyond the enemy pieces are excluded
+        assertFalse(destinations.contains(new Location(0, 0)));
+        assertFalse(destinations.contains(new Location(0, 6)));
+        assertFalse(destinations.contains(new Location(6, 6)));
+
+// Verify all nine reachable destinations are returned
+        assertEquals(9, destinations.size());
+
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(2, 4)));
+        assertTrue(destinations.contains(new Location(4, 2)));
+        assertTrue(destinations.contains(new Location(5, 1)));
+        assertTrue(destinations.contains(new Location(6, 0)));
+        assertTrue(destinations.contains(new Location(4, 4)));
+    }
 }
