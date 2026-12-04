@@ -318,4 +318,35 @@ public class BishopTest {
         assertTrue(destinations.contains(new Location(6, 0)));
         assertTrue(destinations.contains(new Location(4, 4)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC13_FriendlyPiecesOccupyAllDiagonalDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        // Place friendly pieces on all four adjacent diagonal destinations
+        Location friendly1 = new Location(2, 2);
+        Location friendly2 = new Location(2, 4);
+        Location friendly3 = new Location(4, 2);
+        Location friendly4 = new Location(4, 4);
+
+        board.setPiece(from, bishop);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+        board.setPiece(friendly4, new Pawn(WHITE));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify all four friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+        assertFalse(destinations.contains(friendly4));
+
+        // Verify no destinations are returned
+        assertEquals(0, destinations.size());
+    }
 }
