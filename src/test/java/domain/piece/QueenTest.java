@@ -182,4 +182,25 @@ public class QueenTest {
         assertTrue(destinations.contains(new Location(6, 3)));
         assertTrue(destinations.contains(new Location(7, 4)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC07_FriendlyPieceBlocksHorizontalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location friendlyLocation = new Location(3, 4);
+
+        Queen queen = new Queen(WHITE);
+        board.setPiece(from, queen);
+        board.setPiece(friendlyLocation, new Pawn(WHITE));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify the friendly-occupied destination is excluded
+        assertFalse(destinations.contains(friendlyLocation));
+
+        // Verify squares beyond the friendly piece are excluded
+        assertFalse(destinations.contains(new Location(3, 5)));
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 7)));
+    }
 }
