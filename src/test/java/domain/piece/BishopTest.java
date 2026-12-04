@@ -190,4 +190,28 @@ public class BishopTest {
         assertTrue(destinations.contains(new Location(6, 3)));
         assertTrue(destinations.contains(new Location(7, 4)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC09_FriendlyPieceBlocksDiagonalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location friendlyPieceLocation = new Location(1, 1);
+        Location blockedLocation = new Location(0, 0);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        board.setPiece(from, bishop);
+        board.setPiece(friendlyPieceLocation, new Pawn(WHITE));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify the friendly-occupied destination is excluded
+        assertFalse(destinations.contains(friendlyPieceLocation));
+
+        // Verify the square beyond the friendly piece is excluded
+        assertFalse(destinations.contains(blockedLocation));
+
+        // Verify the remaining twelve destinations are returned
+        assertEquals(11, destinations.size());
+    }
 }
