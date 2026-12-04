@@ -305,4 +305,35 @@ public class QueenTest {
         assertFalse(destinations.contains(new Location(1, 5)));
         assertFalse(destinations.contains(new Location(0, 6)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC13_MultipleFriendlyPiecesBlockMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Queen queen = new Queen(WHITE);
+
+        // Place friendly pieces along multiple movement directions
+        Location friendly1 = new Location(3, 5);
+        Location friendly2 = new Location(1, 3);
+        Location friendly3 = new Location(1, 1);
+
+        board.setPiece(from, queen);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify all three friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+
+        // Verify squares beyond the friendly pieces are excluded
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 7)));
+        assertFalse(destinations.contains(new Location(0, 3)));
+        assertFalse(destinations.contains(new Location(0, 0)));
+    }
 }
