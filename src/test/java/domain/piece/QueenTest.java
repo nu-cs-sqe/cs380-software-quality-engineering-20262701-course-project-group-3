@@ -367,4 +367,29 @@ public class QueenTest {
         assertFalse(destinations.contains(new Location(0, 3)));
         assertFalse(destinations.contains(new Location(0, 0)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC15_QueenHasNoAvailableDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Queen queen = new Queen(WHITE);
+
+        // Place friendly pieces on all eight adjacent squares
+        board.setPiece(from, queen);
+
+        board.setPiece(new Location(2, 3), new Pawn(WHITE));
+        board.setPiece(new Location(4, 3), new Pawn(WHITE));
+        board.setPiece(new Location(3, 2), new Pawn(WHITE));
+        board.setPiece(new Location(3, 4), new Pawn(WHITE));
+        board.setPiece(new Location(2, 2), new Pawn(WHITE));
+        board.setPiece(new Location(2, 4), new Pawn(WHITE));
+        board.setPiece(new Location(4, 2), new Pawn(WHITE));
+        board.setPiece(new Location(4, 4), new Pawn(WHITE));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify no destinations are returned
+        assertEquals(0, destinations.size());
+    }
 }
