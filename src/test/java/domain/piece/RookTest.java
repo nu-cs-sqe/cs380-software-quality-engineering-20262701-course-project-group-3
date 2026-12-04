@@ -140,4 +140,27 @@ public class RookTest {
         }
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC07_RookInCorner() {
+        Board board = new Board(false);
+        Location from = new Location(0, 0);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly fourteen destinations are returned
+        assertEquals(14, destinations.size());
+
+        // Verify all seven horizontal destinations
+        for (int col = 1; col < 8; col++) {
+            assertTrue(destinations.contains(new Location(0, col)));
+        }
+
+        // Verify all seven vertical destinations
+        for (int row = 1; row < 8; row++) {
+            assertTrue(destinations.contains(new Location(row, 0)));
+        }
+    }
 }
