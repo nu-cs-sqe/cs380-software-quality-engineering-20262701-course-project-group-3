@@ -336,4 +336,35 @@ public class QueenTest {
         assertFalse(destinations.contains(new Location(0, 3)));
         assertFalse(destinations.contains(new Location(0, 0)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC14_MultipleEnemyPiecesBlockMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Queen queen = new Queen(WHITE);
+
+        // Place enemy pieces along multiple movement directions
+        Location enemy1 = new Location(3, 5);
+        Location enemy2 = new Location(1, 3);
+        Location enemy3 = new Location(1, 1);
+
+        board.setPiece(from, queen);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify all three enemy-occupied destinations are included as captures
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+
+        // Verify squares beyond the enemy pieces are excluded
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 7)));
+        assertFalse(destinations.contains(new Location(0, 3)));
+        assertFalse(destinations.contains(new Location(0, 0)));
+    }
 }
