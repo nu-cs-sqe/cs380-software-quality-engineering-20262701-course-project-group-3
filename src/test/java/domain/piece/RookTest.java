@@ -189,4 +189,28 @@ public class RookTest {
             }
         }
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC09_FriendlyPieceBlocksHorizontalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location friendlyLocation = new Location(3, 5);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+        board.setPiece(friendlyLocation, new Pawn(WHITE));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify the friendly piece and squares beyond it are excluded
+        assertFalse(destinations.contains(friendlyLocation));
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 7)));
+
+        // Verify the square before the friendly piece remains available
+        assertTrue(destinations.contains(new Location(3, 4)));
+
+        // Verify the remaining destinations are returned
+        assertEquals(11, destinations.size());
+    }
 }
