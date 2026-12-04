@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
+import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceColor.BLACK;
+
 public class BishopTest {
 
     @Test
@@ -109,4 +112,35 @@ public class BishopTest {
         }
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC06_BishopInCenterOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Bishop bishop = new Bishop(WHITE);
+        board.setPiece(from, bishop);
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly thirteen destinations are returned
+        assertEquals(13, destinations.size());
+
+        // Verify all thirteen diagonal destinations
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(1, 1)));
+        assertTrue(destinations.contains(new Location(0, 0)));
+
+        assertTrue(destinations.contains(new Location(2, 4)));
+        assertTrue(destinations.contains(new Location(1, 5)));
+        assertTrue(destinations.contains(new Location(0, 6)));
+
+        assertTrue(destinations.contains(new Location(4, 2)));
+        assertTrue(destinations.contains(new Location(5, 1)));
+        assertTrue(destinations.contains(new Location(6, 0)));
+
+        assertTrue(destinations.contains(new Location(4, 4)));
+        assertTrue(destinations.contains(new Location(5, 5)));
+        assertTrue(destinations.contains(new Location(6, 6)));
+        assertTrue(destinations.contains(new Location(7, 7)));
+    }
 }
