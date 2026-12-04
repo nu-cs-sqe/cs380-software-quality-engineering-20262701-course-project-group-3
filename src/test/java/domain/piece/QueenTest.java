@@ -147,4 +147,39 @@ public class QueenTest {
             assertTrue(destinations.contains(new Location(i, i)));
         }
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC06_QueenOnEdgeOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 0);
+
+        Queen queen = new Queen(WHITE);
+        board.setPiece(from, queen);
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly 21 destinations are returned
+        assertEquals(21, destinations.size());
+
+        // Verify all horizontal destinations
+        for (int col = 1; col < 8; col++) {
+            assertTrue(destinations.contains(new Location(3, col)));
+        }
+
+        // Verify all vertical destinations
+        for (int row = 0; row < 8; row++) {
+            if (row != 3) {
+                assertTrue(destinations.contains(new Location(row, 0)));
+            }
+        }
+
+        // Verify all diagonal destinations
+        assertTrue(destinations.contains(new Location(2, 1)));
+        assertTrue(destinations.contains(new Location(1, 2)));
+        assertTrue(destinations.contains(new Location(0, 3)));
+        assertTrue(destinations.contains(new Location(4, 1)));
+        assertTrue(destinations.contains(new Location(5, 2)));
+        assertTrue(destinations.contains(new Location(6, 3)));
+        assertTrue(destinations.contains(new Location(7, 4)));
+    }
 }
