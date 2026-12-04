@@ -287,4 +287,45 @@ public class RookTest {
         // Verify twelve destinations are returned
         assertEquals(13, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC13_MultipleFriendlyPiecesBlockMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        // Place friendly pieces in all four movement directions
+        Location right = new Location(3, 5);
+        Location left = new Location(3, 1);
+        Location above = new Location(1, 3);
+        Location below = new Location(5, 3);
+
+        board.setPiece(right, new Pawn(WHITE));
+        board.setPiece(left, new Pawn(WHITE));
+        board.setPiece(above, new Pawn(WHITE));
+        board.setPiece(below, new Pawn(WHITE));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify all friendly-occupied squares are excluded
+        assertFalse(destinations.contains(right));
+        assertFalse(destinations.contains(left));
+        assertFalse(destinations.contains(above));
+        assertFalse(destinations.contains(below));
+
+        // Verify squares beyond each friendly piece are excluded
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 0)));
+        assertFalse(destinations.contains(new Location(0, 3)));
+        assertFalse(destinations.contains(new Location(6, 3)));
+
+        // Verify the four squares before the friendly pieces remain available
+        assertEquals(4, destinations.size());
+        assertTrue(destinations.contains(new Location(3, 4)));
+        assertTrue(destinations.contains(new Location(3, 2)));
+        assertTrue(destinations.contains(new Location(2, 3)));
+        assertTrue(destinations.contains(new Location(4, 3)));
+    }
 }
