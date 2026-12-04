@@ -163,4 +163,30 @@ public class RookTest {
             assertTrue(destinations.contains(new Location(row, 0)));
         }
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC08_RookOnEdge() {
+        Board board = new Board(false);
+        Location from = new Location(3, 0);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly fourteen destinations are returned
+        assertEquals(14, destinations.size());
+
+        // Verify all seven horizontal destinations
+        for (int col = 1; col < 8; col++) {
+            assertTrue(destinations.contains(new Location(3, col)));
+        }
+
+        // Verify all seven vertical destinations
+        for (int row = 0; row < 8; row++) {
+            if (row != 3) {
+                assertTrue(destinations.contains(new Location(row, 0)));
+            }
+        }
+    }
 }
