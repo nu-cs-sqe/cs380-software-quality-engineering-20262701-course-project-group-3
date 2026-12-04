@@ -385,4 +385,33 @@ public class RookTest {
         // Verify movement is blocked in all four directions
         assertTrue(destinations.isEmpty());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC16_EnemyPiecesOccupyAllAdjacentSquares() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        // Surround the rook with enemy pieces
+        Location above = new Location(2, 3);
+        Location below = new Location(4, 3);
+        Location left = new Location(3, 2);
+        Location right = new Location(3, 4);
+
+        board.setPiece(above, new Pawn(BLACK));
+        board.setPiece(below, new Pawn(BLACK));
+        board.setPiece(left, new Pawn(BLACK));
+        board.setPiece(right, new Pawn(BLACK));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify all four enemy pieces are included as captures
+        assertEquals(4, destinations.size());
+        assertTrue(destinations.contains(above));
+        assertTrue(destinations.contains(below));
+        assertTrue(destinations.contains(left));
+        assertTrue(destinations.contains(right));
+    }
 }
