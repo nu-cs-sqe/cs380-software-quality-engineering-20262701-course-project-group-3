@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceColor.BLACK;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class RookTest {
@@ -107,6 +109,34 @@ public class RookTest {
         // Verify that every row of the board remains unchanged
         for (int row = 0; row < 8; row++) {
             assertArrayEquals(before[row], after[row]);
+        }
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC06_RookInCenterOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly fourteen destinations are returned
+        assertEquals(14, destinations.size());
+
+        // Verify all seven horizontal destinations
+        for (int col = 0; col < 8; col++) {
+            if (col != 3) {
+                assertTrue(destinations.contains(new Location(3, col)));
+            }
+        }
+
+        // Verify all seven vertical destinations
+        for (int row = 0; row < 8; row++) {
+            if (row != 3) {
+                assertTrue(destinations.contains(new Location(row, 3)));
+            }
         }
     }
 
