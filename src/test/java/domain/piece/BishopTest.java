@@ -214,4 +214,28 @@ public class BishopTest {
         // Verify the remaining twelve destinations are returned
         assertEquals(11, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC10_EnemyPieceBlocksDiagonalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location enemyPieceLocation = new Location(1, 1);
+        Location blockedLocation = new Location(0, 0);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        board.setPiece(from, bishop);
+        board.setPiece(enemyPieceLocation, new Pawn(BLACK));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify the enemy-occupied destination is included
+        assertTrue(destinations.contains(enemyPieceLocation));
+
+        // Verify the square beyond the enemy piece is excluded
+        assertFalse(destinations.contains(blockedLocation));
+
+        // Verify twelve destinations are returned, including the capture
+        assertEquals(12, destinations.size());
+    }
 }
