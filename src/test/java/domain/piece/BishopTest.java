@@ -238,4 +238,44 @@ public class BishopTest {
         // Verify twelve destinations are returned, including the capture
         assertEquals(12, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC11_MultipleFriendlyPiecesBlockDiagonalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        // Place friendly pieces on three different diagonal paths
+        Location friendly1 = new Location(1, 1);
+        Location friendly2 = new Location(5, 5);
+        Location friendly3 = new Location(1, 5);
+
+        board.setPiece(from, bishop);
+        board.setPiece(friendly1, new Pawn(WHITE));
+        board.setPiece(friendly2, new Pawn(WHITE));
+        board.setPiece(friendly3, new Pawn(WHITE));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify all three friendly-occupied destinations are excluded
+        assertFalse(destinations.contains(friendly1));
+        assertFalse(destinations.contains(friendly2));
+        assertFalse(destinations.contains(friendly3));
+
+        // Verify squares beyond the friendly pieces are excluded
+        assertFalse(destinations.contains(new Location(0, 0)));
+        assertFalse(destinations.contains(new Location(6, 6)));
+        assertFalse(destinations.contains(new Location(0, 6)));
+
+        // Verify the remaining six destinations are returned
+        assertEquals(6, destinations.size());
+
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(4, 4)));
+        assertTrue(destinations.contains(new Location(2, 4)));
+        assertTrue(destinations.contains(new Location(4, 2)));
+        assertTrue(destinations.contains(new Location(5, 1)));
+        assertTrue(destinations.contains(new Location(6, 0)));
+    }
 }
