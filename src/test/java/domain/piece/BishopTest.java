@@ -143,4 +143,27 @@ public class BishopTest {
         assertTrue(destinations.contains(new Location(6, 6)));
         assertTrue(destinations.contains(new Location(7, 7)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC07_BishopInCorner() {
+        Board board = new Board(false);
+        Location from = new Location(0, 0);
+
+        Bishop bishop = new Bishop(WHITE);
+        board.setPiece(from, bishop);
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly seven destinations are returned
+        assertEquals(7, destinations.size());
+
+        // Verify all seven valid diagonal destinations
+        assertTrue(destinations.contains(new Location(1, 1)));
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(3, 3)));
+        assertTrue(destinations.contains(new Location(4, 4)));
+        assertTrue(destinations.contains(new Location(5, 5)));
+        assertTrue(destinations.contains(new Location(6, 6)));
+        assertTrue(destinations.contains(new Location(7, 7)));
+    }
 }
