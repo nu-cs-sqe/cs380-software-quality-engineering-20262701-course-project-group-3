@@ -392,4 +392,47 @@ public class QueenTest {
         // Verify no destinations are returned
         assertEquals(0, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC16_QueenCanCaptureInAllEightDirections() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Queen queen = new Queen(WHITE);
+
+        // Place enemy pieces on all eight adjacent squares
+        Location enemy1 = new Location(2, 3);
+        Location enemy2 = new Location(4, 3);
+        Location enemy3 = new Location(3, 2);
+        Location enemy4 = new Location(3, 4);
+        Location enemy5 = new Location(2, 2);
+        Location enemy6 = new Location(2, 4);
+        Location enemy7 = new Location(4, 2);
+        Location enemy8 = new Location(4, 4);
+
+        board.setPiece(from, queen);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+        board.setPiece(enemy4, new Pawn(BLACK));
+        board.setPiece(enemy5, new Pawn(BLACK));
+        board.setPiece(enemy6, new Pawn(BLACK));
+        board.setPiece(enemy7, new Pawn(BLACK));
+        board.setPiece(enemy8, new Pawn(BLACK));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly eight destinations are returned
+        assertEquals(8, destinations.size());
+
+        // Verify all eight enemy-occupied destinations are included
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+        assertTrue(destinations.contains(enemy4));
+        assertTrue(destinations.contains(enemy5));
+        assertTrue(destinations.contains(enemy6));
+        assertTrue(destinations.contains(enemy7));
+        assertTrue(destinations.contains(enemy8));
+    }
 }
