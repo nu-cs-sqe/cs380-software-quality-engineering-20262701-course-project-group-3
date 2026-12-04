@@ -78,25 +78,25 @@ public class Board {
     }
 
     public void setPiece(Location location, Piece piece) {
-        pieces[location.getX()][location.getY()] = piece;
+        pieces[location.getRow()][location.getCol()] = piece;
     }
 
     public Optional<Piece> getPiece(Location location) {
-        return Optional.ofNullable(pieces[location.getX()][location.getY()]);
+        return Optional.ofNullable(pieces[location.getRow()][location.getCol()]);
     }
 
     public Board copy() {
         Board boardCopy = new Board(false);
 
-        for (int i = 0; i < TOTAL_ROWS; i++) {
-            for (int j = 0; j < TOTAL_COLS; j++) {
-                Piece pieceToCopy = pieces[i][j];
+        for (int row = 0; row < TOTAL_ROWS; row++) {
+            for (int col = 0; col < TOTAL_COLS; col++) {
+                Piece pieceToCopy = pieces[row][col];
 
                 if (pieceToCopy == null) {
                     continue;
                 }
 
-                boardCopy.setPiece(new Location(i, j), pieceToCopy.makeCopy());
+                boardCopy.setPiece(new Location(row, col), pieceToCopy.makeCopy());
             }
         }
 
@@ -132,8 +132,8 @@ public class Board {
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {
-        int row = square.getX();
-        int col = square.getY();
+        int row = square.getRow();
+        int col = square.getCol();
 
         // Determine the row where attacking pawns must be located
         int pawnRow = attackerColor == PieceColor.WHITE ? row + 1 : row - 1;
@@ -157,22 +157,10 @@ public class Board {
     }
 
     public boolean attackedByKnight(Location square, PieceColor attackerColor) {
-        int row = square.getX();
-        int col = square.getY();
+        int row = square.getRow();
+        int col = square.getCol();
 
-        // All eight possible knight offsets
-        int[][] offsets = {
-                {-2, -1},
-                {-2, 1},
-                {-1, -2},
-                {-1, 2},
-                {1, -2},
-                {1, 2},
-                {2, -1},
-                {2, 1}
-        };
-
-        for (int[] offset : offsets) {
+        for (int[] offset : Knight.OFFSETS) {
             int newRow = row + offset[0];
             int newCol = col + offset[1];
 
@@ -191,16 +179,10 @@ public class Board {
     }
 
     public boolean attackedByKing(Location square, PieceColor attackerColor) {
-        int[][] directions = {
-                {-1, -1}, {-1, 0}, {-1, 1},
-                {0, -1}, {0, 1},
-                {1, -1}, {1, 0}, {1, 1}
-        };
+        int row = square.getRow();
+        int col = square.getCol();
 
-        int row = square.getX();
-        int col = square.getY();
-
-        for (int[] direction : directions) {
+        for (int[] direction : King.DIRECTIONS) {
             int newRow = row + direction[0];
             int newCol = col + direction[1];
 
@@ -221,22 +203,10 @@ public class Board {
     }
 
     public boolean attackedByQueen(Location square, PieceColor attackerColor) {
-        int targetRow = square.getX();
-        int targetCol = square.getY();
+        int targetRow = square.getRow();
+        int targetCol = square.getCol();
 
-        // Check all eight possible directions
-        int[][] directions = {
-                {-1, 0},  // Up
-                {1, 0},   // Down
-                {0, -1},  // Left
-                {0, 1},   // Right
-                {-1, -1}, // Up-left
-                {-1, 1},  // Up-right
-                {1, -1},  // Down-left
-                {1, 1}    // Down-right
-        };
-
-        for (int[] direction : directions) {
+        for (int[] direction : Queen.DIRECTIONS) {
             int row = targetRow + direction[0];
             int col = targetCol + direction[1];
 
@@ -263,17 +233,9 @@ public class Board {
     }
 
     public boolean attackedByBishop(Location square, PieceColor attackerColor) {
-        // Four diagonal directions
-        int[][] directions = {
-                {-1, -1},
-                {-1, 1},
-                {1, -1},
-                {1, 1}
-        };
-
-        for (int[] direction : directions) {
-            int row = square.getX() + direction[0];
-            int col = square.getY() + direction[1];
+        for (int[] direction : Bishop.DIRECTIONS) {
+            int row = square.getRow() + direction[0];
+            int col = square.getCol() + direction[1];
 
             // Continue along the diagonal while inside the board
             while (row >= 0 && row < 8 && col >= 0 && col < 8) {
@@ -298,18 +260,10 @@ public class Board {
     }
 
     public boolean attackedByRook(Location square, PieceColor attackerColor) {
-        int row = square.getX();
-        int col = square.getY();
+        int row = square.getRow();
+        int col = square.getCol();
 
-        // Check all four directions: up, down, left, right
-        int[][] directions = {
-                {-1, 0},
-                {1, 0},
-                {0, -1},
-                {0, 1}
-        };
-
-        for (int[] direction : directions) {
+        for (int[] direction : Rook.DIRECTIONS) {
             int currentRow = row + direction[0];
             int currentCol = col + direction[1];
 

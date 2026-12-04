@@ -383,8 +383,8 @@ public class PawnTest {
 
         Set<String> actualSquares = new HashSet<>();
         for (Location destination : destinations) {
-            String square = "" + (char) ('a' + destination.getY())
-                    + (8 - destination.getX());
+            String square = "" + (char) ('a' + destination.getCol())
+                    + (8 - destination.getRow());
             actualSquares.add(square);
         }
 
