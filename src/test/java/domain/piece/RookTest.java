@@ -328,4 +328,41 @@ public class RookTest {
         assertTrue(destinations.contains(new Location(2, 3)));
         assertTrue(destinations.contains(new Location(4, 3)));
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC14_MultipleEnemyPiecesBlockMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        // Place enemy pieces in all four movement directions
+        Location right = new Location(3, 5);
+        Location left = new Location(3, 1);
+        Location above = new Location(1, 3);
+        Location below = new Location(5, 3);
+
+        board.setPiece(right, new Pawn(BLACK));
+        board.setPiece(left, new Pawn(BLACK));
+        board.setPiece(above, new Pawn(BLACK));
+        board.setPiece(below, new Pawn(BLACK));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify all four enemy-occupied squares are included as captures
+        assertTrue(destinations.contains(right));
+        assertTrue(destinations.contains(left));
+        assertTrue(destinations.contains(above));
+        assertTrue(destinations.contains(below));
+
+        // Verify squares beyond each enemy piece are excluded
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 0)));
+        assertFalse(destinations.contains(new Location(0, 3)));
+        assertFalse(destinations.contains(new Location(6, 3)));
+
+        // Verify exactly four destinations are returned
+        assertEquals(8, destinations.size());
+    }
 }
