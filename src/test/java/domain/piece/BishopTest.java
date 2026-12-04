@@ -349,4 +349,35 @@ public class BishopTest {
         // Verify no destinations are returned
         assertEquals(0, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC14_EnemyPiecesOccupyAllDiagonalDestinations() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Bishop bishop = new Bishop(WHITE);
+
+        // Place enemy pieces on all four adjacent diagonal destinations
+        Location enemy1 = new Location(2, 2);
+        Location enemy2 = new Location(2, 4);
+        Location enemy3 = new Location(4, 2);
+        Location enemy4 = new Location(4, 4);
+
+        board.setPiece(from, bishop);
+        board.setPiece(enemy1, new Pawn(BLACK));
+        board.setPiece(enemy2, new Pawn(BLACK));
+        board.setPiece(enemy3, new Pawn(BLACK));
+        board.setPiece(enemy4, new Pawn(BLACK));
+
+        List<Location> destinations = bishop.getPseudoLegalDestinations(board, from);
+
+        // Verify all four enemy-occupied destinations are included
+        assertTrue(destinations.contains(enemy1));
+        assertTrue(destinations.contains(enemy2));
+        assertTrue(destinations.contains(enemy3));
+        assertTrue(destinations.contains(enemy4));
+
+        // Verify movement stops beyond all four enemy pieces
+        assertEquals(4, destinations.size());
+    }
 }
