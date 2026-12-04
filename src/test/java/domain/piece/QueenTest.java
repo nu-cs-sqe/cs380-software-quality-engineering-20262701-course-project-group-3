@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static domain.piece.PieceColor.WHITE;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class QueenTest {
@@ -70,4 +71,51 @@ public class QueenTest {
         }
     }
 
+    @Test
+    void getPseudoLegalDestinationsTC04_QueenInCenterOfEmptyBoard() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Queen queen = new Queen(WHITE);
+        board.setPiece(from, queen);
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify exactly 27 destinations are returned
+        assertEquals(27, destinations.size());
+
+        // Verify all horizontal destinations
+        assertTrue(destinations.contains(new Location(3, 0)));
+        assertTrue(destinations.contains(new Location(3, 1)));
+        assertTrue(destinations.contains(new Location(3, 2)));
+        assertTrue(destinations.contains(new Location(3, 4)));
+        assertTrue(destinations.contains(new Location(3, 5)));
+        assertTrue(destinations.contains(new Location(3, 6)));
+        assertTrue(destinations.contains(new Location(3, 7)));
+
+        // Verify all vertical destinations
+        assertTrue(destinations.contains(new Location(0, 3)));
+        assertTrue(destinations.contains(new Location(1, 3)));
+        assertTrue(destinations.contains(new Location(2, 3)));
+        assertTrue(destinations.contains(new Location(4, 3)));
+        assertTrue(destinations.contains(new Location(5, 3)));
+        assertTrue(destinations.contains(new Location(6, 3)));
+        assertTrue(destinations.contains(new Location(7, 3)));
+
+        // Verify all diagonal destinations
+        assertTrue(destinations.contains(new Location(0, 0)));
+        assertTrue(destinations.contains(new Location(1, 1)));
+        assertTrue(destinations.contains(new Location(2, 2)));
+        assertTrue(destinations.contains(new Location(4, 4)));
+        assertTrue(destinations.contains(new Location(5, 5)));
+        assertTrue(destinations.contains(new Location(6, 6)));
+        assertTrue(destinations.contains(new Location(7, 7)));
+
+        assertTrue(destinations.contains(new Location(0, 6)));
+        assertTrue(destinations.contains(new Location(1, 5)));
+        assertTrue(destinations.contains(new Location(2, 4)));
+        assertTrue(destinations.contains(new Location(4, 2)));
+        assertTrue(destinations.contains(new Location(5, 1)));
+        assertTrue(destinations.contains(new Location(6, 0)));
+    }
 }
