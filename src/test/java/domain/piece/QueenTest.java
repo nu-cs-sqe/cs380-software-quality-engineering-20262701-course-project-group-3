@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceColor.BLACK;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class QueenTest {
@@ -199,6 +200,27 @@ public class QueenTest {
         assertFalse(destinations.contains(friendlyLocation));
 
         // Verify squares beyond the friendly piece are excluded
+        assertFalse(destinations.contains(new Location(3, 5)));
+        assertFalse(destinations.contains(new Location(3, 6)));
+        assertFalse(destinations.contains(new Location(3, 7)));
+    }
+
+    @Test
+    void getPseudoLegalDestinationsTC08_EnemyPieceBlocksHorizontalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location enemyLocation = new Location(3, 4);
+
+        Queen queen = new Queen(WHITE);
+        board.setPiece(from, queen);
+        board.setPiece(enemyLocation, new Pawn(BLACK));
+
+        List<Location> destinations = queen.getPseudoLegalDestinations(board, from);
+
+        // Verify the enemy-occupied destination is included as a capture
+        assertTrue(destinations.contains(enemyLocation));
+
+        // Verify squares beyond the enemy piece are excluded
         assertFalse(destinations.contains(new Location(3, 5)));
         assertFalse(destinations.contains(new Location(3, 6)));
         assertFalse(destinations.contains(new Location(3, 7)));
