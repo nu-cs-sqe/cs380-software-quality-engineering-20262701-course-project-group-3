@@ -365,4 +365,24 @@ public class RookTest {
         // Verify exactly four destinations are returned
         assertEquals(8, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC15_FriendlyPiecesOccupyAllAdjacentSquares() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+
+        // Surround the rook with friendly pieces
+        board.setPiece(new Location(2, 3), new Pawn(WHITE));
+        board.setPiece(new Location(4, 3), new Pawn(WHITE));
+        board.setPiece(new Location(3, 2), new Pawn(WHITE));
+        board.setPiece(new Location(3, 4), new Pawn(WHITE));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify movement is blocked in all four directions
+        assertTrue(destinations.isEmpty());
+    }
 }
