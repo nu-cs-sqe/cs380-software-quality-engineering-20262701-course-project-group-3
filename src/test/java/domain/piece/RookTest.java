@@ -239,4 +239,27 @@ public class RookTest {
         // Verify eleven destinations are returned
         assertEquals(12, destinations.size());
     }
+
+    @Test
+    void getPseudoLegalDestinationsTC11_FriendlyPieceBlocksVerticalMovement() {
+        Board board = new Board(false);
+        Location from = new Location(3, 3);
+        Location friendlyLocation = new Location(1, 3);
+
+        Rook rook = new Rook(WHITE);
+        board.setPiece(from, rook);
+        board.setPiece(friendlyLocation, new Pawn(WHITE));
+
+        List<Location> destinations = rook.getPseudoLegalDestinations(board, from);
+
+        // Verify the friendly piece and squares beyond it are excluded
+        assertFalse(destinations.contains(friendlyLocation));
+        assertFalse(destinations.contains(new Location(0, 3)));
+
+        // Verify the square before the friendly piece remains available
+        assertTrue(destinations.contains(new Location(2, 3)));
+
+        // Verify twelve destinations are returned
+        assertEquals(12, destinations.size());
+    }
 }
