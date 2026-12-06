@@ -19,6 +19,7 @@ public class GameState {
 
     private Status status = Status.IN_PROGRESS;
     private int halfmoveClock = 0;
+    private int fullmoveNumber = 1;
 
     private final List<Move> moveHistory = new ArrayList<>();
 
@@ -47,7 +48,13 @@ public class GameState {
         return status;
     }
 
-    public int getHalfmoveClock() {return halfmoveClock;}
+    public int getHalfmoveClock() {
+        return halfmoveClock;
+    }
+
+    public int getFullmoveNumber() {
+        return fullmoveNumber;
+    }
 
     void setStatus(Status status) {
         this.status = status;

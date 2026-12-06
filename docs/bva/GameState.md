@@ -112,7 +112,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | Test case                       | System under test                                   | Expected output            | Implemented?       |
 |---------------------------------|-----------------------------------------------------|----------------------------|--------------------|
 | TC01: Initial halfmove clock    | Create a new GameState; call `getHalfmoveClock()`   | Returns 0                  | :white_check_mark: |
-| TC02: Initial fullmove number   | Create a new GameState; call `getFullmoveNumber()`  | Returns 1                  | :x:                |
+| TC02: Initial fullmove number   | Create a new GameState; call `getFullmoveNumber()`  | Returns 1                  | :white_check_mark: |
 | TC03: Initial en passant target | Create a new GameState; call `getEnPassantTarget()` | Returns `Optional.empty()` | :x:                |
 
 ### Method under test: `makeMove(Board board, Location from, Location to)`

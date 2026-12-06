@@ -69,6 +69,13 @@ class GameStateTest {
     }
 
     @Test
+    void getFullmoveNumber_NewGame_ReturnsOne() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertEquals(1, gameState.getFullmoveNumber());
+    }
+
+    @Test
     void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
         Board board = new Board(false);
 
