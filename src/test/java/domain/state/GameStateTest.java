@@ -1066,6 +1066,36 @@ class GameStateTest {
         assertTrue(gameState.getEnPassantTarget().isEmpty());
     }
 
+    @Test
+    void makeMove_ConsecutiveQuietMoves_IncrementsMoveCounters() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+        assertEquals(1, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult thirdResult = gameState.makeMove(
+                board, new Location(7, 1), new Location(5, 2));
+
+        assertEquals(MoveResult.Status.SUCCESS, thirdResult.getStatus());
+        assertEquals(3, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
