@@ -76,6 +76,13 @@ class GameStateTest {
     }
 
     @Test
+    void getEnPassantTarget_NewGame_ReturnsEmpty() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
     void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
         Board board = new Board(false);
 

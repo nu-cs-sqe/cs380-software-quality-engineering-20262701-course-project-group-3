@@ -109,11 +109,11 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 ### Methods under test: `GameState(String whitePlayerName, String blackPlayerName)`
 
-| Test case                       | System under test                                   | Expected output            | Implemented?       |
-|---------------------------------|-----------------------------------------------------|----------------------------|--------------------|
-| TC01: Initial halfmove clock    | Create a new GameState; call `getHalfmoveClock()`   | Returns 0                  | :white_check_mark: |
-| TC02: Initial fullmove number   | Create a new GameState; call `getFullmoveNumber()`  | Returns 1                  | :white_check_mark: |
-| TC03: Initial en passant target | Create a new GameState; call `getEnPassantTarget()` | Returns `Optional.empty()` | :x:                |
+| Test case                       | System under test                                   | Expected output            | Implemented?        |
+|---------------------------------|-----------------------------------------------------|----------------------------|---------------------|
+| TC01: Initial halfmove clock    | Create a new GameState; call `getHalfmoveClock()`   | Returns 0                  | :white_check_mark:  |
+| TC02: Initial fullmove number   | Create a new GameState; call `getFullmoveNumber()`  | Returns 1                  | :white_check_mark:  |
+| TC03: Initial en passant target | Create a new GameState; call `getEnPassantTarget()` | Returns `Optional.empty()` | :white_check_mark:  |
 
 ### Method under test: `makeMove(Board board, Location from, Location to)`
 

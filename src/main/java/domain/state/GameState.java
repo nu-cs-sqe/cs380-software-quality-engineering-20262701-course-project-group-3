@@ -20,6 +20,7 @@ public class GameState {
     private Status status = Status.IN_PROGRESS;
     private int halfmoveClock = 0;
     private int fullmoveNumber = 1;
+    private Location enPassantTarget;
 
     private final List<Move> moveHistory = new ArrayList<>();
 
@@ -54,6 +55,10 @@ public class GameState {
 
     public int getFullmoveNumber() {
         return fullmoveNumber;
+    }
+
+    public Optional<Location> getEnPassantTarget() {
+        return Optional.ofNullable(enPassantTarget);
     }
 
     void setStatus(Status status) {
