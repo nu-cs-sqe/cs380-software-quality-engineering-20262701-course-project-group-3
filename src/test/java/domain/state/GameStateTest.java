@@ -1007,6 +1007,29 @@ class GameStateTest {
         assertEquals("Bob", gameState.getActivePlayerName());
     }
 
+    @Test
+    void makeMove_BlackDoublePawnAdvance_ReplacesEnPassantTarget() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+        assertEquals(Optional.of(new Location(5, 4)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(1, 4), new Location(3, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+        assertEquals(Optional.of(new Location(2, 4)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

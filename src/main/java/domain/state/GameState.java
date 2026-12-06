@@ -247,5 +247,9 @@ public class GameState {
                     (fromRow + toRow) / 2,
                     move.getFrom().getCol());
         }
+
+        if (activeColor == PieceColor.BLACK) {
+            fullmoveNumber++;
+        }
     }
 }
