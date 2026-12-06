@@ -83,3 +83,70 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC05: Game already finished                          | Call: `makeMove()` when the game is already completed                               | New `GAME_OVER` `MoveResult` object is returned, move not applied, game state unchanged      | :white_check_mark: |
 | TC05: Valid move made                                | Call: `makeMove()` with valid inputs and game state                                 | New `SUCCESS` `MoveResult` object is returned, move applied, game state changes accordingly  | :white_check_mark: |
 | TC05: Valid move made, piece captured                | Call: `makeMove()` with valid inputs and game state, opponent piece located at `to` | New `SUCCESS` `MoveResult` object is returned, move applied, game state changes accordingly  | :white_check_mark: |
+
+# Sebastian Pacheco
+
+**Scope:** Initialize, expose, and update the en passant target, halfmove clock, and fullmove number after a successful move. The bookkeeping update must run after `Board.applyMove()` and before switching the active player. A rejected move must preserve all three values. Castling rights must not be modified. Actual en passant and castling execution, draw-rule enforcement, position evaluation, and player countdown clocks are outside this scope.
+
+**Board conventions:** `new Board(true)` creates a standard starting board; `new Board(false)` creates an empty board. Custom boards contain only the pieces explicitly listed, including both kings. `Location(row, col)` uses zero-based coordinates, with row 0 at rank 8 and column 0 at file a. For example, e2 = `(6, 4)`, e3 = `(5, 4)`, e7 = `(1, 4)`, and e6 = `(2, 4)`. W/B denote White/Black. Each test starts with a fresh `GameState("White", "Black")` and an independent board unless no board is needed. Moves listed as setup are successful calls to `makeMove()` in chronological order; assert `SUCCESS` for every setup move before checking the target behavior.
+
+**Bookkeeping rules and equivalence partitions:**
+
+| State               | Input or boundary                                                                                          | Expected output                                                        |
+|---------------------|------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| En passant target   | Pawn moves exactly two ranks (row change -2 for White or +2 for Black)                                     | `Optional.of()` the skipped square; no adjacent enemy pawn is required |
+| En passant target   | Any other successful move (including one-rank pawn moves, captures, and non-pawn moves spanning two ranks) | `Optional.empty()`                                                     |
+| En passant target   | Rejected move (including zero-rank self-move or illegal three-rank pawn advance)                           | Previous target unchanged                                              |
+| Halfmove clock      | Initial value                                                                                              | 0                                                                      |
+| Halfmove clock      | Pawn move or capture                                                                                       | 0, including when the previous count was positive                      |
+| Halfmove clock      | Non-pawn, non-capturing move                                                                               | Previous count + 1 (including castling)                                |
+| Fullmove number     | Initial value                                                                                              | 1                                                                      |
+| Fullmove number     | Successful White move                                                                                      | Previous number unchanged                                              |
+| Fullmove number     | Successful Black move                                                                                      | Previous number + 1                                                    |
+| All three values    | Rejected move                                                                                              | Previous values unchanged                                              |
+
+**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. A square in the EP position means `Optional.of(new Location(row, col))`; `empty` means `Optional.empty()`. Check the exact expected values using `getHalfmoveClock()`, `getFullmoveNumber()`, and `getEnPassantTarget()`. `:x:` marks an unwritten test; replace with `:white_check_mark:` only when the test passes. TC identifiers below are local to this feature, independent of existing method tables.
+
+### Methods under test: `GameState(String whitePlayerName, String blackPlayerName)`
+
+| Test case                       | System under test                                   | Expected output            | Implemented? |
+|---------------------------------|-----------------------------------------------------|----------------------------|--------------|
+| TC01: Initial halfmove clock    | Create a new GameState; call `getHalfmoveClock()`   | Returns 0                  | :x:          |
+| TC02: Initial fullmove number   | Create a new GameState; call `getFullmoveNumber()`  | Returns 1                  | :x:          |
+| TC03: Initial en passant target | Create a new GameState; call `getEnPassantTarget()` | Returns `Optional.empty()` | :x:          |
+
+### Method under test: `makeMove(Board board, Location from, Location to)`
+
+| Test case                                                         | System under test                                                                                              | Expected output                                                                          | Implemented? |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|--------------|
+| TC04: White double pawn advance                                   | Standard board; W e2-e4 (no adjacent Black pawn can capture)                                                   | `SUCCESS`; `(0, 1, e3)`; Black to move                                                   | :x:          |
+| TC05: Black double pawn advance replaces target                   | Standard board; W e2-e4, then B e7-e5 (no adjacent White pawn can capture)                                     | `SUCCESS`; `(0, 2, e6)`; White to move; previous e3 target replaced                      | :x:          |
+| TC06: Double pawn advances at file boundaries                     | Standard board; W a2-a4, then B h7-h5                                                                          | After W: `(0, 1, a3)`; after B: `(0, 2, h6)`; both moves return `SUCCESS`                | :x:          |
+| TC07: White first non-pawn move spans two ranks                   | Standard board; W Ng1-f3                                                                                       | `SUCCESS`; `(1, 1, empty)`; a two-rank knight move does not create an en passant target  | :x:          |
+| TC08: Consecutive quiet moves by both players                     | Standard board; W Ng1-f3, B Ng8-f6, W Nb1-c3                                                                   | After each move: `(1, 1, empty)`, `(2, 2, empty)`, `(3, 2, empty)`; all return `SUCCESS` | :x:          |
+| TC09: White single pawn advance resets positive halfmove clock    | Standard board; W Ng1-f3, B Ng8-f6; W e2-e3                                                                    | Before final move: `(2, 2, empty)`; after: `SUCCESS`, `(0, 2, empty)`                    | :x:          |
+| TC10: Black single pawn advance clears existing target            | Standard board; W e2-e4, then B e7-e6                                                                          | Before final move: `(0, 1, e3)`; after: `SUCCESS`, `(0, 2, empty)`                       | :x:          |
+| TC11: Non-pawn move clears existing target                        | Standard board; W e2-e4, then B Ng8-f6                                                                         | Before final move: `(0, 1, e3)`; after: `SUCCESS`, `(1, 2, empty)`                       | :x:          |
+| TC12: Double pawn advance resets positive halfmove clock          | Standard board; W Ng1-f3, B Ng8-f6; W e2-e4                                                                    | Before final move: `(2, 2, empty)`; after: `SUCCESS`, `(0, 2, e3)`                       | :x:          |
+| TC13: Pawn capture resets positive halfmove clock                 | Standard board; W e2-e4, B d7-d5, W Ng1-f3, B Nb8-c6; W e4xd5                                                  | Before capture: `(2, 3, empty)`; after: `SUCCESS`, `(0, 3, empty)`                       | :x:          |
+| TC14: White non-pawn capture resets positive halfmove clock       | Empty board; W king e1, W knight g1, B king e8, B knight b8, B pawn e5; W Ng1-f3, B Nb8-c6; W Nf3xe5           | Before capture: `(2, 2, empty)`; after: `SUCCESS`, `(0, 2, empty)`                       | :x:          |
+| TC15: Black non-pawn capture resets clock and increments fullmove | Empty board; W king e1, W knight g1, W pawn d4, B king e8, B knight b8; W Ng1-f3, B Nb8-c6, W Nf3-g5; B Nc6xd4 | Before capture: `(3, 2, empty)`; after: `SUCCESS`, `(0, 3, empty)`                       | :x:          |
+| TC16: Black single pawn advance resets positive halfmove clock    | Standard board; W Ng1-f3, B Ng8-f6, W Nb1-c3; B e7-e6                                                          | Before final move: `(3, 2, empty)`; after: `SUCCESS`, `(0, 3, empty)`                    | :x:          |
+
+### Method under test: `makeMove(Board board, Location from, Location to)`
+
+| Test case                                                           | System under test                                                                                                        | Expected output                                              | Implemented? |
+|---------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|--------------|
+| TC17: Empty source preserves existing target                        | Standard board; W e2-e4, B e7-e5; attempt e3-e4 (e3 empty)                                                               | `NO_PIECE`; `(0, 2, e6)` unchanged                           | :x:          |
+| TC18: Wrong-color move preserves existing target                    | Standard board; W e2-e4, B e7-e5; White to move; attempt B Ng8-f6                                                        | `NOT_YOUR_PIECE`; `(0, 2, e6)` unchanged                     | :x:          |
+| TC19: Illegal three-rank pawn advance preserves target              | Standard board; W e2-e4, B e7-e5; attempt W d2-d5                                                                        | `ILLEGAL_MOVE`; `(0, 2, e6)` unchanged                       | :x:          |
+| TC20: Move exposing own king preserves target                       | Empty board; W king h1, W rook e1, W pawn a2, B king e8, B rook e7; W a2-a4; attempt B Re7-f7, exposing B king to W rook | `ILLEGAL_MOVE`; `(0, 1, a3)` unchanged; Black remains active | :x:          |
+| TC21: Completed game preserves bookkeeping                          | Standard board; W e2-e4, B e7-e5; set status to `COMPLETE`; attempt W Ng1-f3                                             | `GAME_OVER`; `(0, 2, e6)` unchanged                          | :x:          |
+| TC22: Rejected zero-distance move preserves positive halfmove clock | Standard board; W Ng1-f3, B Ng8-f6; attempt W d2-d2                                                                      | `ILLEGAL_MOVE`; `(2, 2, empty)` unchanged                    | :x:          |
+
+### Method under test: `updateCountersAndEnPassant(Move move)`
+
+| Test case                                                        | System under test                                                                                                                                                           | Expected output                                                                     | Implemented? |
+|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|--------------|
+| TC23: En passant capture clears target and resets halfmove clock | Empty board; W king e1, W pawn e5, W knight g1, B king e8, B pawn d7; W Ng1-f3, B d7-d5; call helper with W e5xd6 `EN_PASSANT`, captured B pawn at d5, captured location d5 | Before helper: `(0, 2, d6)`; after: `(0, 2, empty)`; active player remains White    | :x:          |
+| TC24: Castling increments halfmove clock                         | Standard board; W Ng1-f3, B Ng8-f6, W e2-e3, B e7-e6, W Bf1-e2, B Bf8-e7; call helper with W king e1-g1 `CASTLE`, rook movement h1-f1, no capture                           | Before helper: `(2, 4, empty)`; after: `(3, 4, empty)`; active player remains White | :x:          |
