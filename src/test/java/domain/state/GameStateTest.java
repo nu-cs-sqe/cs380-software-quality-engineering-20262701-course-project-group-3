@@ -1458,6 +1458,44 @@ class GameStateTest {
                 MoveResult.Status.ILLEGAL_MOVE);
     }
 
+    @Test
+    void updateCountersAndEnPassant_EnPassantCapture_ClearsTarget() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        Pawn whitePawn = new Pawn(WHITE);
+        Pawn blackPawn = new Pawn(BLACK);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(3, 4), whitePawn);
+        board.setPiece(new Location(7, 6), new Knight(WHITE));
+
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(1, 3), blackPawn);
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 3)));
+        assertEquals("Alice", gameState.getActivePlayerName());
+
+        Move enPassantMove = new Move(
+                new Location(3, 4),
+                new Location(2, 3),
+                whitePawn,
+                blackPawn,
+                null,
+                MoveType.EN_PASSANT,
+                null,
+                new Location(3, 3));
+
+        gameState.updateCountersAndEnPassant(enPassantMove);
+
+        assertBookkeeping(gameState, 0, 2, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
