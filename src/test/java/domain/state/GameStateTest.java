@@ -1371,6 +1371,24 @@ class GameStateTest {
                 MoveResult.Status.NOT_YOUR_PIECE);
     }
 
+    @Test
+    void makeMove_ThreeRankPawnAdvance_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(6, 3),
+                new Location(3, 3),
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
