@@ -1389,6 +1389,38 @@ class GameStateTest {
                 MoveResult.Status.ILLEGAL_MOVE);
     }
 
+    @Test
+    void makeMove_LeavesKingAttacked_PreservesBookkeeping() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(7, 4), new Rook(WHITE));
+        board.setPiece(new Location(6, 0), new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+
+        Rook blackRook = new Rook(BLACK);
+        Location from = new Location(1, 4);
+        Location to = new Location(1, 5);
+
+        board.setPiece(from, blackRook);
+
+        assertSuccessfulMove(board, gameState, 6, 0, 4, 0);
+
+        assertBookkeeping(gameState, 0, 1,
+                Optional.of(new Location(5, 0)));
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertFalse(board.isKingAttacked(BLACK));
+
+        assertTrue(blackRook.getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        assertRejectedMovePreservesState(
+                board, gameState, from, to,
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
