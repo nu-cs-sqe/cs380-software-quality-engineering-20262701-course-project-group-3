@@ -1231,6 +1231,40 @@ class GameStateTest {
         assertTrue(gameState.getEnPassantTarget().isEmpty());
     }
 
+    @Test
+    void makeMove_WhiteNonPawnCapture_ResetsHalfmoveClock() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(7, 6), new Knight(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(0, 1), new Knight(BLACK));
+        board.setPiece(new Location(3, 4), new Pawn(BLACK));
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(0, 1), new Location(2, 2));
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult captureResult = gameState.makeMove(
+                board, new Location(5, 5), new Location(3, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, captureResult.getStatus());
+        assertTrue(captureResult.getMove().orElseThrow()
+                .getCapturedPiece().isPresent());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

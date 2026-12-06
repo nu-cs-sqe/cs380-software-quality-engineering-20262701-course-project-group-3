@@ -251,9 +251,9 @@ public class GameState {
             enPassantTarget = null;
         }
 
-        if (pawnMove) {
+        if (pawnMove || capture) {
             halfmoveClock = 0;
-        } else if (!capture) {
+        } else {
             halfmoveClock++;
         }
 
