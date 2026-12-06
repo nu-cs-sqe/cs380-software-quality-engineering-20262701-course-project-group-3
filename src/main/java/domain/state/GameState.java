@@ -249,7 +249,9 @@ public class GameState {
                     move.getFrom().getCol());
         }
 
-        if (!pawnMove && !capture) {
+        if (pawnMove) {
+            halfmoveClock = 0;
+        } else if (!capture) {
             halfmoveClock++;
         }
 
