@@ -247,6 +247,8 @@ public class GameState {
             enPassantTarget = new Location(
                     (fromRow + toRow) / 2,
                     move.getFrom().getCol());
+        } else {
+            enPassantTarget = null;
         }
 
         if (pawnMove) {
