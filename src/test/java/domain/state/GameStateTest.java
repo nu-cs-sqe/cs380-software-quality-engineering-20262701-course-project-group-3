@@ -1496,6 +1496,47 @@ class GameStateTest {
         assertEquals("Alice", gameState.getActivePlayerName());
     }
 
+    @Test
+    void updateCountersAndEnPassant_Castling_IncrementsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 0, 6, 2, 5);
+
+        assertSuccessfulMove(board, gameState, 6, 4, 5, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 2, 4);
+
+        assertSuccessfulMove(board, gameState, 7, 5, 6, 4);
+        assertSuccessfulMove(board, gameState, 0, 5, 1, 4);
+
+        assertBookkeeping(gameState, 2, 4, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+
+        Piece whiteKing = board.getPiece(kingFrom).orElseThrow();
+
+        RookMovement rookMovement = new RookMovement(
+                new Location(7, 7),
+                new Location(7, 5));
+
+        Move castleMove = new Move(
+                kingFrom,
+                kingTo,
+                whiteKing,
+                null,
+                null,
+                MoveType.CASTLE,
+                rookMovement);
+
+        gameState.updateCountersAndEnPassant(castleMove);
+
+        assertBookkeeping(gameState, 3, 4, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
