@@ -1168,6 +1168,33 @@ class GameStateTest {
         assertEquals(2, gameState.getFullmoveNumber());
     }
 
+    @Test
+    void makeMove_DoublePawnAdvance_ResetsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult pawnResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, pawnResult.getStatus());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertEquals(Optional.of(new Location(5, 4)),
+                gameState.getEnPassantTarget());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
