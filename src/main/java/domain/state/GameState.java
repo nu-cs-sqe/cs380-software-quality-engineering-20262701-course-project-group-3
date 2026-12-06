@@ -5,6 +5,7 @@ import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import domain.piece.Pawn;
 
 import java.util.List;
 import java.util.Map;
@@ -226,10 +227,25 @@ public class GameState {
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
 
+        updateCountersAndEnPassant(move);
+
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    void updateCountersAndEnPassant(Move move) {
+        boolean pawnMove = move.getMovedPiece() instanceof Pawn;
+
+        int fromRow = move.getFrom().getRow();
+        int toRow = move.getTo().getRow();
+
+        if (pawnMove && Math.abs(toRow - fromRow) == 2) {
+            enPassantTarget = new Location(
+                    (fromRow + toRow) / 2,
+                    move.getFrom().getCol());
+        }
     }
 }
