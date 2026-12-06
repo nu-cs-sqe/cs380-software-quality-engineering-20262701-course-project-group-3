@@ -18,6 +18,7 @@ public class GameState {
     private PieceColor activeColor = PieceColor.WHITE;
 
     private Status status = Status.IN_PROGRESS;
+    private int halfmoveClock = 0;
 
     private final List<Move> moveHistory = new ArrayList<>();
 
@@ -45,6 +46,8 @@ public class GameState {
     public Status getStatus() {
         return status;
     }
+
+    public int getHalfmoveClock() {return halfmoveClock;}
 
     void setStatus(Status status) {
         this.status = status;

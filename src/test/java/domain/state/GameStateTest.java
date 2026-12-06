@@ -62,6 +62,13 @@ class GameStateTest {
     }
 
     @Test
+    void getHalfmoveClock_NewGame_ReturnsZero() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertEquals(0, gameState.getHalfmoveClock());
+    }
+
+    @Test
     void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
         Board board = new Board(false);
 
