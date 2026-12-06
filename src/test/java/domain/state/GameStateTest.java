@@ -1441,6 +1441,23 @@ class GameStateTest {
                 MoveResult.Status.GAME_OVER);
     }
 
+    @Test
+    void makeMove_ZeroDistanceMove_PreservesPositiveHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 0, 6, 2, 5);
+
+        assertBookkeeping(gameState, 2, 2, Optional.empty());
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(6, 3),
+                new Location(6, 3),
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
