@@ -131,7 +131,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC13: Pawn capture resets positive halfmove clock                 | Standard board; W e2-e4, B d7-d5, W Ng1-f3, B Nb8-c6; W e4xd5                                                  | Before capture: `(2, 3, empty)`; after: `SUCCESS`, `(0, 3, empty)`                       | :white_check_mark: |
 | TC14: White non-pawn capture resets positive halfmove clock       | Empty board; W king e1, W knight g1, B king e8, B knight b8, B pawn e5; W Ng1-f3, B Nb8-c6; W Nf3xe5           | Before capture: `(2, 2, empty)`; after: `SUCCESS`, `(0, 2, empty)`                       | :white_check_mark: |
 | TC15: Black non-pawn capture resets clock and increments fullmove | Empty board; W king e1, W knight g1, W pawn d4, B king e8, B knight b8; W Ng1-f3, B Nb8-c6, W Nf3-g5; B Nc6xd4 | Before capture: `(3, 2, empty)`; after: `SUCCESS`, `(0, 3, empty)`                       | :white_check_mark: |
-| TC16: Black single pawn advance resets positive halfmove clock    | Standard board; W Ng1-f3, B Ng8-f6, W Nb1-c3; B e7-e6                                                          | Before final move: `(3, 2, empty)`; after: `SUCCESS`, `(0, 3, empty)`                    | :x:                |
+| TC16: Black single pawn advance resets positive halfmove clock    | Standard board; W Ng1-f3, B Ng8-f6, W Nb1-c3; B e7-e6                                                          | Before final move: `(3, 2, empty)`; after: `SUCCESS`, `(0, 3, empty)`                    | :white_check_mark: |
 
 ### Method under test: `makeMove(Board board, Location from, Location to)`
 
