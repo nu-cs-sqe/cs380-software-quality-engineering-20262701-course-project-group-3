@@ -238,6 +238,7 @@ public class GameState {
 
     void updateCountersAndEnPassant(Move move) {
         boolean pawnMove = move.getMovedPiece() instanceof Pawn;
+        boolean capture = move.getCapturedPiece().isPresent();
 
         int fromRow = move.getFrom().getRow();
         int toRow = move.getTo().getRow();
@@ -246,6 +247,10 @@ public class GameState {
             enPassantTarget = new Location(
                     (fromRow + toRow) / 2,
                     move.getFrom().getCol());
+        }
+
+        if (!pawnMove && !capture) {
+            halfmoveClock++;
         }
 
         if (activeColor == PieceColor.BLACK) {
