@@ -1334,6 +1334,24 @@ class GameStateTest {
         assertTrue(gameState.getEnPassantTarget().isEmpty());
     }
 
+    @Test
+    void makeMove_EmptySource_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(5, 4),
+                new Location(4, 4),
+                MoveResult.Status.NO_PIECE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -1350,5 +1368,50 @@ class GameStateTest {
         for (int row = 0; row < 8; row++) {
             assertArrayEquals(before[row], after[row]);
         }
+    }
+
+    private static void assertSuccessfulMove(
+            Board board, GameState gameState,
+            int fromRow, int fromCol, int toRow, int toCol) {
+        MoveResult result = gameState.makeMove(
+                board,
+                new Location(fromRow, fromCol),
+                new Location(toRow, toCol));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+    }
+
+    private static void assertBookkeeping(
+            GameState gameState, int halfmoveClock,
+            int fullmoveNumber, Optional<Location> enPassantTarget) {
+        assertEquals(halfmoveClock, gameState.getHalfmoveClock());
+        assertEquals(fullmoveNumber, gameState.getFullmoveNumber());
+        assertEquals(enPassantTarget, gameState.getEnPassantTarget());
+    }
+
+    private static void assertRejectedMovePreservesState(
+            Board board, GameState gameState,
+            Location from, Location to, MoveResult.Status expectedStatus) {
+        int halfmoveClock = gameState.getHalfmoveClock();
+        int fullmoveNumber = gameState.getFullmoveNumber();
+        Optional<Location> enPassantTarget = gameState.getEnPassantTarget();
+
+        Piece[][] before = board.getSnapshot();
+        List<Move> moveHistory = gameState.getMoveHistory();
+        String activePlayer = gameState.getActivePlayerName();
+        Status status = gameState.getStatus();
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(expectedStatus, result.getStatus());
+        assertTrue(result.getMove().isEmpty());
+
+        assertBookkeeping(gameState, halfmoveClock,
+                fullmoveNumber, enPassantTarget);
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(moveHistory, gameState.getMoveHistory());
+        assertEquals(activePlayer, gameState.getActivePlayerName());
+        assertEquals(status, gameState.getStatus());
     }
 }
