@@ -5,6 +5,7 @@ import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
+import domain.piece.Pawn;
 
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,9 @@ public class GameState {
     private PieceColor activeColor = PieceColor.WHITE;
 
     private Status status = Status.IN_PROGRESS;
+    private int halfmoveClock = 0;
+    private int fullmoveNumber = 1;
+    private Location enPassantTarget;
 
     private final List<Move> moveHistory = new ArrayList<>();
 
@@ -44,6 +48,18 @@ public class GameState {
 
     public Status getStatus() {
         return status;
+    }
+
+    public int getHalfmoveClock() {
+        return halfmoveClock;
+    }
+
+    public int getFullmoveNumber() {
+        return fullmoveNumber;
+    }
+
+    public Optional<Location> getEnPassantTarget() {
+        return Optional.ofNullable(enPassantTarget);
     }
 
     void setStatus(Status status) {
@@ -211,10 +227,38 @@ public class GameState {
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
 
+        updateCountersAndEnPassant(move);
+
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    void updateCountersAndEnPassant(Move move) {
+        boolean pawnMove = move.getMovedPiece() instanceof Pawn;
+        boolean capture = move.getCapturedPiece().isPresent();
+
+        int fromRow = move.getFrom().getRow();
+        int toRow = move.getTo().getRow();
+
+        if (pawnMove && Math.abs(toRow - fromRow) == 2) {
+            enPassantTarget = new Location(
+                    (fromRow + toRow) / 2,
+                    move.getFrom().getCol());
+        } else {
+            enPassantTarget = null;
+        }
+
+        if (pawnMove || capture) {
+            halfmoveClock = 0;
+        } else {
+            halfmoveClock++;
+        }
+
+        if (activeColor == PieceColor.BLACK) {
+            fullmoveNumber++;
+        }
     }
 }

@@ -62,6 +62,27 @@ class GameStateTest {
     }
 
     @Test
+    void getHalfmoveClock_NewGame_ReturnsZero() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertEquals(0, gameState.getHalfmoveClock());
+    }
+
+    @Test
+    void getFullmoveNumber_NewGame_ReturnsOne() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertEquals(1, gameState.getFullmoveNumber());
+    }
+
+    @Test
+    void getEnPassantTarget_NewGame_ReturnsEmpty() {
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
     void leavesKingAttackedTC01_MoveLeavesKingAttacked() {
         Board board = new Board(false);
 
@@ -971,6 +992,551 @@ class GameStateTest {
         }
     }
 
+    @Test
+    void makeMove_WhiteDoublePawnAdvance_SetsEnPassantTarget() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals(Optional.of(new Location(5, 4)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertEquals("Bob", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove_BlackDoublePawnAdvance_ReplacesEnPassantTarget() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+        assertEquals(Optional.of(new Location(5, 4)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(1, 4), new Location(3, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+        assertEquals(Optional.of(new Location(2, 4)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove_DoublePawnAdvancesAtFileBoundaries_SetsEnPassantTargets() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(6, 0), new Location(4, 0));
+
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+        assertEquals(Optional.of(new Location(5, 0)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(1, 7), new Location(3, 7));
+
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+        assertEquals(Optional.of(new Location(2, 7)), gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+    }
+
+    @Test
+    void makeMove_WhiteKnightMove_IncrementsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals(1, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_ConsecutiveQuietMoves_IncrementsMoveCounters() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+        assertEquals(1, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult thirdResult = gameState.makeMove(
+                board, new Location(7, 1), new Location(5, 2));
+
+        assertEquals(MoveResult.Status.SUCCESS, thirdResult.getStatus());
+        assertEquals(3, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_WhitePawnAdvance_ResetsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult pawnResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(5, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, pawnResult.getStatus());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_BlackSinglePawnAdvance_ClearsEnPassantTarget() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+        assertEquals(Optional.of(new Location(5, 4)),
+                gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(1, 4), new Location(2, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+    }
+
+    @Test
+    void makeMove_NonPawnMove_ClearsEnPassantTarget() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+        assertEquals(Optional.of(new Location(5, 4)),
+                gameState.getEnPassantTarget());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+        assertEquals(1, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+    }
+
+    @Test
+    void makeMove_DoublePawnAdvance_ResetsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult pawnResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, pawnResult.getStatus());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertEquals(Optional.of(new Location(5, 4)),
+                gameState.getEnPassantTarget());
+    }
+
+    @Test
+    void makeMove_PawnCapture_ResetsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(1, 3), new Location(3, 3));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        MoveResult thirdResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, thirdResult.getStatus());
+
+        MoveResult fourthResult = gameState.makeMove(
+                board, new Location(0, 1), new Location(2, 2));
+        assertEquals(MoveResult.Status.SUCCESS, fourthResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(3, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult captureResult = gameState.makeMove(
+                board, new Location(4, 4), new Location(3, 3));
+
+        assertEquals(MoveResult.Status.SUCCESS, captureResult.getStatus());
+        assertTrue(captureResult.getMove().orElseThrow()
+                .getCapturedPiece().isPresent());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(3, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_WhiteNonPawnCapture_ResetsHalfmoveClock() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(7, 6), new Knight(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(0, 1), new Knight(BLACK));
+        board.setPiece(new Location(3, 4), new Pawn(BLACK));
+
+        MoveResult whiteResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, whiteResult.getStatus());
+
+        MoveResult blackResult = gameState.makeMove(
+                board, new Location(0, 1), new Location(2, 2));
+        assertEquals(MoveResult.Status.SUCCESS, blackResult.getStatus());
+
+        assertEquals(2, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult captureResult = gameState.makeMove(
+                board, new Location(5, 5), new Location(3, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, captureResult.getStatus());
+        assertTrue(captureResult.getMove().orElseThrow()
+                .getCapturedPiece().isPresent());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_BlackNonPawnCapture_UpdatesMoveCounters() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(7, 6), new Knight(WHITE));
+        board.setPiece(new Location(4, 3), new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(0, 1), new Knight(BLACK));
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 1), new Location(2, 2));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        MoveResult thirdResult = gameState.makeMove(
+                board, new Location(5, 5), new Location(3, 6));
+        assertEquals(MoveResult.Status.SUCCESS, thirdResult.getStatus());
+
+        assertEquals(3, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult captureResult = gameState.makeMove(
+                board, new Location(2, 2), new Location(4, 3));
+
+        assertEquals(MoveResult.Status.SUCCESS, captureResult.getStatus());
+        assertTrue(captureResult.getMove().orElseThrow()
+                .getCapturedPiece().isPresent());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(3, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove_BlackPawnAdvance_ResetsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5));
+        assertEquals(MoveResult.Status.SUCCESS, firstResult.getStatus());
+
+        MoveResult secondResult = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+        assertEquals(MoveResult.Status.SUCCESS, secondResult.getStatus());
+
+        MoveResult thirdResult = gameState.makeMove(
+                board, new Location(7, 1), new Location(5, 2));
+        assertEquals(MoveResult.Status.SUCCESS, thirdResult.getStatus());
+
+        assertEquals(3, gameState.getHalfmoveClock());
+        assertEquals(2, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        MoveResult pawnResult = gameState.makeMove(
+                board, new Location(1, 4), new Location(2, 4));
+
+        assertEquals(MoveResult.Status.SUCCESS, pawnResult.getStatus());
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(3, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+    }
+
+    @Test
+    void makeMove_EmptySource_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(5, 4),
+                new Location(4, 4),
+                MoveResult.Status.NO_PIECE);
+    }
+
+    @Test
+    void makeMove_WrongColorPiece_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+        assertEquals("Alice", gameState.getActivePlayerName());
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(0, 6),
+                new Location(2, 5),
+                MoveResult.Status.NOT_YOUR_PIECE);
+    }
+
+    @Test
+    void makeMove_ThreeRankPawnAdvance_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(6, 3),
+                new Location(3, 3),
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
+    @Test
+    void makeMove_LeavesKingAttacked_PreservesBookkeeping() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(7, 4), new Rook(WHITE));
+        board.setPiece(new Location(6, 0), new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+
+        Rook blackRook = new Rook(BLACK);
+        Location from = new Location(1, 4);
+        Location to = new Location(1, 5);
+
+        board.setPiece(from, blackRook);
+
+        assertSuccessfulMove(board, gameState, 6, 0, 4, 0);
+
+        assertBookkeeping(gameState, 0, 1,
+                Optional.of(new Location(5, 0)));
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertFalse(board.isKingAttacked(BLACK));
+
+        assertTrue(blackRook.getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        assertRejectedMovePreservesState(
+                board, gameState, from, to,
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
+    @Test
+    void makeMove_CompletedGame_PreservesBookkeeping() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 4)));
+
+        gameState.setStatus(Status.COMPLETE);
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(7, 6),
+                new Location(5, 5),
+                MoveResult.Status.GAME_OVER);
+    }
+
+    @Test
+    void makeMove_ZeroDistanceMove_PreservesPositiveHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 0, 6, 2, 5);
+
+        assertBookkeeping(gameState, 2, 2, Optional.empty());
+
+        assertRejectedMovePreservesState(
+                board, gameState,
+                new Location(6, 3),
+                new Location(6, 3),
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
+    @Test
+    void updateCountersAndEnPassant_EnPassantCapture_ClearsTarget() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        Pawn whitePawn = new Pawn(WHITE);
+        Pawn blackPawn = new Pawn(BLACK);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(3, 4), whitePawn);
+        board.setPiece(new Location(7, 6), new Knight(WHITE));
+
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(1, 3), blackPawn);
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        assertBookkeeping(gameState, 0, 2,
+                Optional.of(new Location(2, 3)));
+        assertEquals("Alice", gameState.getActivePlayerName());
+
+        Move enPassantMove = new Move(
+                new Location(3, 4),
+                new Location(2, 3),
+                whitePawn,
+                blackPawn,
+                null,
+                MoveType.EN_PASSANT,
+                null,
+                new Location(3, 3));
+
+        gameState.updateCountersAndEnPassant(enPassantMove);
+
+        assertBookkeeping(gameState, 0, 2, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void updateCountersAndEnPassant_Castling_IncrementsHalfmoveClock() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 7, 6, 5, 5);
+        assertSuccessfulMove(board, gameState, 0, 6, 2, 5);
+
+        assertSuccessfulMove(board, gameState, 6, 4, 5, 4);
+        assertSuccessfulMove(board, gameState, 1, 4, 2, 4);
+
+        assertSuccessfulMove(board, gameState, 7, 5, 6, 4);
+        assertSuccessfulMove(board, gameState, 0, 5, 1, 4);
+
+        assertBookkeeping(gameState, 2, 4, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+
+        Piece whiteKing = board.getPiece(kingFrom).orElseThrow();
+
+        RookMovement rookMovement = new RookMovement(
+                new Location(7, 7),
+                new Location(7, 5));
+
+        Move castleMove = new Move(
+                kingFrom,
+                kingTo,
+                whiteKing,
+                null,
+                null,
+                MoveType.CASTLE,
+                rookMovement);
+
+        gameState.updateCountersAndEnPassant(castleMove);
+
+        assertBookkeeping(gameState, 3, 4, Optional.empty());
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -987,5 +1553,50 @@ class GameStateTest {
         for (int row = 0; row < 8; row++) {
             assertArrayEquals(before[row], after[row]);
         }
+    }
+
+    private static void assertSuccessfulMove(
+            Board board, GameState gameState,
+            int fromRow, int fromCol, int toRow, int toCol) {
+        MoveResult result = gameState.makeMove(
+                board,
+                new Location(fromRow, fromCol),
+                new Location(toRow, toCol));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+    }
+
+    private static void assertBookkeeping(
+            GameState gameState, int halfmoveClock,
+            int fullmoveNumber, Optional<Location> enPassantTarget) {
+        assertEquals(halfmoveClock, gameState.getHalfmoveClock());
+        assertEquals(fullmoveNumber, gameState.getFullmoveNumber());
+        assertEquals(enPassantTarget, gameState.getEnPassantTarget());
+    }
+
+    private static void assertRejectedMovePreservesState(
+            Board board, GameState gameState,
+            Location from, Location to, MoveResult.Status expectedStatus) {
+        int halfmoveClock = gameState.getHalfmoveClock();
+        int fullmoveNumber = gameState.getFullmoveNumber();
+        Optional<Location> enPassantTarget = gameState.getEnPassantTarget();
+
+        Piece[][] before = board.getSnapshot();
+        List<Move> moveHistory = gameState.getMoveHistory();
+        String activePlayer = gameState.getActivePlayerName();
+        Status status = gameState.getStatus();
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(expectedStatus, result.getStatus());
+        assertTrue(result.getMove().isEmpty());
+
+        assertBookkeeping(gameState, halfmoveClock,
+                fullmoveNumber, enPassantTarget);
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(moveHistory, gameState.getMoveHistory());
+        assertEquals(activePlayer, gameState.getActivePlayerName());
+        assertEquals(status, gameState.getStatus());
     }
 }
