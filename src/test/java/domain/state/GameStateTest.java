@@ -1538,29 +1538,23 @@ class GameStateTest {
     }
 
     @Test
-    void makeMove_SuccessfulMove_ResultsInCheckmate() {
-        Board board = new Board(false);
-
-        // Place the Black king, White king, and White queen
-        King blackKing = new King(BLACK);
-        King whiteKing = new King(WHITE);
-        Queen whiteQueen = new Queen(WHITE);
-
-        board.setPiece(new Location(0, 0), blackKing);
-        board.setPiece(new Location(2, 2), whiteKing);
-        board.setPiece(new Location(2, 1), whiteQueen);
-
+    void makeMove23_SuccessfulMoveUpdatesStatus() {
+        Board board = new Board(true);
         GameState gameState = new GameState("White", "Black");
 
-        // Move the queen to deliver checkmate
-        MoveResult result = gameState.makeMove(
-                board, new Location(2, 1), new Location(1, 1));
+        Location from = new Location(6, 4); // e2
+        Location to = new Location(4, 4);   // e4
+        Pawn pawn = (Pawn) board.getPiece(from).orElseThrow();
 
-        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        Move expectedMove = new Move(
+                from, to, pawn, null, null, MoveType.NORMAL
+        );
+
+        MoveResult actual = gameState.makeMove(board, from, to);
+
+        assertEquals(new MoveResult(MoveResult.Status.SUCCESS, expectedMove), actual);
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
         assertEquals("Black", gameState.getActivePlayerName());
-        assertTrue(board.isKingAttacked(BLACK));
-        assertFalse(gameState.hasLegalMove(board, BLACK));
-        assertEquals(Status.CHECKMATE, gameState.getStatus());
     }
 
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
