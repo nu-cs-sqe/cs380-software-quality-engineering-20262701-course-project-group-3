@@ -1537,6 +1537,210 @@ class GameStateTest {
         assertEquals("Alice", gameState.getActivePlayerName());
     }
 
+    @Test
+    void makeMove23_SuccessfulMoveUpdatesStatus() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(6, 4); // e2
+        Location to = new Location(4, 4);   // e4
+        Pawn pawn = (Pawn) board.getPiece(from).orElseThrow();
+
+        Move expectedMove = new Move(
+                from, to, pawn, null, null, MoveType.NORMAL
+        );
+
+        MoveResult actual = gameState.makeMove(board, from, to);
+
+        assertEquals(new MoveResult(MoveResult.Status.SUCCESS, expectedMove), actual);
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove24_SuccessfulMoveResultsInCheck() {
+        Board board = new Board(false);
+
+        King whiteKing = new King(WHITE);
+        Rook whiteRook = new Rook(WHITE);
+        King blackKing = new King(BLACK);
+        Rook blackRook = new Rook(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing); // e1
+        board.setPiece(new Location(7, 0), whiteRook); // a1
+        board.setPiece(new Location(0, 4), blackKing); // e8
+        board.setPiece(new Location(0, 7), blackRook); // h8
+
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(7, 0); // a1
+        Location to = new Location(0, 0);   // a8
+
+        Move expectedMove = new Move(
+                from, to, whiteRook, null, null, MoveType.NORMAL
+        );
+
+        MoveResult actual = gameState.makeMove(board, from, to);
+
+        assertEquals(new MoveResult(MoveResult.Status.SUCCESS, expectedMove), actual);
+        assertTrue(board.isKingAttacked(BLACK));
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove25_SuccessfulMoveResultsInCheckmate() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        // White f2-f3
+        assertEquals(
+                MoveResult.Status.SUCCESS,
+                gameState.makeMove(board, new Location(6, 5), new Location(5, 5))
+                        .getStatus()
+        );
+
+        // Black e7-e5
+        assertEquals(
+                MoveResult.Status.SUCCESS,
+                gameState.makeMove(board, new Location(1, 4), new Location(3, 4))
+                        .getStatus()
+        );
+
+        // White g2-g4
+        assertEquals(
+                MoveResult.Status.SUCCESS,
+                gameState.makeMove(board, new Location(6, 6), new Location(4, 6))
+                        .getStatus()
+        );
+
+        // Black Qd8-h4
+        MoveResult actual = gameState.makeMove(
+                board, new Location(0, 3), new Location(4, 7)
+        );
+
+        assertEquals(MoveResult.Status.SUCCESS, actual.getStatus());
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+        assertEquals("White", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove26_SuccessfulMoveResultsInStalemate() {
+        Board board = new Board(false);
+
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(2, 1), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(2, 1);
+        Location to = new Location(1, 2);
+
+        Move expectedMove = new Move(
+                from, to, whiteQueen, null, null, MoveType.NORMAL
+        );
+
+        MoveResult actual = gameState.makeMove(board, from, to);
+
+        assertEquals(new MoveResult(MoveResult.Status.SUCCESS, expectedMove), actual);
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void makeMove27_RejectedMovePreservesStatus() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        Piece[][] before = board.getSnapshot();
+
+        // White e2-e5 is an illegal three-rank pawn advance.
+        MoveResult actual = gameState.makeMove(
+                board, new Location(6, 4), new Location(3, 4)
+        );
+
+        assertEquals(
+                new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null),
+                actual
+        );
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
+    @Test
+    void makeMove28_CheckmatedPlayerCannotMakeMove() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        // Set up Fool's Mate.
+        gameState.makeMove(board, new Location(6, 5), new Location(5, 5));
+        gameState.makeMove(board, new Location(1, 4), new Location(3, 4));
+        gameState.makeMove(board, new Location(6, 6), new Location(4, 6));
+        gameState.makeMove(board, new Location(0, 3), new Location(4, 7));
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+
+        Piece[][] before = board.getSnapshot();
+        List<Move> historyBefore = new ArrayList<>(gameState.getMoveHistory());
+
+        // White attempts to move after being checkmated.
+        MoveResult actual = gameState.makeMove(
+                board, new Location(6, 7), new Location(5, 7)
+        );
+
+        assertEquals(
+                new MoveResult(MoveResult.Status.GAME_OVER, null),
+                actual
+        );
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+        assertEquals("White", gameState.getActivePlayerName());
+        assertEquals(historyBefore, gameState.getMoveHistory());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
+    @Test
+    void makeMove29_StalematedPlayerCannotMakeMove() {
+        Board board = new Board(false);
+
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(2, 1), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        // White's move creates stalemate.
+        gameState.makeMove(board, new Location(2, 1), new Location(1, 2));
+
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+
+        Piece[][] before = board.getSnapshot();
+        List<Move> historyBefore = new ArrayList<>(gameState.getMoveHistory());
+
+        // Black attempts to move after being stalemated.
+        MoveResult actual = gameState.makeMove(
+                board, new Location(0, 0), new Location(0, 1)
+        );
+
+        assertEquals(
+                new MoveResult(MoveResult.Status.GAME_OVER, null),
+                actual
+        );
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(historyBefore, gameState.getMoveHistory());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
