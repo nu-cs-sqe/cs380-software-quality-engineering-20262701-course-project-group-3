@@ -1704,6 +1704,43 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
+    @Test
+    void makeMove29_StalematedPlayerCannotMakeMove() {
+        Board board = new Board(false);
+
+        King blackKing = new King(BLACK);
+        King whiteKing = new King(WHITE);
+        Queen whiteQueen = new Queen(WHITE);
+
+        board.setPiece(new Location(0, 0), blackKing);
+        board.setPiece(new Location(2, 2), whiteKing);
+        board.setPiece(new Location(2, 1), whiteQueen);
+
+        GameState gameState = new GameState("White", "Black");
+
+        // White's move creates stalemate.
+        gameState.makeMove(board, new Location(2, 1), new Location(1, 2));
+
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+
+        Piece[][] before = board.getSnapshot();
+        List<Move> historyBefore = new ArrayList<>(gameState.getMoveHistory());
+
+        // Black attempts to move after being stalemated.
+        MoveResult actual = gameState.makeMove(
+                board, new Location(0, 0), new Location(0, 1)
+        );
+
+        assertEquals(
+                new MoveResult(MoveResult.Status.GAME_OVER, null),
+                actual
+        );
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(historyBefore, gameState.getMoveHistory());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
