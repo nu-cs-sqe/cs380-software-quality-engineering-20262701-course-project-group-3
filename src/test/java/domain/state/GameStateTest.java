@@ -1652,6 +1652,27 @@ class GameStateTest {
         assertEquals("Black", gameState.getActivePlayerName());
     }
 
+    @Test
+    void makeMove27_RejectedMovePreservesStatus() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        Piece[][] before = board.getSnapshot();
+
+        // White e2-e5 is an illegal three-rank pawn advance.
+        MoveResult actual = gameState.makeMove(
+                board, new Location(6, 4), new Location(3, 4)
+        );
+
+        assertEquals(
+                new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null),
+                actual
+        );
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
