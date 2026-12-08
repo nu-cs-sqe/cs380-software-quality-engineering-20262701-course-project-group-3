@@ -186,7 +186,9 @@ public class GameState {
     }
   
     public MoveResult makeMove(Board board, Location from, Location to) {
-        if (status == Status.COMPLETE) {
+        if (status == Status.COMPLETE
+                || status == Status.CHECKMATE
+                || status == Status.STALEMATE) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 
