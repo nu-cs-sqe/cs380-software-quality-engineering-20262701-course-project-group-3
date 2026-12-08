@@ -1557,6 +1557,37 @@ class GameStateTest {
         assertEquals("Black", gameState.getActivePlayerName());
     }
 
+    @Test
+    void makeMove24_SuccessfulMoveResultsInCheck() {
+        Board board = new Board(false);
+
+        King whiteKing = new King(WHITE);
+        Rook whiteRook = new Rook(WHITE);
+        King blackKing = new King(BLACK);
+        Rook blackRook = new Rook(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing); // e1
+        board.setPiece(new Location(7, 0), whiteRook); // a1
+        board.setPiece(new Location(0, 4), blackKing); // e8
+        board.setPiece(new Location(0, 7), blackRook); // h8
+
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(7, 0); // a1
+        Location to = new Location(0, 0);   // a8
+
+        Move expectedMove = new Move(
+                from, to, whiteRook, null, null, MoveType.NORMAL
+        );
+
+        MoveResult actual = gameState.makeMove(board, from, to);
+
+        assertEquals(new MoveResult(MoveResult.Status.SUCCESS, expectedMove), actual);
+        assertTrue(board.isKingAttacked(BLACK));
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
