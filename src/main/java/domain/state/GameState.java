@@ -233,6 +233,8 @@ public class GameState {
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
+        evaluatePosition(board);
+
         return new MoveResult(MoveResult.Status.SUCCESS, move);
     }
 
