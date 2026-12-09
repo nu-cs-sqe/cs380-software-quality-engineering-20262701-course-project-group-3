@@ -2035,6 +2035,11 @@ class GameStateTest {
         assertGameOverPreservesClock(Status.CHECKMATE);
     }
 
+    @Test
+    void makeMove_StalematedGame_DoesNotTouchClock() {
+        assertGameOverPreservesClock(Status.STALEMATE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
