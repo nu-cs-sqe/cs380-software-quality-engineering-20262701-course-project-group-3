@@ -1863,6 +1863,34 @@ class GameStateTest {
         assertRemaining(clock, 178L, 177L);
     }
 
+    @Test
+    void makeMove_UntimedGame_PreservesUnlimitedTime() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(0, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRemaining(clock, -1L, -1L);
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertRemaining(clock, -1L, -1L);
+
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertEquals(2, gameState.getMoveHistory().size());
+        assertRemaining(clock, -1L, -1L);
+        assertFalse(clock.isTimed());
+
+        EasyMock.verify(timeSource);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
