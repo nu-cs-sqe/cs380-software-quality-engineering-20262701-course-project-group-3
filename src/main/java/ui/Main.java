@@ -30,15 +30,23 @@ public class Main {
 
     private static void startGame(String player1Name, String player2Name, TimeControl timeControl) {
         Board board = new Board(true);
-        GameState gameState = new GameState(player1Name, player2Name);
+
+        GameClock clock = createStartedClock(
+                timeControl, System::nanoTime);
+
+        GameState gameState = new GameState(
+                player1Name, player2Name, clock);
+
         BoardController controller = new BoardController(board, gameState);
 
-        GameClock clock = createStartedClock(timeControl, System::nanoTime);
-        GameStatsView statsView = new GameStatsView(player1Name, player2Name, clock);
+        GameStatsView statsView = new GameStatsView(
+                player1Name, player2Name, clock);
+
         controller.addListener(statsView);
 
         BoardView boardView = new BoardView(controller);
         MainView mainView = new MainView(boardView, statsView, timeControl);
+
         mainView.setVisible(true);
         statsView.startClockUpdates();
     }
