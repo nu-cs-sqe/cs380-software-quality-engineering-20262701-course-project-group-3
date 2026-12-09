@@ -2040,6 +2040,64 @@ class GameStateTest {
         assertGameOverPreservesClock(Status.STALEMATE);
     }
 
+    @Test
+    void makeMove_SuccessfulMove_SwitchesClockAfterApplyingAndRecording() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+
+        clock.start();
+
+        EasyMock.reset(timeSource);
+
+        EasyMock.expect(timeSource.getAsLong())
+                .andAnswer(() -> {
+                    // The board must already reflect the move.
+                    assertTrue(board.getPiece(from).isEmpty());
+
+                    Piece movedPiece = board.getPiece(to).orElseThrow();
+
+                    assertEquals(PieceType.PAWN, movedPiece.getType());
+                    assertEquals(WHITE, movedPiece.getColor());
+
+                    // The move must already be recorded.
+                    List<Move> history = gameState.getMoveHistory();
+
+                    assertEquals(1, history.size());
+
+                    Move recordedMove = history.get(0);
+
+                    assertEquals(from, recordedMove.getFrom());
+                    assertEquals(to, recordedMove.getTo());
+                    assertEquals(MoveType.NORMAL,
+                            recordedMove.getMoveType());
+
+                    return 2_000_000_000L;
+                })
+                .once();
+
+        EasyMock.replay(timeSource);
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        EasyMock.verify(timeSource);
+
+        assertEquals(result.getMove().orElseThrow(),
+                gameState.getMoveHistory().get(0));
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
