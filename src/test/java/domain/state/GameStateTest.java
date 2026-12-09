@@ -1984,6 +1984,47 @@ class GameStateTest {
         assertRemaining(clock, 175L, 180L);
     }
 
+    @Test
+    void makeMove_ExposesOwnKing_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(7, 4), new Rook(WHITE));
+        board.setPiece(new Location(6, 0), new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(1, 4), new Rook(BLACK));
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        assertSuccessfulMove(board, gameState, 6, 0, 4, 0);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(1, 5);
+
+        Piece blackRook = board.getPiece(from).orElseThrow();
+
+        assertTrue(blackRook.getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                from, to,
+                MoveResult.Status.ILLEGAL_MOVE,
+                5_000_000_000L);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 6_000_000_000L);
+
+        assertRemaining(clock, 178L, 176L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
