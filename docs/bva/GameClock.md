@@ -107,7 +107,7 @@
 | TC58: Switch before first start              | Create clock without starting; advance 5 s; switch; advance 5 s; start; advance 2 s               | Both stay 180 before start; afterward `(180, 178)`.                                | :white_check_mark:          |
 | TC59: Switch while paused                    | Start; W 2 s; pause; advance 5 s; switch; advance 5 s; start; advance 3 s                         | While paused `(178, 180)`; after resume `(178, 177)`; switch does not start clock. | :white_check_mark:          |
 | TC60: Pause expired Black clock              | Start; switch immediately; advance 181 s; pause; advance 10 s; start; advance 1 s                 | `(180, 0)` throughout pause and resume; `isTimed()` remains true.                  | :white_check_mark:          |
-| TC61: Untimed switch and lifecycle           | Create `GameClock(0, supplier)`; start; switch twice; advance 10 s; pause; switch; start          | `(-1, -1)` throughout; `isTimed()` false; no exception and no supplier calls.      | :x:          |
+| TC61: Untimed switch and lifecycle           | Create `GameClock(0, supplier)`; start; switch twice; advance 10 s; pause; switch; start          | `(-1, -1)` throughout; `isTimed()` false; no exception and no supplier calls.      | :white_check_mark:          |
 
 ### Method under test: `GameClock(int minutesPerPlayer, LongSupplier nanoTimeSource)` and `getRemainingSeconds(PieceColor color)`
 

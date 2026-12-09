@@ -738,6 +738,31 @@ public class GameClockTest {
         assertTrue(clock.isTimed());
     }
 
+    @Test
+    void countdown_UntimedLifecycle_DoesNotReadTimeSource() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(0, timeSource);
+
+        assertRemaining(clock, -1L, -1L);
+
+        clock.start();
+        clock.switchTurn();
+        clock.switchTurn();
+
+        assertRemaining(clock, -1L, -1L);
+
+        clock.pause();
+        clock.switchTurn();
+        clock.start();
+
+        assertRemaining(clock, -1L, -1L);
+        assertFalse(clock.isTimed());
+
+        EasyMock.verify(timeSource);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
