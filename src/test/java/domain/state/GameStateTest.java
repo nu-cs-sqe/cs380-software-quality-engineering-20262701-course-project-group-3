@@ -1796,6 +1796,45 @@ class GameStateTest {
         assertRemaining(clock, 177L, 177L);
     }
 
+    @Test
+    void makeMove_LegalCapture_SwitchesClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        setTime(timeSource, 5_000_000_000L);
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        setTime(timeSource, 9_000_000_000L);
+
+        MoveResult result = gameState.makeMove(
+                board, new Location(4, 4), new Location(3, 3));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(3, gameState.getMoveHistory().size());
+
+        Move move = result.getMove().orElseThrow();
+        Piece captured = move.getCapturedPiece().orElseThrow();
+
+        assertEquals(PieceType.PAWN, captured.getType());
+        assertEquals(BLACK, captured.getColor());
+        assertEquals(1,
+                gameState.getCapturedPieceCount(BLACK, PieceType.PAWN));
+
+        assertRemaining(clock, 174L, 177L);
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 174L, 176L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
