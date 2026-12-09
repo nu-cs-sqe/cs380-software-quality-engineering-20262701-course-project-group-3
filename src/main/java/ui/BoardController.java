@@ -14,6 +14,8 @@ public class BoardController {
 
     private final List<GameStateListener> listeners = new ArrayList<>();
 
+    private Location selectedLocation;
+
     public BoardController(Board board, GameState gameState) {
         this.board = board;
         this.gameState = gameState;
@@ -38,6 +40,16 @@ public class BoardController {
         // TODO
         System.out.println(
                 "TEST: Square clicked at " + location.getRow() + ", " + location.getCol());
+
+        selectedLocation = location;
+    }
+
+    public Location getSelectedLocation() {
+        return selectedLocation;
+    }
+
+    public void clearSelectedLocation() {
+        selectedLocation = null;
     }
 
     public Piece[][] getBoardSnapshot() {
