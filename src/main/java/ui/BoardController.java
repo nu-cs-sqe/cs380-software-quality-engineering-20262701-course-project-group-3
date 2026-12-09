@@ -4,6 +4,7 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
+import domain.state.Status;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,9 @@ public class BoardController {
     private final GameState gameState;
 
     private final List<GameStateListener> listeners = new ArrayList<>();
+
+    private Location selectedLocation;
+    private List<Location> legalDestinations = new ArrayList<>();
 
     public BoardController(Board board, GameState gameState) {
         this.board = board;
@@ -35,9 +39,27 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        // TODO
-        System.out.println(
-                "TEST: Square clicked at " + location.getRow() + ", " + location.getCol());
+        Status gameStatus = gameState.getStatus();
+        if (gameStatus != Status.IN_PROGRESS) {
+            return;
+        }
+
+        if (selectedLocation != null && legalDestinations.contains(location)) {
+            gameState.makeMove(board, selectedLocation, location);
+            fireTurnChanged();
+
+            selectedLocation = null;
+            legalDestinations.clear();
+
+            return;
+        }
+
+        selectedLocation = location;
+        legalDestinations = gameState.getLegalDestinations(board, location);
+    }
+
+    public List<Location> getLegalDestinations() {
+        return legalDestinations;
     }
 
     public Piece[][] getBoardSnapshot() {
