@@ -549,6 +549,34 @@ public class GameClockTest {
         assertRemaining(clock, 177L, 0L);
     }
 
+    @Test
+    void switchTurn_RunningClock_ReadsTimeSourceExactlyOnce() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+
+        EasyMock.expect(timeSource.getAsLong()).andReturn(0L).once();
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(3, timeSource);
+        clock.start();
+
+        EasyMock.verify(timeSource);
+        EasyMock.reset(timeSource);
+
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(2_000_000_000L).once();
+        EasyMock.replay(timeSource);
+
+        clock.switchTurn();
+
+        EasyMock.verify(timeSource);
+
+        setTime(timeSource, 2_000_000_000L);
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 3_000_000_000L);
+        assertRemaining(clock, 178L, 179L);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
