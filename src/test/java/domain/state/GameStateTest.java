@@ -2025,6 +2025,11 @@ class GameStateTest {
         assertRemaining(clock, 178L, 176L);
     }
 
+    @Test
+    void makeMove_CompletedGame_DoesNotTouchClock() {
+        assertGameOverPreservesClock(Status.COMPLETE);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -2132,5 +2137,30 @@ class GameStateTest {
         setTime(timeSource, nowNanos);
 
         assertRemaining(clock, whiteBefore, blackBefore);
+    }
+
+    private static void assertGameOverPreservesClock(Status status) {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        gameState.setStatus(status);
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(6, 4),
+                new Location(4, 4),
+                MoveResult.Status.GAME_OVER,
+                2_000_000_000L);
+
+        assertEquals(status, gameState.getStatus());
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+        assertRemaining(clock, 178L, 180L);
     }
 }
