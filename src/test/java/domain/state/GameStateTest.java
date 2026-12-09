@@ -1903,6 +1903,12 @@ class GameStateTest {
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 
+    @Test
+    void constructor_NullClock_ThrowsNullPointerException() {
+        assertThrows(NullPointerException.class,
+                () -> new GameState("Alice", "Bob", null));
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

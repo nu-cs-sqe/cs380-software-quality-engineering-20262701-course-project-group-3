@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.Objects;
 
 public class GameState {
     private final String whitePlayerName;
@@ -39,7 +40,8 @@ public class GameState {
                      GameClock clock) {
         this.whitePlayerName = whitePlayerName;
         this.blackPlayerName = blackPlayerName;
-        this.clock = clock;
+        this.clock = Objects.requireNonNull(
+                clock, "Game clock cannot be null.");
 
         for (PieceType type : PieceType.values()) {
             whitePlayerCapturedPieces.put(type, 0);
