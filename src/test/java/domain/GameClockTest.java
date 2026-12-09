@@ -824,6 +824,12 @@ public class GameClockTest {
                 expectedSeconds - 2L);
     }
 
+    @Test
+    void constructor_NullTimeSource_ThrowsNullPointerException() {
+        assertThrows(NullPointerException.class,
+                () -> new GameClock(3, null));
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
