@@ -365,6 +365,25 @@ public class GameClockTest {
         assertRemaining(clock, 180L, 179L);
     }
 
+    @Test
+    void switchTurn_ConsecutiveSwitches_DoesNotDoubleCountTime() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+
+        time.set(2_000_000_000L);
+
+        clock.switchTurn();
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        time.set(3_000_000_000L);
+
+        assertRemaining(clock, 177L, 180L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
