@@ -2098,6 +2098,103 @@ class GameStateTest {
         assertRemaining(clock, 178L, 177L);
     }
 
+    @Test
+    void getLegalDestinations_WhitePawnStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(6, 0));
+        List<Location> expectedLegalDestinations = new ArrayList<>(List.of(new Location(5, 0), new Location(4, 0)));
+
+        assertEquals(expectedLegalDestinations, actualLegalDestinations);
+    }
+
+    @Test
+    void getLegalDestinations_WhiteRookStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(7, 0));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_WhiteBishopStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(7, 2));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_WhiteQueenStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(7, 3));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_WhiteKingStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(7, 4));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_BlackPieceStart() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(1, 0));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_EmptySquare() {
+        Board board = new Board(true);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(5, 0));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
+    @Test
+    void getLegalDestinations_WhiteRookPinned() {
+        Board board = new Board(false);
+
+        King whiteKing = new King(WHITE);
+        Bishop whiteBishop = new Bishop(WHITE);
+        Rook blackRook = new Rook(BLACK);
+
+        board.setPiece(new Location(7, 4), whiteKing);
+        board.setPiece(new Location(4, 4), whiteBishop);
+        board.setPiece(new Location(0, 4), blackRook);
+
+        GameState gameState = new GameState("White", "Black");
+
+        List<Location> actualLegalDestinations = gameState.getLegalDestinations(board, new Location(4, 4));
+
+        assertEquals(0, actualLegalDestinations.size());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

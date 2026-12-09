@@ -1,5 +1,5 @@
 # BVA Analysis for GameState
-# Author: Sebastian Pacheco, Raymond Gu
+# Author: Sebastian Pacheco, Raymond Gu, Larry Ling
 
 **Scope:** GameState initialization, player naming, and initial game state. Turn switching, move recording, captures, and game completion will be implemented in later features.
 
@@ -166,6 +166,21 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC27: Rejected move preserves status         | Standard board; attempt an illegal move while status is `IN_PROGRESS`                               | `ILLEGAL_MOVE`; status remains `IN_PROGRESS`                                                      | ✅            |
 | TC28: Checkmated player cannot make a move   | Set up a checkmate position; attempt a move for the checkmated player                               | `GAME_OVER`; status remains `CHECKMATE`; board and game state remain unchanged                    | ✅            |
 | TC29: Stalemated player cannot make a move   | Set up a stalemate position; attempt a move for the stalemated player                               | `GAME_OVER`; status remains `STALEMATE`; board and game state remain unchanged                    | ✅            |
+
+# Legal destinations
+
+### Method under test: `getLegalDestinations`
+
+| Test case                       | System under test                                                                       | Expected output                      | Implemented? |
+|---------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------|--------------|
+| TC1: White pawn at game start   | Call `getLegalDestinations` with initialized board on A2 white pawn                     | Two destinations returned: A3 and A4 | ✅           |
+| TC2: White rook at game start   | Call `getLegalDestinations` with initialized board on A1 white rook                     | No destinations returned             | ✅           |
+| TC3: White bishop at game start | Call `getLegalDestinations` with initialized board on C1 white bishop                   | No destinations returned             | ✅           |
+| TC4: White queen at game start  | Call `getLegalDestinations` with initialized board on D1 white bishop                   | No destinations returned             | ✅           |
+| TC5: White king at game start   | Call `getLegalDestinations` with initialized board on E1 white bishop                   | No destinations returned             | ✅           |
+| TC6: Black piece at game start  | Call `getLegalDestinations` with initialized board on A7 black pawn                     | No destinations returned             | ✅           |
+| TC7: Empty square               | Call `getLegalDestinations` with initialized board on A3 empty square                   | No destinations returned             | ✅           |
+| TC8: White bishop pinned        | Call `getLegalDestinations` with initialized board on E4 white bishop pinned to E1 King | No destinations returned             | ✅           |
 
 # Sebastian Pacheco
 
