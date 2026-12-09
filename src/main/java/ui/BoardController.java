@@ -4,6 +4,7 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
+import domain.state.MoveResult;
 import domain.state.Status;
 
 import java.util.ArrayList;
@@ -44,17 +45,18 @@ public class BoardController {
             return;
         }
 
+        if (selectedLocation != null && legalDestinations.contains(location)) {
+            gameState.makeMove(board, selectedLocation, location);
+            fireTurnChanged();
+
+            selectedLocation = null;
+            legalDestinations.clear();
+
+            return;
+        }
+
         selectedLocation = location;
         legalDestinations = gameState.getLegalDestinations(board, location);
-    }
-
-    public Location getSelectedLocation() {
-        return selectedLocation;
-    }
-
-    public void clearSelectedLocation() {
-        selectedLocation = null;
-        legalDestinations.clear();
     }
 
     public List<Location> getLegalDestinations() {
