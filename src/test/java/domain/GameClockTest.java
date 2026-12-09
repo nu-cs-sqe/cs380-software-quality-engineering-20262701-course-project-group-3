@@ -406,6 +406,29 @@ public class GameClockTest {
         assertRemaining(clock, 179L, 178L);
     }
 
+    @Test
+    void switchTurn_FractionalBlackTime_PreservesElapsedNanos() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+        clock.switchTurn();
+
+        time.set(600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        time.set(2_600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        time.set(3_000_000_000L);
+
+        assertRemaining(clock, 178L, 179L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
