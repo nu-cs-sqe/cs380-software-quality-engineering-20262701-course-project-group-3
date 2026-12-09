@@ -495,6 +495,19 @@ public class GameClockTest {
         assertTrue(clock.isTimed());
     }
 
+    @Test
+    void countdown_BlackBeyondExpiration_RemainsZero() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+        clock.switchTurn();
+
+        time.set(180_000_000_001L);
+
+        assertRemaining(clock, 180L, 0L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
