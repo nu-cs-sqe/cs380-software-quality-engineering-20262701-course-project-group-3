@@ -402,6 +402,35 @@ class GameStatsViewTest {
         });
     }
 
+    @Test
+    void countdown_BlackExpirationBoundary_DisplaysNonnegativeTime() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = mockTimeSource(0L);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.BLITZ_3_MIN, timeSource);
+
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            clock.switchTurn();
+
+            setTime(timeSource, 179_999_999_999L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:01");
+
+            setTime(timeSource, 180_000_000_000L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:00");
+
+            setTime(timeSource, 180_000_000_001L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:00");
+        });
+    }
+
     private void assertInitialTimes(int minutes, String expected) {
         SwingTestSupport.onEventThread(() -> {
             GameStatsView view = new GameStatsView("Alex", "Taylor", new GameClock(minutes));
