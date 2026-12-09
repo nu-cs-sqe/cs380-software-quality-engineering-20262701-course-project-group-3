@@ -350,6 +350,21 @@ public class GameClockTest {
         assertRemaining(clock, 173L, 172L);
     }
 
+    @Test
+    void switchTurn_ZeroElapsedTime_DoesNotDeductTime() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        time.set(1_000_000_000L);
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
