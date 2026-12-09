@@ -1,9 +1,13 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import domain.piece.PieceColor;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
+import org.easymock.EasyMock;
 
 public class GameClockTest {
 
@@ -99,10 +103,10 @@ public class GameClockTest {
 
     @Test
     void countdown_NotStarted_DoesNotDecreaseTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
-        time.set(5_000_000_000L);
+        setTime(timeSource, 5_000_000_000L);
 
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
@@ -110,11 +114,11 @@ public class GameClockTest {
 
     @Test
     void countdown_Start_DecreasesWhiteOnly() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(2_000_000_000L);
+        setTime(timeSource, 2_000_000_000L);
 
         assertEquals(178L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
@@ -122,8 +126,8 @@ public class GameClockTest {
 
     @Test
     void countdown_ZeroElapsedTime_KeepsInitialTime() {
-        AtomicLong time = new AtomicLong(42_000_000_000L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(42_000_000_000L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
 
@@ -132,88 +136,88 @@ public class GameClockTest {
 
     @Test
     void countdown_BelowOneSecond_KeepsInitialTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(999_000_000L);
+        setTime(timeSource, 999_000_000L);
 
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_ExactlyOneSecond_DecreasesWhiteTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(1_000_000_000L);
+        setTime(timeSource, 1_000_000_000L);
 
         assertEquals(179L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_JustAboveOneSecond_Keeps179Seconds() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(1_001_000_000L);
+        setTime(timeSource, 1_001_000_000L);
 
         assertEquals(179L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_JustBeforeExpiration_KeepsOneSecond() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(179_999_000_000L);
+        setTime(timeSource, 179_999_000_000L);
 
         assertEquals(1L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_ExactlyAtExpiration_ReachesZero() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(180_000_000_000L);
+        setTime(timeSource, 180_000_000_000L);
 
         assertEquals(0L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_BeyondExpiration_RemainsZero() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(181_000_000_000L);
+        setTime(timeSource, 181_000_000_000L);
 
         assertEquals(0L, clock.getRemainingSeconds(PieceColor.WHITE));
     }
 
     @Test
     void countdown_BlackTimer_RemainsUnchanged() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(181_000_000_000L);
+        setTime(timeSource, 181_000_000_000L);
 
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
     }
 
     @Test
     void countdown_PauseBeforeStart_DoesNotDecreaseTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.pause();
-        time.set(5_000_000_000L);
+        setTime(timeSource, 5_000_000_000L);
 
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
@@ -221,14 +225,14 @@ public class GameClockTest {
 
     @Test
     void countdown_PauseActiveCountdown_FreezesRemainingTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(1_000_000_000L);
+        setTime(timeSource, 1_000_000_000L);
 
         clock.pause();
-        time.set(11_000_000_000L);
+        setTime(timeSource, 11_000_000_000L);
 
         assertEquals(179L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
@@ -236,16 +240,16 @@ public class GameClockTest {
 
     @Test
     void countdown_ResumePreservesFractionalElapsedTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(500_000_000L);
+        setTime(timeSource, 500_000_000L);
         clock.pause();
 
-        time.set(10_500_000_000L);
+        setTime(timeSource, 10_500_000_000L);
         clock.start();
-        time.set(11_000_000_000L);
+        setTime(timeSource, 11_000_000_000L);
 
         assertEquals(179L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(180L, clock.getRemainingSeconds(PieceColor.BLACK));
@@ -253,17 +257,17 @@ public class GameClockTest {
 
     @Test
     void countdown_RepeatedStartAndPause_DoNotDoubleCountTime() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(3, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
 
         clock.start();
-        time.set(500_000_000L);
+        setTime(timeSource, 500_000_000L);
         clock.start();
 
-        time.set(1_000_000_000L);
+        setTime(timeSource, 1_000_000_000L);
         clock.pause();
 
-        time.set(6_000_000_000L);
+        setTime(timeSource, 6_000_000_000L);
         clock.pause();
 
         assertEquals(179L, clock.getRemainingSeconds(PieceColor.WHITE));
@@ -272,17 +276,578 @@ public class GameClockTest {
 
     @Test
     void countdown_UntimedGame_DoesNotActivateCountdown() {
-        AtomicLong time = new AtomicLong(0L);
-        GameClock clock = new GameClock(0, time::get);
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(0, timeSource);
 
         clock.start();
-        time.set(10_000_000_000L);
+        setTime(timeSource, 10_000_000_000L);
         clock.pause();
 
-        time.set(20_000_000_000L);
+        setTime(timeSource, 20_000_000_000L);
 
         assertFalse(clock.isTimed());
         assertEquals(-1L, clock.getRemainingSeconds(PieceColor.WHITE));
         assertEquals(-1L, clock.getRemainingSeconds(PieceColor.BLACK));
+    }
+
+    @Test
+    void switchTurn_WhiteToBlack_FreezesWhiteAndStartsBlack() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        setTime(timeSource, 2_000_000_000L);
+
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
+    void switchTurn_BlackToWhite_FreezesBlackAndResumesWhite() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 6_000_000_000L);
+
+        assertRemaining(clock, 177L, 177L);
+    }
+
+    @Test
+    void switchTurn_RepeatedSwitches_PreservesBothRemainingTimes() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 9_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 174L, 177L);
+
+        setTime(timeSource, 14_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 174L, 172L);
+
+        setTime(timeSource, 15_000_000_000L);
+        assertRemaining(clock, 173L, 172L);
+    }
+
+    @Test
+    void switchTurn_ZeroElapsedTime_DoesNotDeductTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 1_000_000_000L);
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
+    @Test
+    void switchTurn_ConsecutiveSwitches_DoesNotDoubleCountTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        clock.switchTurn();
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 3_000_000_000L);
+
+        assertRemaining(clock, 177L, 180L);
+    }
+
+    @Test
+    void switchTurn_FractionalWhiteTime_PreservesElapsedNanos() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 2_600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 178L);
+
+        setTime(timeSource, 3_000_000_000L);
+
+        assertRemaining(clock, 179L, 178L);
+    }
+
+    @Test
+    void switchTurn_FractionalBlackTime_PreservesElapsedNanos() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 2_600_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 3_000_000_000L);
+
+        assertRemaining(clock, 178L, 179L);
+    }
+
+    @Test
+    void countdown_BlackBelowOneSecond_KeepsInitialTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 999_999_999L);
+
+        assertRemaining(clock, 180L, 180L);
+    }
+
+    @Test
+    void countdown_BlackExactlyOneSecond_DecreasesBlackTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 1_000_000_000L);
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
+    @Test
+    void countdown_BlackJustAboveOneSecond_Keeps179Seconds() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 1_000_000_001L);
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
+    @Test
+    void countdown_BlackJustBeforeExpiration_KeepsOneSecond() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 179_999_999_999L);
+
+        assertRemaining(clock, 180L, 1L);
+    }
+
+    @Test
+    void countdown_BlackExactlyAtExpiration_ReachesZero() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 180_000_000_000L);
+
+        assertRemaining(clock, 180L, 0L);
+        assertTrue(clock.isTimed());
+    }
+
+    @Test
+    void countdown_BlackBeyondExpiration_RemainsZero() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 180_000_000_001L);
+
+        assertRemaining(clock, 180L, 0L);
+    }
+
+    @Test
+    void switchTurn_ExpiredWhiteClock_PreservesZeroTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 181_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 0L, 180L);
+
+        setTime(timeSource, 183_000_000_000L);
+
+        assertRemaining(clock, 0L, 178L);
+    }
+
+    @Test
+    void switchTurn_ExpiredBlackClock_PreservesZeroTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 183_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 0L);
+
+        setTime(timeSource, 184_000_000_000L);
+
+        assertRemaining(clock, 177L, 0L);
+    }
+
+    @Test
+    void switchTurn_RunningClock_ReadsTimeSourceExactlyOnce() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+
+        EasyMock.expect(timeSource.getAsLong()).andReturn(0L).once();
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(3, timeSource);
+        clock.start();
+
+        EasyMock.verify(timeSource);
+        EasyMock.reset(timeSource);
+
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(2_000_000_000L).once();
+        EasyMock.replay(timeSource);
+
+        clock.switchTurn();
+
+        EasyMock.verify(timeSource);
+
+        setTime(timeSource, 2_000_000_000L);
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 3_000_000_000L);
+        assertRemaining(clock, 178L, 179L);
+    }
+
+    @Test
+    void pause_BlackTurn_FreezesBothClocks() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 15_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
+    void start_PausedBlackTurn_ResumesBlackCountdown() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.pause();
+
+        setTime(timeSource, 15_000_000_000L);
+        clock.start();
+
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 17_000_000_000L);
+
+        assertRemaining(clock, 178L, 175L);
+    }
+
+    @Test
+    void pause_BlackFractionalTime_PreservesElapsedNanos() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 500_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 10_500_000_000L);
+        clock.start();
+
+        setTime(timeSource, 11_000_000_000L);
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
+    @Test
+    void countdown_RepeatedBlackStartAndPause_DoesNotDoubleCountTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 500_000_000L);
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 180L, 179L);
+
+        setTime(timeSource, 6_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
+    @Test
+    void switchTurn_BeforeFirstStart_ChangesActiveColorWithoutStarting() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 180L, 180L);
+
+        clock.start();
+
+        setTime(timeSource, 12_000_000_000L);
+
+        assertRemaining(clock, 180L, 178L);
+    }
+
+    @Test
+    void switchTurn_PausedClock_ChangesActiveColorWithoutResuming() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.pause();
+
+        setTime(timeSource, 7_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 12_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        clock.start();
+
+        setTime(timeSource, 15_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
+    void countdown_ExpiredBlackPauseAndResume_RemainsZero() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 181_000_000_000L);
+
+        assertRemaining(clock, 180L, 0L);
+
+        clock.pause();
+
+        assertRemaining(clock, 180L, 0L);
+
+        setTime(timeSource, 191_000_000_000L);
+
+        assertRemaining(clock, 180L, 0L);
+
+        clock.start();
+
+        setTime(timeSource, 192_000_000_000L);
+
+        assertRemaining(clock, 180L, 0L);
+        assertTrue(clock.isTimed());
+    }
+
+    @Test
+    void countdown_UntimedLifecycle_DoesNotReadTimeSource() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(0, timeSource);
+
+        assertRemaining(clock, -1L, -1L);
+
+        clock.start();
+        clock.switchTurn();
+        clock.switchTurn();
+
+        assertRemaining(clock, -1L, -1L);
+
+        clock.pause();
+        clock.switchTurn();
+        clock.start();
+
+        assertRemaining(clock, -1L, -1L);
+        assertFalse(clock.isTimed());
+
+        EasyMock.verify(timeSource);
+    }
+
+    @Test
+    void switchTurn_MaxLongNanosMinutes_PreservesRemainingTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        int minutes = 153_722_867;
+        long expectedSeconds = minutes * 60L;
+
+        GameClock clock = new GameClock(minutes, timeSource);
+
+        assertRemaining(clock, expectedSeconds, expectedSeconds);
+
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, expectedSeconds - 1L, expectedSeconds);
+    }
+
+    @Test
+    void switchTurn_MinOverflowMinutes_PreservesRemainingTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        int minutes = 153_722_868;
+        long expectedSeconds = minutes * 60L;
+
+        GameClock clock = new GameClock(minutes, timeSource);
+
+        assertRemaining(clock, expectedSeconds, expectedSeconds);
+
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, expectedSeconds - 1L, expectedSeconds);
+    }
+
+    @Test
+    void countdown_MaxIntegerMinutes_SwitchesAndPausesWithoutOverflow() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        long expectedSeconds = Integer.MAX_VALUE * 60L;
+
+        GameClock clock = new GameClock(Integer.MAX_VALUE, timeSource);
+
+        assertRemaining(clock, expectedSeconds, expectedSeconds);
+
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 3_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock,
+                expectedSeconds - 1L,
+                expectedSeconds - 2L);
+    }
+
+    @Test
+    void constructor_NullTimeSource_ThrowsNullPointerException() {
+        assertThrows(NullPointerException.class,
+                () -> new GameClock(3, null));
+    }
+
+    private LongSupplier mockTimeSource(long initialNanos) {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        setTime(timeSource, initialNanos);
+        return timeSource;
+    }
+
+    private void setTime(LongSupplier timeSource, long nanos) {
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong()).andStubReturn(nanos);
+        EasyMock.replay(timeSource);
+    }
+
+    private void assertRemaining(GameClock clock,
+                                 long whiteSeconds,
+                                 long blackSeconds) {
+        assertEquals(whiteSeconds,
+                clock.getRemainingSeconds(PieceColor.WHITE));
+        assertEquals(blackSeconds,
+                clock.getRemainingSeconds(PieceColor.BLACK));
     }
 }

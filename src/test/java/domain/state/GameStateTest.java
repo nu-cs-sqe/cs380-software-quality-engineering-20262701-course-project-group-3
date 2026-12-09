@@ -14,6 +14,9 @@ import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
+import domain.GameClock;
+import java.util.function.LongSupplier;
+
 class GameStateTest {
 
     @Test
@@ -1742,6 +1745,360 @@ class GameStateTest {
     }
 
     @Test
+    void makeMove_WhiteLegalMove_SwitchesInjectedClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(List.of(result.getMove().orElseThrow()),
+                gameState.getMoveHistory());
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
+    void makeMove_BlackLegalMove_SwitchesClockBackToWhite() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        setTime(timeSource, 5_000_000_000L);
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertEquals(2, gameState.getMoveHistory().size());
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 6_000_000_000L);
+
+        assertRemaining(clock, 177L, 177L);
+    }
+
+    @Test
+    void makeMove_LegalCapture_SwitchesClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        setTime(timeSource, 5_000_000_000L);
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        setTime(timeSource, 9_000_000_000L);
+
+        MoveResult result = gameState.makeMove(
+                board, new Location(4, 4), new Location(3, 3));
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(3, gameState.getMoveHistory().size());
+
+        Move move = result.getMove().orElseThrow();
+        Piece captured = move.getCapturedPiece().orElseThrow();
+
+        assertEquals(PieceType.PAWN, captured.getType());
+        assertEquals(BLACK, captured.getColor());
+        assertEquals(1,
+                gameState.getCapturedPieceCount(BLACK, PieceType.PAWN));
+
+        assertRemaining(clock, 174L, 177L);
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 174L, 176L);
+    }
+
+    @Test
+    void makeMove_PausedClock_SwitchesWithoutResuming() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.pause();
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 7_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        clock.start();
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
+    void makeMove_UntimedGame_PreservesUnlimitedTime() {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        EasyMock.replay(timeSource);
+
+        GameClock clock = new GameClock(0, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRemaining(clock, -1L, -1L);
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertRemaining(clock, -1L, -1L);
+
+        assertSuccessfulMove(board, gameState, 1, 4, 3, 4);
+
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertEquals(2, gameState.getMoveHistory().size());
+        assertRemaining(clock, -1L, -1L);
+        assertFalse(clock.isTimed());
+
+        EasyMock.verify(timeSource);
+    }
+
+    @Test
+    void makeMove_LegacyConstructor_AllowsLegalMove() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
+    @Test
+    void constructor_NullClock_ThrowsNullPointerException() {
+        assertThrows(NullPointerException.class,
+                () -> new GameState("Alice", "Bob", null));
+    }
+
+    @Test
+    void makeMove_EmptySource_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(5, 4),
+                new Location(4, 4),
+                MoveResult.Status.NO_PIECE,
+                2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
+    @Test
+    void makeMove_WrongColor_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(1, 4),
+                new Location(3, 4),
+                MoveResult.Status.NOT_YOUR_PIECE,
+                2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
+    @Test
+    void makeMove_IllegalDestination_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(6, 4),
+                new Location(3, 4),
+                MoveResult.Status.ILLEGAL_MOVE,
+                2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
+    @Test
+    void makeMove_ExposesOwnKing_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        board.setPiece(new Location(7, 7), new King(WHITE));
+        board.setPiece(new Location(7, 4), new Rook(WHITE));
+        board.setPiece(new Location(6, 0), new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(1, 4), new Rook(BLACK));
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        assertSuccessfulMove(board, gameState, 6, 0, 4, 0);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(1, 5);
+
+        Piece blackRook = board.getPiece(from).orElseThrow();
+
+        assertTrue(blackRook.getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                from, to,
+                MoveResult.Status.ILLEGAL_MOVE,
+                5_000_000_000L);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertRemaining(clock, 178L, 177L);
+
+        setTime(timeSource, 6_000_000_000L);
+
+        assertRemaining(clock, 178L, 176L);
+    }
+
+    @Test
+    void makeMove_CompletedGame_DoesNotTouchClock() {
+        assertGameOverPreservesClock(Status.COMPLETE);
+    }
+
+    @Test
+    void makeMove_CheckmatedGame_DoesNotTouchClock() {
+        assertGameOverPreservesClock(Status.CHECKMATE);
+    }
+
+    @Test
+    void makeMove_StalematedGame_DoesNotTouchClock() {
+        assertGameOverPreservesClock(Status.STALEMATE);
+    }
+
+    @Test
+    void makeMove_SuccessfulMove_SwitchesClockAfterApplyingAndRecording() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+
+        clock.start();
+
+        EasyMock.reset(timeSource);
+
+        EasyMock.expect(timeSource.getAsLong())
+                .andAnswer(() -> {
+                    // The board must already reflect the move.
+                    assertTrue(board.getPiece(from).isEmpty());
+
+                    Piece movedPiece = board.getPiece(to).orElseThrow();
+
+                    assertEquals(PieceType.PAWN, movedPiece.getType());
+                    assertEquals(WHITE, movedPiece.getColor());
+
+                    // The move must already be recorded.
+                    List<Move> history = gameState.getMoveHistory();
+
+                    assertEquals(1, history.size());
+
+                    Move recordedMove = history.get(0);
+
+                    assertEquals(from, recordedMove.getFrom());
+                    assertEquals(to, recordedMove.getTo());
+                    assertEquals(MoveType.NORMAL,
+                            recordedMove.getMoveType());
+
+                    return 2_000_000_000L;
+                })
+                .once();
+
+        EasyMock.replay(timeSource);
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        EasyMock.verify(timeSource);
+
+        assertEquals(result.getMove().orElseThrow(),
+                gameState.getMoveHistory().get(0));
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    @Test
     void getLegalDestinations_WhitePawnStart() {
         Board board = new Board(true);
 
@@ -1899,5 +2256,76 @@ class GameStateTest {
         assertEquals(moveHistory, gameState.getMoveHistory());
         assertEquals(activePlayer, gameState.getActivePlayerName());
         assertEquals(status, gameState.getStatus());
+    }
+
+    private static LongSupplier mockTimeSource(long initialNanos) {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        setTime(timeSource, initialNanos);
+        return timeSource;
+    }
+
+    private static void setTime(LongSupplier timeSource, long nanos) {
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong()).andStubReturn(nanos);
+        EasyMock.replay(timeSource);
+    }
+
+    private static void assertRemaining(GameClock clock,
+                                        long whiteSeconds,
+                                        long blackSeconds) {
+        assertEquals(whiteSeconds, clock.getRemainingSeconds(WHITE));
+        assertEquals(blackSeconds, clock.getRemainingSeconds(BLACK));
+    }
+
+    private static void assertRejectedMovePreservesClock(
+            Board board, GameState gameState,
+            GameClock clock, LongSupplier timeSource,
+            Location from, Location to,
+            MoveResult.Status expectedStatus,
+            long nowNanos) {
+
+        setTime(timeSource, nowNanos);
+
+        long whiteBefore = clock.getRemainingSeconds(WHITE);
+        long blackBefore = clock.getRemainingSeconds(BLACK);
+
+        // Disallow timestamp reads during the rejected move.
+        EasyMock.reset(timeSource);
+        EasyMock.replay(timeSource);
+
+        assertRejectedMovePreservesState(
+                board, gameState, from, to, expectedStatus);
+
+        EasyMock.verify(timeSource);
+
+        // Restore the same timestamp before querying the clocks.
+        setTime(timeSource, nowNanos);
+
+        assertRemaining(clock, whiteBefore, blackBefore);
+    }
+
+    private static void assertGameOverPreservesClock(Status status) {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        gameState.setStatus(status);
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(6, 4),
+                new Location(4, 4),
+                MoveResult.Status.GAME_OVER,
+                2_000_000_000L);
+
+        assertEquals(status, gameState.getStatus());
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+        assertRemaining(clock, 178L, 180L);
     }
 }

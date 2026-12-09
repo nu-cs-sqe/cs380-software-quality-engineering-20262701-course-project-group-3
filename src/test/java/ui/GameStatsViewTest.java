@@ -5,11 +5,15 @@ import domain.Board;
 import domain.GameClock;
 import domain.TimeControl;
 import domain.piece.PieceColor;
+import domain.Location;
+import domain.state.MoveResult;
+import domain.locale.I18n;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JLabel;
+import java.util.Locale;
 
 import domain.state.GameState;
 import org.junit.jupiter.api.Assumptions;
@@ -21,6 +25,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.function.LongSupplier;
+import org.easymock.EasyMock;
 
 class GameStatsViewTest {
 
@@ -334,6 +341,133 @@ class GameStatsViewTest {
         });
     }
 
+    @Test
+    void countdown_FirstLegalMove_SwitchesDisplayedCountdown() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = mockTimeSource(0L);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.BLITZ_3_MIN, timeSource);
+
+            Board board = new Board(true);
+            GameState gameState = new GameState("Alex", "Taylor", clock);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            assertClockLabels(view, "03:00", "03:00");
+
+            setTime(timeSource, 2_000_000_000L);
+
+            MoveResult result = gameState.makeMove(
+                    board, new Location(6, 4), new Location(4, 4));
+
+            assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+            setTime(timeSource, 5_000_000_000L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "02:58", "02:57");
+        });
+    }
+
+    @Test
+    void countdown_SecondLegalMove_ResumesWhiteDisplay() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = mockTimeSource(0L);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.BLITZ_3_MIN, timeSource);
+
+            Board board = new Board(true);
+            GameState gameState = new GameState("Alex", "Taylor", clock);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            setTime(timeSource, 2_000_000_000L);
+
+            MoveResult whiteMove = gameState.makeMove(
+                    board, new Location(6, 4), new Location(4, 4));
+
+            assertEquals(MoveResult.Status.SUCCESS, whiteMove.getStatus());
+
+            setTime(timeSource, 5_000_000_000L);
+
+            MoveResult blackMove = gameState.makeMove(
+                    board, new Location(1, 4), new Location(3, 4));
+
+            assertEquals(MoveResult.Status.SUCCESS, blackMove.getStatus());
+
+            setTime(timeSource, 6_000_000_000L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "02:57", "02:57");
+        });
+    }
+
+    @Test
+    void countdown_BlackExpirationBoundary_DisplaysNonnegativeTime() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = mockTimeSource(0L);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.BLITZ_3_MIN, timeSource);
+
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            clock.switchTurn();
+
+            setTime(timeSource, 179_999_999_999L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:01");
+
+            setTime(timeSource, 180_000_000_000L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:00");
+
+            setTime(timeSource, 180_000_000_001L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "03:00", "00:00");
+        });
+    }
+
+    @Test
+    void countdown_UntimedLegalMove_PreservesUntimedDisplay() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+            EasyMock.replay(timeSource);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.UNTIMED, timeSource);
+
+            Board board = new Board(true);
+            GameState gameState = new GameState("Alex", "Taylor", clock);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            try {
+                view.startClockUpdates();
+
+                assertClockLabels(view, "Untimed", "Untimed");
+                assertFalse(view.isClockUpdatesRunning());
+
+                MoveResult result = gameState.makeMove(
+                        board, new Location(6, 4), new Location(4, 4));
+
+                assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+                view.refreshClocks();
+
+                assertClockLabels(view, "Untimed", "Untimed");
+                assertFalse(view.isClockUpdatesRunning());
+                assertFalse(clock.isTimed());
+
+                EasyMock.verify(timeSource);
+            } finally {
+                view.stopClockUpdates();
+            }
+        });
+    }
+
     private void assertInitialTimes(int minutes, String expected) {
         SwingTestSupport.onEventThread(() -> {
             GameStatsView view = new GameStatsView("Alex", "Taylor", new GameClock(minutes));
@@ -364,5 +498,41 @@ class GameStatsViewTest {
             }
         }
         return false;
+    }
+
+    private static LongSupplier mockTimeSource(long initialNanos) {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        setTime(timeSource, initialNanos);
+        return timeSource;
+    }
+
+    private static void setTime(LongSupplier timeSource, long nanos) {
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong()).andStubReturn(nanos);
+        EasyMock.replay(timeSource);
+    }
+
+    private void assertClockLabels(GameStatsView view,
+                                   String whiteTime,
+                                   String blackTime) {
+        assertEquals("Time: " + whiteTime,
+                namedLabel(view, "whiteClockLabel"));
+        assertEquals("Time: " + blackTime,
+                namedLabel(view, "blackClockLabel"));
+    }
+
+    private static void onEnglishEventThread(Runnable action) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previousLocale = I18n.get().getLocale();
+
+            try {
+                I18n.get().setLocale(Locale.ENGLISH);
+                action.run();
+            } finally {
+                I18n.get().setLocale(previousLocale);
+            }
+
+            return null;
+        });
     }
 }
