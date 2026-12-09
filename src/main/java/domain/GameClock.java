@@ -1,24 +1,32 @@
 package domain;
 
 import domain.piece.PieceColor;
+import java.math.BigInteger;
 import java.util.Objects;
 import java.util.function.LongSupplier;
 
 public final class GameClock {
     public static final long UNLIMITED_SECONDS = -1L;
 
-    private final long whiteRemainingSeconds;
-    private final long blackRemainingSeconds;
+    private static final BigInteger NANOS_PER_SECOND =
+            BigInteger.valueOf(1_000_000_000L);
+
+    private final boolean timed;
     private final LongSupplier nanoTimeSource;
+
+    private BigInteger whiteRemainingNanos;
+    private BigInteger blackRemainingNanos;
+
+    private PieceColor activeColor = PieceColor.WHITE;
     private boolean running;
     private long startedAtNanos;
-    private long elapsedNanosBeforePause;
 
     public GameClock(int minutesPerPlayer) {
         this(minutesPerPlayer, System::nanoTime);
     }
 
-    public GameClock(int minutesPerPlayer, LongSupplier nanoTimeSource) {
+    public GameClock(int minutesPerPlayer,
+                     LongSupplier nanoTimeSource) {
         if (minutesPerPlayer < 0) {
             throw new IllegalArgumentException(
                     "Minutes per player cannot be negative.");
@@ -27,38 +35,46 @@ public final class GameClock {
         this.nanoTimeSource = Objects.requireNonNull(
                 nanoTimeSource, "Time source cannot be null.");
 
-        long startingSeconds = minutesPerPlayer == 0
-                ? UNLIMITED_SECONDS
-                : minutesPerPlayer * 60L;
+        timed = minutesPerPlayer > 0;
 
-        whiteRemainingSeconds = startingSeconds;
-        blackRemainingSeconds = startingSeconds;
+        BigInteger startingNanos =
+                BigInteger.valueOf(minutesPerPlayer * 60L)
+                        .multiply(NANOS_PER_SECOND);
+
+        whiteRemainingNanos = startingNanos;
+        blackRemainingNanos = startingNanos;
     }
 
     public boolean isTimed() {
-        return whiteRemainingSeconds != UNLIMITED_SECONDS;
+        return timed;
     }
 
     public long getRemainingSeconds(PieceColor color) {
         if (color == null) {
-            throw new IllegalArgumentException("Color cannot be null.");
+            throw new IllegalArgumentException(
+                    "Color cannot be null.");
         }
 
-        if (color == PieceColor.BLACK || !isTimed()) {
-            return color == PieceColor.WHITE
-                    ? whiteRemainingSeconds
-                    : blackRemainingSeconds;
+        if (!isTimed()) {
+            return UNLIMITED_SECONDS;
         }
 
-        long elapsedNanos = elapsedNanosBeforePause;
+        BigInteger remainingNanos = getRemainingNanos(color);
 
-        if (running) {
-            elapsedNanos += nanoTimeSource.getAsLong() - startedAtNanos;
+        if (running && color == activeColor) {
+            long elapsedNanos =
+                    nanoTimeSource.getAsLong() - startedAtNanos;
+
+            remainingNanos = remainingNanos.subtract(
+                    BigInteger.valueOf(elapsedNanos));
         }
 
-        long elapsedSeconds = elapsedNanos / 1_000_000_000L;
+        remainingNanos = remainingNanos.max(BigInteger.ZERO);
 
-        return Math.max(0L, whiteRemainingSeconds - elapsedSeconds);
+        return remainingNanos
+                .add(NANOS_PER_SECOND.subtract(BigInteger.ONE))
+                .divide(NANOS_PER_SECOND)
+                .longValueExact();
     }
 
     public void start() {
@@ -75,7 +91,43 @@ public final class GameClock {
             return;
         }
 
-        elapsedNanosBeforePause += nanoTimeSource.getAsLong() - startedAtNanos;
+        commitElapsedTime(nanoTimeSource.getAsLong());
         running = false;
+    }
+
+    public void switchTurn() {
+        if (!isTimed()) {
+            return;
+        }
+
+        if (running) {
+            long now = nanoTimeSource.getAsLong();
+            commitElapsedTime(now);
+            startedAtNanos = now;
+        }
+
+        activeColor = activeColor == PieceColor.WHITE
+                ? PieceColor.BLACK
+                : PieceColor.WHITE;
+    }
+
+    private BigInteger getRemainingNanos(PieceColor color) {
+        return color == PieceColor.WHITE
+                ? whiteRemainingNanos
+                : blackRemainingNanos;
+    }
+
+    private void commitElapsedTime(long now) {
+        long elapsedNanos = now - startedAtNanos;
+
+        BigInteger remainingNanos = getRemainingNanos(activeColor)
+                .subtract(BigInteger.valueOf(elapsedNanos))
+                .max(BigInteger.ZERO);
+
+        if (activeColor == PieceColor.WHITE) {
+            whiteRemainingNanos = remainingNanos;
+        } else {
+            blackRemainingNanos = remainingNanos;
+        }
     }
 }
