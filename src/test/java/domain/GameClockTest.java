@@ -303,6 +303,26 @@ public class GameClockTest {
         assertRemaining(clock, 178L, 177L);
     }
 
+    @Test
+    void switchTurn_BlackToWhite_FreezesBlackAndResumesWhite() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+
+        time.set(2_000_000_000L);
+        clock.switchTurn();
+
+        time.set(5_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 178L, 177L);
+
+        time.set(6_000_000_000L);
+
+        assertRemaining(clock, 177L, 177L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
