@@ -1909,6 +1909,31 @@ class GameStateTest {
                 () -> new GameState("Alice", "Bob", null));
     }
 
+    @Test
+    void makeMove_EmptySource_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(5, 4),
+                new Location(4, 4),
+                MoveResult.Status.NO_PIECE,
+                2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -1989,5 +2014,32 @@ class GameStateTest {
                                         long blackSeconds) {
         assertEquals(whiteSeconds, clock.getRemainingSeconds(WHITE));
         assertEquals(blackSeconds, clock.getRemainingSeconds(BLACK));
+    }
+
+    private static void assertRejectedMovePreservesClock(
+            Board board, GameState gameState,
+            GameClock clock, LongSupplier timeSource,
+            Location from, Location to,
+            MoveResult.Status expectedStatus,
+            long nowNanos) {
+
+        setTime(timeSource, nowNanos);
+
+        long whiteBefore = clock.getRemainingSeconds(WHITE);
+        long blackBefore = clock.getRemainingSeconds(BLACK);
+
+        // Disallow timestamp reads during the rejected move.
+        EasyMock.reset(timeSource);
+        EasyMock.replay(timeSource);
+
+        assertRejectedMovePreservesState(
+                board, gameState, from, to, expectedStatus);
+
+        EasyMock.verify(timeSource);
+
+        // Restore the same timestamp before querying the clocks.
+        setTime(timeSource, nowNanos);
+
+        assertRemaining(clock, whiteBefore, blackBefore);
     }
 }
