@@ -323,6 +323,33 @@ public class GameClockTest {
         assertRemaining(clock, 177L, 177L);
     }
 
+    @Test
+    void switchTurn_RepeatedSwitches_PreservesBothRemainingTimes() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+
+        time.set(2_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 178L, 180L);
+
+        time.set(5_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 178L, 177L);
+
+        time.set(9_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 174L, 177L);
+
+        time.set(14_000_000_000L);
+        clock.switchTurn();
+        assertRemaining(clock, 174L, 172L);
+
+        time.set(15_000_000_000L);
+        assertRemaining(clock, 173L, 172L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
