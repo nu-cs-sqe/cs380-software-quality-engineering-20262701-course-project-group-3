@@ -1891,6 +1891,18 @@ class GameStateTest {
         EasyMock.verify(timeSource);
     }
 
+    @Test
+    void makeMove_LegacyConstructor_AllowsLegalMove() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
