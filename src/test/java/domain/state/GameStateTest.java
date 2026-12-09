@@ -1835,6 +1835,34 @@ class GameStateTest {
         assertRemaining(clock, 174L, 176L);
     }
 
+    @Test
+    void makeMove_PausedClock_SwitchesWithoutResuming() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+        clock.pause();
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 7_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        clock.start();
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
