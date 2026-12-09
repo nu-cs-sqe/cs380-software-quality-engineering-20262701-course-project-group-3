@@ -176,9 +176,14 @@ public final class BoardView extends JPanel {
 
             // FIXME: perform input validation
 
+            // selectedRow < 0 and selectedCol < 0 will always be true, so no need to check
+            if (selectedRow >= 8 || selectedCol >= 8) {
+                return;
+            }
+
             repaint();
 
-            boardController.handleSquareClick(new Location(selectedCol, selectedRow));
+            boardController.handleSquareClick(new Location(selectedRow, selectedCol));
         }
     }
 }
