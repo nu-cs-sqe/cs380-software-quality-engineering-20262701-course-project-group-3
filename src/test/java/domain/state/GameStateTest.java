@@ -1959,6 +1959,31 @@ class GameStateTest {
         assertRemaining(clock, 175L, 180L);
     }
 
+    @Test
+    void makeMove_IllegalDestination_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        assertRejectedMovePreservesClock(
+                board, gameState, clock, timeSource,
+                new Location(6, 4),
+                new Location(3, 4),
+                MoveResult.Status.ILLEGAL_MOVE,
+                2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+        assertEquals("Alice", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
