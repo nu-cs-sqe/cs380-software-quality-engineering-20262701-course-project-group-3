@@ -801,6 +801,29 @@ public class GameClockTest {
         assertRemaining(clock, expectedSeconds - 1L, expectedSeconds);
     }
 
+    @Test
+    void countdown_MaxIntegerMinutes_SwitchesAndPausesWithoutOverflow() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        long expectedSeconds = Integer.MAX_VALUE * 60L;
+
+        GameClock clock = new GameClock(Integer.MAX_VALUE, timeSource);
+
+        assertRemaining(clock, expectedSeconds, expectedSeconds);
+
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.switchTurn();
+
+        setTime(timeSource, 3_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock,
+                expectedSeconds - 1L,
+                expectedSeconds - 2L);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
