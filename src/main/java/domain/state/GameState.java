@@ -265,4 +265,33 @@ public class GameState {
             fullmoveNumber++;
         }
     }
+
+    public List<Location> getLegalDestinations(Board board, Location from) {
+        ArrayList<Location> legalDestinations = new ArrayList<>();
+
+        if (board.getPiece(from).isEmpty()) {
+            return legalDestinations;
+        }
+
+        Piece piece = board.getPiece(from).get();
+
+        if (piece.getColor() != activeColor) {
+            return legalDestinations;
+        }
+
+        List<Location> pseudoLegalDestinations = piece.getPseudoLegalDestinations(board, from);
+        List<Move> candidates = new ArrayList<>();
+
+        for (Location to : pseudoLegalDestinations) {
+            Move move = createMove(board, from, to);
+            candidates.add(move);
+        }
+
+        List<Move> filteredMoves = filterLegal(board, activeColor, candidates);
+        for (Move move : filteredMoves) {
+            legalDestinations.add(move.getTo());
+        }
+
+        return legalDestinations;
+    }
 }

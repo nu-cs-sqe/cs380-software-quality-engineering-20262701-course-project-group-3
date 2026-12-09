@@ -171,11 +171,11 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 | Test case                       | System under test                                                                       | Expected output                      | Implemented? |
 |---------------------------------|-----------------------------------------------------------------------------------------|--------------------------------------|--------------|
-| TC1: White pawn at game start   | Call `getLegalDestinations` with initialized board on A2 white pawn                     | Two destinations returned: A3 and A4 |              |
-| TC2: White rook at game start   | Call `getLegalDestinations` with initialized board on A1 white rook                     | No destinations returned             |              |
-| TC3: White bishop at game start | Call `getLegalDestinations` with initialized board on C1 white bishop                   | No destinations returned             |              |
-| TC4: White queen at game start  | Call `getLegalDestinations` with initialized board on D1 white bishop                   | No destinations returned             |              |
-| TC5: White king at game start   | Call `getLegalDestinations` with initialized board on E1 white bishop                   | No destinations returned             |              |
-| TC6: Black piece at game start  | Call `getLegalDestinations` with initialized board on A7 black pawn                     | No destinations returned             |              |
-| TC7: Empty square               | Call `getLegalDestinations` with initialized board on A3 empty square                   | No destinations returned             |              |
-| TC8: White bishop pinned        | Call `getLegalDestinations` with initialized board on E4 white bishop pinned to E1 King | No destinations returned             |              |
+| TC1: White pawn at game start   | Call `getLegalDestinations` with initialized board on A2 white pawn                     | Two destinations returned: A3 and A4 | ✅           |
+| TC2: White rook at game start   | Call `getLegalDestinations` with initialized board on A1 white rook                     | No destinations returned             | ✅           |
+| TC3: White bishop at game start | Call `getLegalDestinations` with initialized board on C1 white bishop                   | No destinations returned             | ✅           |
+| TC4: White queen at game start  | Call `getLegalDestinations` with initialized board on D1 white bishop                   | No destinations returned             | ✅           |
+| TC5: White king at game start   | Call `getLegalDestinations` with initialized board on E1 white bishop                   | No destinations returned             | ✅           |
+| TC6: Black piece at game start  | Call `getLegalDestinations` with initialized board on A7 black pawn                     | No destinations returned             | ✅           |
+| TC7: Empty square               | Call `getLegalDestinations` with initialized board on A3 empty square                   | No destinations returned             | ✅           |
+| TC8: White bishop pinned        | Call `getLegalDestinations` with initialized board on E4 white bishop pinned to E1 King | No destinations returned             | ✅           |
