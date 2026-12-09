@@ -763,6 +763,25 @@ public class GameClockTest {
         EasyMock.verify(timeSource);
     }
 
+    @Test
+    void switchTurn_MaxLongNanosMinutes_PreservesRemainingTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        int minutes = 153_722_867;
+        long expectedSeconds = minutes * 60L;
+
+        GameClock clock = new GameClock(minutes, timeSource);
+
+        assertRemaining(clock, expectedSeconds, expectedSeconds);
+
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, expectedSeconds - 1L, expectedSeconds);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
