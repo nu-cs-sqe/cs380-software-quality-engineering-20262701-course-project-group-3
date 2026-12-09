@@ -4,6 +4,7 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
+import domain.state.Status;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +41,11 @@ public class BoardController {
         // TODO
         System.out.println(
                 "TEST: Square clicked at " + location.getRow() + ", " + location.getCol());
+
+        Status gameStatus = gameState.getStatus();
+        if (gameStatus != Status.IN_PROGRESS) {
+            return;
+        }
 
         selectedLocation = location;
     }
