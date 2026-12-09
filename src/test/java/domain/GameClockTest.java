@@ -663,6 +663,27 @@ public class GameClockTest {
         assertRemaining(clock, 180L, 179L);
     }
 
+    @Test
+    void switchTurn_BeforeFirstStart_ChangesActiveColorWithoutStarting() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        setTime(timeSource, 5_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 180L, 180L);
+
+        setTime(timeSource, 10_000_000_000L);
+
+        assertRemaining(clock, 180L, 180L);
+
+        clock.start();
+
+        setTime(timeSource, 12_000_000_000L);
+
+        assertRemaining(clock, 180L, 178L);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
