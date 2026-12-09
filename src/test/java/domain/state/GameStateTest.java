@@ -14,6 +14,9 @@ import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
+import domain.GameClock;
+import java.util.function.LongSupplier;
+
 class GameStateTest {
 
     @Test
@@ -1741,6 +1744,34 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
+    @Test
+    void makeMove_WhiteLegalMove_SwitchesInjectedClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+
+        MoveResult result = gameState.makeMove(board, from, to);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals("Bob", gameState.getActivePlayerName());
+        assertEquals(List.of(result.getMove().orElseThrow()),
+                gameState.getMoveHistory());
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -1802,5 +1833,24 @@ class GameStateTest {
         assertEquals(moveHistory, gameState.getMoveHistory());
         assertEquals(activePlayer, gameState.getActivePlayerName());
         assertEquals(status, gameState.getStatus());
+    }
+
+    private static LongSupplier mockTimeSource(long initialNanos) {
+        LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+        setTime(timeSource, initialNanos);
+        return timeSource;
+    }
+
+    private static void setTime(LongSupplier timeSource, long nanos) {
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong()).andStubReturn(nanos);
+        EasyMock.replay(timeSource);
+    }
+
+    private static void assertRemaining(GameClock clock,
+                                        long whiteSeconds,
+                                        long blackSeconds) {
+        assertEquals(whiteSeconds, clock.getRemainingSeconds(WHITE));
+        assertEquals(blackSeconds, clock.getRemainingSeconds(BLACK));
     }
 }

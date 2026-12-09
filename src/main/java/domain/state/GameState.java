@@ -6,6 +6,7 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Pawn;
+import domain.GameClock;
 
 import java.util.List;
 import java.util.Map;
@@ -23,14 +24,22 @@ public class GameState {
     private int fullmoveNumber = 1;
     private Location enPassantTarget;
 
+    private final GameClock clock;
+
     private final List<Move> moveHistory = new ArrayList<>();
 
     private final Map<PieceType, Integer> whitePlayerCapturedPieces = new HashMap<>();
     private final Map<PieceType, Integer> blackPlayerCapturedPieces = new HashMap<>();
 
     public GameState(String whitePlayerName, String blackPlayerName) {
+        this(whitePlayerName, blackPlayerName, new GameClock(0));
+    }
+
+    public GameState(String whitePlayerName, String blackPlayerName,
+                     GameClock clock) {
         this.whitePlayerName = whitePlayerName;
         this.blackPlayerName = blackPlayerName;
+        this.clock = clock;
 
         for (PieceType type : PieceType.values()) {
             whitePlayerCapturedPieces.put(type, 0);
@@ -234,6 +243,8 @@ public class GameState {
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
+
+        clock.switchTurn();
 
         evaluatePosition(board);
 
