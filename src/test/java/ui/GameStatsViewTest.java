@@ -369,6 +369,39 @@ class GameStatsViewTest {
         });
     }
 
+    @Test
+    void countdown_SecondLegalMove_ResumesWhiteDisplay() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = mockTimeSource(0L);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.BLITZ_3_MIN, timeSource);
+
+            Board board = new Board(true);
+            GameState gameState = new GameState("Alex", "Taylor", clock);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            setTime(timeSource, 2_000_000_000L);
+
+            MoveResult whiteMove = gameState.makeMove(
+                    board, new Location(6, 4), new Location(4, 4));
+
+            assertEquals(MoveResult.Status.SUCCESS, whiteMove.getStatus());
+
+            setTime(timeSource, 5_000_000_000L);
+
+            MoveResult blackMove = gameState.makeMove(
+                    board, new Location(1, 4), new Location(3, 4));
+
+            assertEquals(MoveResult.Status.SUCCESS, blackMove.getStatus());
+
+            setTime(timeSource, 6_000_000_000L);
+            view.refreshClocks();
+
+            assertClockLabels(view, "02:57", "02:57");
+        });
+    }
+
     private void assertInitialTimes(int minutes, String expected) {
         SwingTestSupport.onEventThread(() -> {
             GameStatsView view = new GameStatsView("Alex", "Taylor", new GameClock(minutes));
