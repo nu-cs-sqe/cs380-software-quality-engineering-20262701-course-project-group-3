@@ -508,6 +508,23 @@ public class GameClockTest {
         assertRemaining(clock, 180L, 0L);
     }
 
+    @Test
+    void switchTurn_ExpiredWhiteClock_PreservesZeroTime() {
+        AtomicLong time = new AtomicLong(0L);
+        GameClock clock = new GameClock(3, time::get);
+
+        clock.start();
+
+        time.set(181_000_000_000L);
+        clock.switchTurn();
+
+        assertRemaining(clock, 0L, 180L);
+
+        time.set(183_000_000_000L);
+
+        assertRemaining(clock, 0L, 178L);
+    }
+
     private void assertRemaining(GameClock clock,
                                  long whiteSeconds,
                                  long blackSeconds) {
