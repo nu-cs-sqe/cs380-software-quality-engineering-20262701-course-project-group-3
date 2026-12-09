@@ -431,6 +431,43 @@ class GameStatsViewTest {
         });
     }
 
+    @Test
+    void countdown_UntimedLegalMove_PreservesUntimedDisplay() {
+        onEnglishEventThread(() -> {
+            LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
+            EasyMock.replay(timeSource);
+
+            GameClock clock = Main.createStartedClock(
+                    TimeControl.UNTIMED, timeSource);
+
+            Board board = new Board(true);
+            GameState gameState = new GameState("Alex", "Taylor", clock);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+
+            try {
+                view.startClockUpdates();
+
+                assertClockLabels(view, "Untimed", "Untimed");
+                assertFalse(view.isClockUpdatesRunning());
+
+                MoveResult result = gameState.makeMove(
+                        board, new Location(6, 4), new Location(4, 4));
+
+                assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+                view.refreshClocks();
+
+                assertClockLabels(view, "Untimed", "Untimed");
+                assertFalse(view.isClockUpdatesRunning());
+                assertFalse(clock.isTimed());
+
+                EasyMock.verify(timeSource);
+            } finally {
+                view.stopClockUpdates();
+            }
+        });
+    }
+
     private void assertInitialTimes(int minutes, String expected) {
         SwingTestSupport.onEventThread(() -> {
             GameStatsView view = new GameStatsView("Alex", "Taylor", new GameClock(minutes));
