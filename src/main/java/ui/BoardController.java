@@ -16,6 +16,7 @@ public class BoardController {
     private final List<GameStateListener> listeners = new ArrayList<>();
 
     private Location selectedLocation;
+    private List<Location> legalDestinations = new ArrayList<>();
 
     public BoardController(Board board, GameState gameState) {
         this.board = board;
@@ -38,16 +39,13 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        // TODO
-        System.out.println(
-                "TEST: Square clicked at " + location.getRow() + ", " + location.getCol());
-
         Status gameStatus = gameState.getStatus();
         if (gameStatus != Status.IN_PROGRESS) {
             return;
         }
 
         selectedLocation = location;
+        legalDestinations = gameState.getLegalDestinations(board, location);
     }
 
     public Location getSelectedLocation() {
@@ -56,6 +54,11 @@ public class BoardController {
 
     public void clearSelectedLocation() {
         selectedLocation = null;
+        legalDestinations.clear();
+    }
+
+    public List<Location> getLegalDestinations() {
+        return legalDestinations;
     }
 
     public Piece[][] getBoardSnapshot() {

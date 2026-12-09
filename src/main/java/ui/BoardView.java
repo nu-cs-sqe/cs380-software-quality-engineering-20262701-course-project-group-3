@@ -27,6 +27,8 @@ public final class BoardView extends JPanel {
     private static final Color LIGHT_SQUARE_COLOR = new Color(240, 217, 181);
     private static final Color DARK_SQUARE_COLOR = new Color(181, 136, 99);
     private static final Color SELECTED_SQUARE_COLOR = new Color(164, 149, 195); // NU Purple 40
+    private static final Color LEGAL_MOVE_DOT_COLOR = new Color(0, 0, 0, 70); // translucent dark
+    private static final double LEGAL_MOVE_DOT_RATIO = 0.3; // dot diameter as a fraction of a tile
 
     private int selectedRow = -1;
     private int selectedCol = -1;
@@ -71,6 +73,7 @@ public final class BoardView extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         int ox = originX(tile);
         int oy = originY(tile);
@@ -78,6 +81,7 @@ public final class BoardView extends JPanel {
         drawBoard(g2, tile, ox, oy);
         drawSelectedSquare(g2, tile, ox, oy);
         drawPieces(g2, tile, ox, oy); // after selected square so piece image is on top
+        drawLegalDestinations(g2, tile, ox, oy);
 
         g2.dispose();
 
@@ -154,6 +158,18 @@ public final class BoardView extends JPanel {
         }
     }
 
+    private void drawLegalDestinations(Graphics2D g, int tile, int ox, int oy) {
+        int diameter = (int) (tile * LEGAL_MOVE_DOT_RATIO);
+        int inset = (tile - diameter) / 2; // centers the dot within the square
+
+        g.setColor(LEGAL_MOVE_DOT_COLOR);
+        for (Location destination : boardController.getLegalDestinations()) {
+            int x = ox + destination.getCol() * tile + inset;
+            int y = oy + destination.getRow() * tile + inset;
+            g.fillOval(x, y, diameter, diameter);
+        }
+    }
+
     private class BoardMouseListener extends MouseAdapter {
         @Override
         public void mouseClicked(MouseEvent e) {
@@ -181,9 +197,9 @@ public final class BoardView extends JPanel {
                 return;
             }
 
-            repaint();
-
             boardController.handleSquareClick(new Location(selectedRow, selectedCol));
+
+            repaint();
         }
     }
 }
