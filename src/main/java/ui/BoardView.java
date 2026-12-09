@@ -16,6 +16,8 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.awt.BasicStroke;
+import java.awt.Stroke;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -29,6 +31,9 @@ public final class BoardView extends JPanel {
     private static final Color SELECTED_SQUARE_COLOR = new Color(164, 149, 195); // NU Purple 40
     private static final Color LEGAL_MOVE_DOT_COLOR = new Color(0, 0, 0, 70); // translucent dark
     private static final double LEGAL_MOVE_DOT_RATIO = 0.3; // dot diameter as a fraction of a tile
+    private static final double CAPTURE_RING_RATIO = 0.9; // outer diameter as a fraction of a tile
+    private static final float CAPTURE_RING_STROKE_RATIO
+            = 0.08f; // stroke width as a fraction of a tile
 
     private int selectedRow = -1;
     private int selectedCol = -1;
@@ -159,15 +164,38 @@ public final class BoardView extends JPanel {
     }
 
     private void drawLegalDestinations(Graphics2D g, int tile, int ox, int oy) {
-        int diameter = (int) (tile * LEGAL_MOVE_DOT_RATIO);
-        int inset = (tile - diameter) / 2; // centers the dot within the square
+        Piece[][] snapshot = boardController.getBoardSnapshot();
 
+        // filled dot (quiet moves)
+        int dotDiameter = (int) (tile * LEGAL_MOVE_DOT_RATIO);
+        int dotInset = (tile - dotDiameter) / 2;
+
+        // ring (captures)
+        float strokeWidth = Math.max(2f, tile * CAPTURE_RING_STROKE_RATIO);
+        // a stroke is centered on the path, so subtract it to keep the outer edge inside the tile
+        int ringDiameter = (int) (tile * CAPTURE_RING_RATIO - strokeWidth);
+        int ringInset = (tile - ringDiameter) / 2;
+
+        Stroke originalStroke = g.getStroke();
         g.setColor(LEGAL_MOVE_DOT_COLOR);
-        for (Location destination : boardController.getLegalDestinations()) {
-            int x = ox + destination.getCol() * tile + inset;
-            int y = oy + destination.getRow() * tile + inset;
-            g.fillOval(x, y, diameter, diameter);
+
+        for (Location dest : boardController.getLegalDestinations()) {
+            int row = dest.getRow();
+            int col = dest.getCol();
+            boolean isCapture = snapshot[row][col] != null;
+
+            if (isCapture) {
+                g.setStroke(new BasicStroke(strokeWidth));
+                g.drawOval(ox + col * tile + ringInset, oy + row * tile + ringInset,
+                        ringDiameter, ringDiameter);
+            } else {
+                g.setStroke(originalStroke);
+                g.fillOval(ox + col * tile + dotInset, oy + row * tile + dotInset,
+                        dotDiameter, dotDiameter);
+            }
         }
+
+        g.setStroke(originalStroke);
     }
 
     private class BoardMouseListener extends MouseAdapter {
