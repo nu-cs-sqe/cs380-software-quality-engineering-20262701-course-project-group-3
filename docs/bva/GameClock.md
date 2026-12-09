@@ -100,7 +100,7 @@
 
 | Test case                                    | System under test                                                                                 | Expected output                                                                    | Implemented? |
 |----------------------------------------------|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|--------------|
-| TC54: Pause during Black turn                | Start; W 2 s; switch; B 3 s; pause; advance 10 s                                                  | `(178, 177)` remains frozen.                                                       | :x:          |
+| TC54: Pause during Black turn                | Start; W 2 s; switch; B 3 s; pause; advance 10 s                                                  | `(178, 177)` remains frozen.                                                       | :white_check_mark:          |
 | TC55: Resume during Black turn               | Start; W 2 s; switch; B 3 s; pause; advance 10 s; start; advance 2 s                              | `(178, 175)`; White does not resume.                                               | :x:          |
 | TC56: Black pause preserves fractional time  | Start; switch immediately; B 500 ms; pause; advance 10 s; start; advance 500 ms                   | `(180, 179)`; paused interval is excluded.                                         | :x:          |
 | TC57: Repeated start and pause on Black turn | Start; switch immediately; B 500 ms; start again; advance 500 ms; pause; advance 5 s; pause again | `(180, 179)`; no lost or double-counted time.                                      | :x:          |
