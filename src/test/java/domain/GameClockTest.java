@@ -641,6 +641,28 @@ public class GameClockTest {
         assertRemaining(clock, 180L, 179L);
     }
 
+    @Test
+    void countdown_RepeatedBlackStartAndPause_DoesNotDoubleCountTime() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+
+        clock.start();
+        clock.switchTurn();
+
+        setTime(timeSource, 500_000_000L);
+        clock.start();
+
+        setTime(timeSource, 1_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 180L, 179L);
+
+        setTime(timeSource, 6_000_000_000L);
+        clock.pause();
+
+        assertRemaining(clock, 180L, 179L);
+    }
+
     private LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
