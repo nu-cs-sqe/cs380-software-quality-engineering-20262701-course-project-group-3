@@ -247,18 +247,12 @@ public class GameState {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 
-        if (promotion == PieceType.KING
+        boolean requiresPromotion =
+                Move.requiresPromotion(movedPiece.get(), to);
+
+        if (requiresPromotion == (promotion == null)
+                || promotion == PieceType.KING
                 || promotion == PieceType.PAWN) {
-            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
-        }
-
-        if (Move.requiresPromotion(movedPiece.get(), to)
-                && promotion == null) {
-            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
-        }
-
-        if (promotion != null
-                && !Move.requiresPromotion(movedPiece.get(), to)) {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 

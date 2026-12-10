@@ -2738,6 +2738,55 @@ class GameStateTest {
                 board, gameState, from, to, PieceType.QUEEN);
     }
 
+    @Test
+    void makeMove_IllegalPromotionDestination_RejectsWithoutMutation() {
+        // Empty diagonal
+        assertIllegalPromotionDestination(
+                new Location(1, 4),
+                new Location(0, 5),
+                null);
+
+        // Occupied forward square
+        assertIllegalPromotionDestination(
+                new Location(1, 4),
+                new Location(0, 4),
+                new Rook(BLACK));
+
+        // Friendly diagonal
+        assertIllegalPromotionDestination(
+                new Location(1, 4),
+                new Location(0, 5),
+                new Bishop(WHITE));
+
+        // Wrong end of board
+        assertIllegalPromotionDestination(
+                new Location(6, 4),
+                new Location(7, 4),
+                null);
+
+        // Skipped rank
+        assertIllegalPromotionDestination(
+                new Location(2, 4),
+                new Location(0, 4),
+                null);
+    }
+
+    private void assertIllegalPromotionDestination(
+            Location from, Location to, Piece occupant) {
+
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        board.setPiece(from, new Pawn(WHITE));
+
+        if (occupant != null) {
+            board.setPiece(to, occupant);
+        }
+
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.QUEEN);
+    }
+
     private void assertRejectedPromotionPreservesState(
             Board board,
             GameState gameState,
