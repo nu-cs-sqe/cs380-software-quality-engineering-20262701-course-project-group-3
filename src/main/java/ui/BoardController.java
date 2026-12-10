@@ -110,6 +110,20 @@ public class BoardController {
                 gameState.getLegalDestinations(board, location);
     }
 
+    public Optional<Move> getLastMove() {
+        List<Move> history = gameState.getMoveHistory();
+
+        if (history.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(history.get(history.size() - 1));
+    }
+
+    public Optional<Location> getSelectedLocation() {
+        return Optional.ofNullable(selectedLocation);
+    }
+
     public List<Location> getLegalDestinations() {
         return legalDestinations;
     }

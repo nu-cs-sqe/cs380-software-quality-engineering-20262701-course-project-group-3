@@ -407,6 +407,18 @@ class BoardControllerTest {
         EasyMock.verify(timeSource, chooser);
     }
 
+    @Test
+    void getLastMove_NewGame_ReturnsEmpty() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        BoardController controller = new BoardController(
+                board, gameState, Optional::empty);
+
+        assertTrue(controller.getLastMove().isEmpty());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
