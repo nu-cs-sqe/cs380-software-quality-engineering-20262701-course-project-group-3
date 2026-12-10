@@ -141,6 +141,20 @@ public class GameState {
         return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
     }
 
+    public boolean canClaimFiftyMoveDraw() {
+        return !isGameOver() && halfmoveClock >= 100;
+    }
+
+    /** Claims a draw only after a non-expired checkpoint and 100 completed halfmoves. */
+    public boolean claimFiftyMoveDraw(Board board) {
+        if (checkTimeout(board) || !canClaimFiftyMoveDraw()) {
+            return false;
+        }
+        clock.freezeAtCheckpoint();
+        status = Status.FIFTY_MOVE_DRAW;
+        return true;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }
@@ -416,6 +430,8 @@ public class GameState {
         } else if (board.hasInsufficientMatingMaterial(PieceColor.WHITE)
                 && board.hasInsufficientMatingMaterial(PieceColor.BLACK)) {
             status = Status.INSUFFICIENT_MATERIAL;
+        } else if (halfmoveClock >= 150) {
+            status = Status.SEVENTY_FIVE_MOVE_DRAW;
         } else {
             status = Status.IN_PROGRESS;
         }

@@ -72,6 +72,22 @@ public class BoardController {
         return true;
     }
 
+    public boolean canClaimFiftyMoveDraw() {
+        return gameState.canClaimFiftyMoveDraw();
+    }
+
+    public boolean claimFiftyMoveDraw() {
+        if (gameState.isGameOver()) {
+            return false;
+        }
+        boolean accepted = gameState.claimFiftyMoveDraw(board);
+        if (gameState.isGameOver()) {
+            clearSelection();
+            fireGameStatusChanged();
+        }
+        return accepted;
+    }
+
     public Optional<PieceColor> getWinner() {
         return gameState.getWinner();
     }

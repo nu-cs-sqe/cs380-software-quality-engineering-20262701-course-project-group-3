@@ -1037,4 +1037,42 @@ public class GameClockTest {
         assertEquals(blackSeconds,
                 clock.getRemainingSeconds(PieceColor.BLACK));
     }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 1", "BLACK, 1", "WHITE, 0", "BLACK, 0", "WHITE, 2", "BLACK, 2", "WHITE, 3", "BLACK, 3"})
+    void freezeAtCheckpoint_AcceptedSample_StopsWithoutSwitching(PieceColor active, int mode) {
+        long start = 123L;
+        long resume = 90_000_000_123L;
+        LongSupplier source;
+        if (mode == 0) {
+            source = strictTimeSource();
+        } else if (mode == 3) {
+            source = strictTimeSource(resume, resume + 3_000_000_000L);
+        } else {
+            source = strictTimeSource(start, start + 7_000_000_000L,
+                    resume, resume + 3_000_000_000L);
+        }
+        GameClock clock = new GameClock(mode == 0 ? 0 : 1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        if (mode != 3) {
+            clock.start();
+        }
+        if (mode == 2) {
+            clock.pause();
+        }
+        assertFalse(clock.checkpoint());
+        clock.freezeAtCheckpoint();
+        clock.freezeAtCheckpoint();
+        long charged = mode == 3 ? 60L : 53L;
+        long white = mode == 0 ? -1L : active == PieceColor.WHITE ? charged : 60L;
+        long black = mode == 0 ? -1L : active == PieceColor.BLACK ? charged : 60L;
+        assertRemaining(clock, white, black);
+        clock.start();
+        assertRemaining(clock, mode != 0 && active == PieceColor.WHITE ? charged - 3L : white,
+                mode != 0 && active == PieceColor.BLACK ? charged - 3L : black);
+        EasyMock.verify(source);
+    }
+
 }

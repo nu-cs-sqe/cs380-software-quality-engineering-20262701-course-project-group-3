@@ -8,18 +8,18 @@ time source.
 
 ### Method under test: `handleSquareClick(Location)` (including proposed chooser injection)
 
-| Test case                    | System under test                                                        | Expected output                                                                                                   | Implemented?       |
-|------------------------------|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|--------------------|
-| TC01: Ordinary move          | Select ordinary pawn and legal destination                               | Chooser not invoked; one move and notification sequence                                                           | :white_check_mark: |
-| TC02: Promotion selection    | Select promotable pawn and legal final square; chooser returns KNIGHT    | Chooser once; one promotion move; turn and history listeners each notified once                                   | :white_check_mark: |
-| TC03: Cancel or close        | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry                              | :white_check_mark: |
-| TC04: Invalid selection      | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                                            | :white_check_mark: |
-| TC05: Illegal destination    | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                                                    | :white_check_mark: |
-| TC06: Timed selection        | Advance mock time during chooser then return valid promotion             | Click and post-dialog checks plus domain entry/final checks; elapsed charged once; opponent runs after acceptance | :white_check_mark: |
-| TC07: Timed cancellation     | Advance mock time during chooser and cancel before deadline              | Post-dialog check; no turn switch; elapsed not refunded; selection remains                                        | :white_check_mark: |
-| TC08: Last successful move   | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering                             | :white_check_mark: |
-| TC09: Initial last move      | New controller before any move                                           | No last move available                                                                                            | :white_check_mark: |
-| TC10: Failed move result     | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                                                     | :white_check_mark: |
+| Test case                  | System under test                                                        | Expected output                                                                                                   | Implemented?       |
+|----------------------------|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|--------------------|
+| TC01: Ordinary move        | Select ordinary pawn and legal destination                               | Chooser not invoked; one move and notification sequence                                                           | :white_check_mark: |
+| TC02: Promotion selection  | Select promotable pawn and legal final square; chooser returns KNIGHT    | Chooser once; one promotion move; turn and history listeners each notified once                                   | :white_check_mark: |
+| TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry                              | :white_check_mark: |
+| TC04: Invalid selection    | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                                            | :white_check_mark: |
+| TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                                                    | :white_check_mark: |
+| TC06: Timed selection      | Advance mock time during chooser then return valid promotion             | Click and post-dialog checks plus domain entry/final checks; elapsed charged once; opponent runs after acceptance | :white_check_mark: |
+| TC07: Timed cancellation   | Advance mock time during chooser and cancel before deadline              | Post-dialog check; no turn switch; elapsed not refunded; selection remains                                        | :white_check_mark: |
+| TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering                             | :white_check_mark: |
+| TC09: Initial last move    | New controller before any move                                           | No last move available                                                                                            | :white_check_mark: |
+| TC10: Failed move result   | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                                                     | :white_check_mark: |
 
 ## Task 17: En Passant Capture (#83)
 
@@ -46,6 +46,7 @@ colors and both sides. Real domain objects with EasyMock PromotionChooser and Ga
 synchronization from notifications after a move.
 
 ### Methods under test: `handleSquareClick(Location)`, `isCaptureDestination(Location)`, `getLastMove()`,
+
 `getBoardSnapshot()`
 
 | Test case                                    | System under test                                                                            | Expected output                                                                                                                                                                                                             | Implemented?       |
@@ -77,9 +78,26 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 **Scope:** Terminal capture notifications, selection cleanup, post-draw input and listener synchronization.
 
 ### Methods under test: `handleSquareClick(Location location)`, `checkTimeout()`,
+
 `addListener(GameStateListener listener)`
 
 | Test case                                        | System under test                                                      | Expected output                                                                | Implemented?       |
 |--------------------------------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------------------|
 | TC25: Terminal capture notification order        | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :white_check_mark: |
 | TC26: Post-draw clicks, polls and late listeners | Further clicks/poll; late listener after draw                          | No transition events; late listener initial turn/status only                   | :white_check_mark: |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline
+precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed;
+positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Methods under test: `claimFiftyMoveDraw()` and `canClaimFiftyMoveDraw()`
+
+| Test case                        | System under test                                                              | Expected output                                                             | Implemented?       |
+|----------------------------------|--------------------------------------------------------------------------------|-----------------------------------------------------------------------------|--------------------|
+| TC27: Accepted status-only claim | Eligible selected position; successful claim                                   | One status event, no turn/move; selection cleared; prior last move retained | :white_check_mark: |
+| TC28: Rejected claim or timeout  | Ineligible positive claim; expired ineligible/eligible claim; already terminal | No event if live; one TIMEOUT event if new timeout; no duplicate events     | :white_check_mark: |
+

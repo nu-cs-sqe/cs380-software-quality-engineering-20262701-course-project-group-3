@@ -66,14 +66,14 @@ the corresponding public functionality becomes available.
 
 ### Method under test: `evaluatePosition(Board board)`
 
-| Test case                                          | System under test                                                                                                        | Expected output                                                                                         | Implemented?         |
-|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|----------------------|
-| TC01: Starting position is in progress             | Call `evaluatePosition()` on a standard starting position                                                                | Status is set to `IN_PROGRESS` because the side to move is not in check and has legal moves             | ✅                    |
-| TC02: Position results in checkmate                | Set up a checkmate position and call `evaluatePosition()`                                                                | Status is set to `CHECKMATE` because the side to move is in check and has no legal moves                | ✅                    |
-| TC03: Position results in stalemate                | Set up a stalemate position and call `evaluatePosition()`                                                                | Status is set to `STALEMATE` because the side to move is not in check and has no legal moves            | ✅                    |
-| TC04: King is in check but has legal moves         | Set up a position where the side to move is in check but has at least one legal move, then call `evaluatePosition()`     | Status is set to `IN_PROGRESS` because at least one legal response exists                               | ✅                    |
-| TC05: Position is not in check and has legal moves | Set up a position where the side to move is not in check and has at least one legal move, then call `evaluatePosition()` | Status is set to `IN_PROGRESS`                                                                          | ✅                    |
-| TC06: Check status is derived from the board       | Use a position with sufficient material; evaluate before and after placing the checking queen                            | The method detects check using `isKingAttacked()` rather than relying on a separately stored check flag | :white_check_mark:   |
+| Test case                                          | System under test                                                                                                        | Expected output                                                                                         | Implemented?       |
+|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|--------------------|
+| TC01: Starting position is in progress             | Call `evaluatePosition()` on a standard starting position                                                                | Status is set to `IN_PROGRESS` because the side to move is not in check and has legal moves             | ✅                  |
+| TC02: Position results in checkmate                | Set up a checkmate position and call `evaluatePosition()`                                                                | Status is set to `CHECKMATE` because the side to move is in check and has no legal moves                | ✅                  |
+| TC03: Position results in stalemate                | Set up a stalemate position and call `evaluatePosition()`                                                                | Status is set to `STALEMATE` because the side to move is not in check and has no legal moves            | ✅                  |
+| TC04: King is in check but has legal moves         | Set up a position where the side to move is in check but has at least one legal move, then call `evaluatePosition()`     | Status is set to `IN_PROGRESS` because at least one legal response exists                               | ✅                  |
+| TC05: Position is not in check and has legal moves | Set up a position where the side to move is not in check and has at least one legal move, then call `evaluatePosition()` | Status is set to `IN_PROGRESS`                                                                          | ✅                  |
+| TC06: Check status is derived from the board       | Use a position with sufficient material; evaluate before and after placing the checking queen                            | The method detects check using `isKingAttacked()` rather than relying on a separately stored check flag | :white_check_mark: |
 
 ### Method under test: `makeMove()`
 
@@ -210,6 +210,7 @@ entry and final precommit deadline samples precede mutation; rejection does not 
 freeze the clock.
 
 ### Method under test: `GameState(String whitePlayerName, String blackPlayerName, GameClock clock)`,
+
 `GameState(String whitePlayerName, String blackPlayerName)` and `makeMove(Board board, Location from, Location to)`
 
 | Test case                                       | System under test                                                                                                           | Expected output                                                                                                                                      | Implemented?       |
@@ -256,6 +257,7 @@ absent/valid/invalid; own king safe/attacked; active/wrong player; game in progr
 | TC46: Capture retained         | White pawn e7; Black rook f8; choice BISHOP | NORMAL Move; captured rook and BISHOP metadata              | :white_check_mark: |
 
 ### Method under test: `createCandidates(Board, Location, Location)`, `getLegalDestinations(Board, Location)`,
+
 `hasLegalMove(Board, PieceColor)`, `leavesKingAttacked(...)`
 
 | Test case                                | System under test                                                           | Expected output                                                                                | Implemented?       |
@@ -270,6 +272,7 @@ absent/valid/invalid; own king safe/attacked; active/wrong player; game in progr
 | TC54: Wrong player or empty source       | Query opposing pawn or empty square                                         | No destinations; no mutation                                                                   | :white_check_mark: |
 
 ### Method under test: `makeMove(Board board, Location from, Location to)` and
+
 `makeMove(Board board, Location from, Location to, PieceType promotion)`
 
 | Test case                                | System under test                                                                                         | Expected output                                                                                           | Implemented?       |
@@ -326,6 +329,7 @@ only; H=0; F unchanged for White or +1 for Black; EP empty; opponent becomes act
 switch. TC88 verifies no switch on rejection. The previous double step already resets H in a reachable position.
 
 ### Method under test: `createMove(Board, Location, Location, PieceType)`,
+
 `createCandidates(Board, Location, Location)`, `getLegalDestinations(Board, Location)`,
 `makeMove(Board, Location, Location, PieceType)`
 
@@ -347,6 +351,7 @@ switch. TC88 verifies no switch on rejection. The previous double step already r
 | TC87: Friendly occupies target              | EP=d6; White pawn e5; Black pawn d5; place White piece at d6; attempt e5xd6                                                                              | d6 excluded; ILLEGAL_MOVE; all state unchanged                                                                        | :white_check_mark: |
 
 ### Method under test: `leavesKingAttacked(Board, PieceColor, Move)`, `filterLegal(Board, PieceColor, List<Move>)`,
+
 `hasLegalMove(Board, PieceColor)`, `evaluatePosition(Board)` (via `makeMove`)
 
 | Test case                                         | System under test                                                         | Expected output                                                                                                 | Implemented?       |
@@ -381,6 +386,7 @@ games.
 | TC99: Both players lose a right in one move | Original corner rook captures opponent original corner rook on same file; kings safe                                                   | Exactly the two corresponding rights revoked; opposite sides retained                                                                      | :white_check_mark: |
 
 ### Methods under test: `createMove(...)`, `createCandidates(...)`, `getLegalDestinations(...)`, `makeMove(...)`,
+
 `hasLegalMove(...)`, `evaluatePosition(...)`
 
 | Test case                               | System under test                                                                                                                                                          | Expected output                                                                                                                                                                 | Implemented?       |
@@ -400,6 +406,7 @@ games.
 | TC112: Queenside occupancy              | For each color block b-, c- or d-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible                                      | No castle; ILLEGAL_MOVE; state unchanged                                                                                                                                        | :white_check_mark: |
 
 ### Methods under test: `leavesKingAttacked(...)`, `filterLegal(...)`, `hasLegalMove(...)`, `evaluatePosition(...)`,
+
 `getLegalDestinations(...)`, `makeMove(...)`
 
 | Test case                                | System under test                                                                                                                                                                | Expected output                                                                                                                                           | Implemented?       |
@@ -425,29 +432,30 @@ games.
 **BVA / equivalence partitions:** no flag/flag; White/Black flag; draw/win; valid/invalid entry; expiration during
 validation; terminal/ongoing accepted move; no resampling after accepted timestamp. Use real Board and EasyMock source.
 For rejection compare board, history, captured maps, H/F/EP, all four castling rights and active player; only
-status/result/clock may change. Automatic material draws are adjudicated after moves or direct evaluation (Task 20). getWinner returns
+status/result/clock may change. Automatic material draws are adjudicated after moves or direct evaluation (Task 20).
+getWinner returns
 Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unspecified result.
 
-| Test case                                   | System under test                                                                                                | Expected output                                                                                  | Implemented?       |
-|---------------------------------------------|------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|--------------------|
-| TC123: Positive and untimed polling         | Timed positive (including 1 ns); untimed; call checkTimeout                                                      | No transition; IN_PROGRESS; no winner; untimed no read                                           | :white_check_mark: |
-| TC124: White flags                          | Standard board, White reaches zero; poll                                                                         | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change                          | :white_check_mark: |
-| TC125: Black flags                          | White completes move after 2 s; Black reaches zero; poll                                                         | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control                               | :white_check_mark: |
-| TC126: Timeout draw                         | Live position: nonflagging bare king or minor(s) unable to mate; flagging side sufficient; both colors           | TIMEOUT; no winner; frozen clocks                                                                | :white_check_mark: |
-| TC127: Supported material win               | Nonflagging side two knights or single minor with supporting opposing material                                   | TIMEOUT; nonflagging side winner; position remains live with sufficient material                 | :white_check_mark: |
-| TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source                                     | No transition, read or result change                                                             | :white_check_mark: |
-| TC129: Expired entry precedence             | At exact deadline or overdue attempt legal move, empty source, wrong color, illegal destination or bad promotion | GAME_OVER with no move; timeout recorded before validation; state atomic                         | :white_check_mark: |
-| TC130: Final deadline rejection             | Entry 1 ns positive; final precommit exactly zero or 1 ns overdue                                                | GAME_OVER; no board/history/counter/rights changes; no switch                                    | :white_check_mark: |
-| TC131: Accepted final positive              | Entry positive, final 1 ns positive; next source value beyond former deadline                                    | SUCCESS; exactly two reads before commit; one move; opponent active and charged only afterward   | :white_check_mark: |
-| TC132: Normal capture rejected at commit    | Legal capture with nonzero prior history/counters; entry positive, final zero                                    | GAME_OVER; captured piece and capture maps intact; prior history/turn retained                   | :white_check_mark: |
-| TC133: Promotion rejected at commit         | Legal quiet or capture promotion; entry positive, final zero                                                     | GAME_OVER; original pawn and destination unchanged; no promotion or capture                      | :white_check_mark: |
-| TC134: En passant rejected at commit        | Create target through opposing double step; entry positive, final zero                                           | GAME_OVER; both pawns and EP target retained; history/counters unchanged                         | :white_check_mark: |
-| TC135: Castling rejected at commit          | Eligible castle; entry positive, final zero; both colors/sides as fixtures permit                                | GAME_OVER; king and rook unchanged; all rights intact                                            | :white_check_mark: |
-| TC136: Ordinary invalid move before flag    | At entry positive but illegal move; next poll overdue                                                            | Ordinary rejection; mover keeps running; next check adjudicates timeout                          | :white_check_mark: |
-| TC137: Timed checkmate                      | Accepted mating move at positive final sample; next source overdue                                               | SUCCESS; CHECKMATE; mover wins; both times frozen at final sample; no later timeout override     | :white_check_mark: |
-| TC138: Timed stalemate                      | Accepted stalemating move at positive final sample                                                               | SUCCESS; STALEMATE; no winner; both frozen at final sample                                       | :white_check_mark: |
-| TC139: Direct position evaluation           | Evaluate live checkmate/stalemate with running clock                                                             | Terminal result and correct winner/draw; pause once at evaluation; subsequent polls do not read  | :white_check_mark: |
-| TC140: Terminal immutability                | After each terminal status, evaluate different live board and attempt a move                                     | Result unchanged; GAME_OVER; public legal destinations empty; pure analysis still usable         | :white_check_mark: |
+| Test case                                   | System under test                                                                                                | Expected output                                                                                 | Implemented?       |
+|---------------------------------------------|------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|--------------------|
+| TC123: Positive and untimed polling         | Timed positive (including 1 ns); untimed; call checkTimeout                                                      | No transition; IN_PROGRESS; no winner; untimed no read                                          | :white_check_mark: |
+| TC124: White flags                          | Standard board, White reaches zero; poll                                                                         | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change                         | :white_check_mark: |
+| TC125: Black flags                          | White completes move after 2 s; Black reaches zero; poll                                                         | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control                              | :white_check_mark: |
+| TC126: Timeout draw                         | Live position: nonflagging bare king or minor(s) unable to mate; flagging side sufficient; both colors           | TIMEOUT; no winner; frozen clocks                                                               | :white_check_mark: |
+| TC127: Supported material win               | Nonflagging side two knights or single minor with supporting opposing material                                   | TIMEOUT; nonflagging side winner; position remains live with sufficient material                | :white_check_mark: |
+| TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source                                     | No transition, read or result change                                                            | :white_check_mark: |
+| TC129: Expired entry precedence             | At exact deadline or overdue attempt legal move, empty source, wrong color, illegal destination or bad promotion | GAME_OVER with no move; timeout recorded before validation; state atomic                        | :white_check_mark: |
+| TC130: Final deadline rejection             | Entry 1 ns positive; final precommit exactly zero or 1 ns overdue                                                | GAME_OVER; no board/history/counter/rights changes; no switch                                   | :white_check_mark: |
+| TC131: Accepted final positive              | Entry positive, final 1 ns positive; next source value beyond former deadline                                    | SUCCESS; exactly two reads before commit; one move; opponent active and charged only afterward  | :white_check_mark: |
+| TC132: Normal capture rejected at commit    | Legal capture with nonzero prior history/counters; entry positive, final zero                                    | GAME_OVER; captured piece and capture maps intact; prior history/turn retained                  | :white_check_mark: |
+| TC133: Promotion rejected at commit         | Legal quiet or capture promotion; entry positive, final zero                                                     | GAME_OVER; original pawn and destination unchanged; no promotion or capture                     | :white_check_mark: |
+| TC134: En passant rejected at commit        | Create target through opposing double step; entry positive, final zero                                           | GAME_OVER; both pawns and EP target retained; history/counters unchanged                        | :white_check_mark: |
+| TC135: Castling rejected at commit          | Eligible castle; entry positive, final zero; both colors/sides as fixtures permit                                | GAME_OVER; king and rook unchanged; all rights intact                                           | :white_check_mark: |
+| TC136: Ordinary invalid move before flag    | At entry positive but illegal move; next poll overdue                                                            | Ordinary rejection; mover keeps running; next check adjudicates timeout                         | :white_check_mark: |
+| TC137: Timed checkmate                      | Accepted mating move at positive final sample; next source overdue                                               | SUCCESS; CHECKMATE; mover wins; both times frozen at final sample; no later timeout override    | :white_check_mark: |
+| TC138: Timed stalemate                      | Accepted stalemating move at positive final sample                                                               | SUCCESS; STALEMATE; no winner; both frozen at final sample                                      | :white_check_mark: |
+| TC139: Direct position evaluation           | Evaluate live checkmate/stalemate with running clock                                                             | Terminal result and correct winner/draw; pause once at evaluation; subsequent polls do not read | :white_check_mark: |
+| TC140: Terminal immutability                | After each terminal status, evaluate different live board and attempt a move                                     | Result unchanged; GAME_OVER; public legal destinations empty; pure analysis still usable        | :white_check_mark: |
 
 ## Task 20: Insufficient Material Detection
 
@@ -473,6 +481,7 @@ nanosecond before the deadline.
 | TC148: Existing insufficient material draw     | Previously material-drawn state; evaluate live board; attempt move and query destinations | Draw immutable; GAME_OVER; no destinations; pure analysis still works | :white_check_mark: |
 
 ### Methods under test: `makeMove(Board board, Location from, Location to)`,
+
 `makeMove(Board board, Location from, Location to, PieceType promotion)` and `evaluatePosition(Board board)`
 
 | Test case                                    | System under test                                                                            | Expected output                                                                         | Implemented?       |
@@ -494,11 +503,52 @@ selection and confirmation are covered at the end.
 
 | Test case                                 | System under test                                                                          | Expected output                                                                                           | Implemented? |
 |-------------------------------------------|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|--------------|
-| TC141: White resigns                      | Standard board; `resign(WHITE)`                                                            | `RESIGNED`; status `RESIGNATION`; winner BLACK; resigned color WHITE                                      | ✅           |
-| TC142: Black resigns                      | Standard board; W e2-e4; `resign(BLACK)`                                                   | `RESIGNED`; status `RESIGNATION`; winner WHITE; resigned color BLACK                                      | ✅           |
-| TC143: Non-active player resigns          | Standard board, White to move; `resign(BLACK)`                                             | `RESIGNED`; winner WHITE; active player still White                                                       | ✅           |
-| TC144: Opponent cannot mate               | White king only; Black king and queen; `resign(BLACK)`                                     | `RESIGNED`; status `RESIGNATION`; no winner (draw); resigned color BLACK                                  | ✅           |
-| TC145: Resigner's material is irrelevant  | White king only; Black king and queen; `resign(WHITE)`                                     | `RESIGNED`; winner BLACK                                                                                  | ✅           |
-| TC147: Positive clock                     | Blitz clock, EasyMock source; active clock at 1 ns positive; `resign`                      | `RESIGNED`; no timeout recorded                                                                           | ✅           |
-| TC149: Overdue flag, other player resigns | White's clock overdue; `resign(BLACK)`                                                     | `TIMED_OUT`; status `TIMEOUT`; White flagged; resignation not recorded                                    | ✅           |
-| TC151: Repeated resignation               | `resign(WHITE)` then `resign(WHITE)` again, and then `resign(BLACK)`                       | First `RESIGNED`; later calls `ALREADY_OVER`; result unchanged                                            | ✅           |
+| TC169: White resigns                      | Standard board; `resign(WHITE)`                                                            | `RESIGNED`; status `RESIGNATION`; winner BLACK; resigned color WHITE                                      | ✅           |
+| TC170: Black resigns                      | Standard board; W e2-e4; `resign(BLACK)`                                                   | `RESIGNED`; status `RESIGNATION`; winner WHITE; resigned color BLACK                                      | ✅           |
+| TC171: Non-active player resigns          | Standard board, White to move; `resign(BLACK)`                                             | `RESIGNED`; winner WHITE; active player still White                                                       | ✅           |
+| TC172: Opponent cannot mate               | White king only; Black king and queen; `resign(BLACK)`                                     | `RESIGNED`; status `RESIGNATION`; no winner (draw); resigned color BLACK                                  | ✅           |
+| TC173: Resigner's material is irrelevant  | White king only; Black king and queen; `resign(WHITE)`                                     | `RESIGNED`; winner BLACK                                                                                  | ✅           |
+| TC174: Positive clock                     | Blitz clock, EasyMock source; active clock at 1 ns positive; `resign`                      | `RESIGNED`; no timeout recorded                                                                           | ✅           |
+| TC175: Overdue flag, other player resigns | White's clock overdue; `resign(BLACK)`                                                     | `TIMED_OUT`; status `TIMEOUT`; White flagged; resignation not recorded                                    | ✅           |
+| TC176: Repeated resignation               | `resign(WHITE)` then `resign(WHITE)` again, and then `resign(BLACK)`                       | First `RESIGNED`; later calls `ALREADY_OVER`; result unchanged                                            | ✅           |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline
+precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed;
+positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Method under test: `canClaimFiftyMoveDraw()`
+
+| Test case                               | System under test                              | Expected output                             | Implemented?       |
+|-----------------------------------------|------------------------------------------------|---------------------------------------------|--------------------|
+| TC153: Eligibility around 100 halfmoves | 98→99→100→101 quiet legal moves                | False at 98/99; true at 100/101; still live | :white_check_mark: |
+| TC154: Eligibility at 149 halfmoves     | 148→149 quiet moves                            | Still live and eligible at 149              | :white_check_mark: |
+| TC155: Pure eligibility query           | Pure eligibility query with strict time source | No time reads or state changes              | :white_check_mark: |
+
+### Method under test: `makeMove(Board, Location, Location)`
+
+| Test case                                | System under test                                                                                         | Expected output                                                                                                   | Implemented?       |
+|------------------------------------------|-----------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|--------------------|
+| TC156: Automatic draw at 150             | 149→150 quiet move, both colors using supported fixture                                                   | SUCCESS; SEVENTY_FIVE_MOVE_DRAW; no winner; claim unavailable; final turn/history/H/F/EP/rights/captures retained | :white_check_mark: |
+| TC157: Existing terminal-rule precedence | At 149 quiet mating, stalemating or material-dead move; existing counter helper seeds a defensive fixture | Checkmate wins over automatic draw; stalemate/material priority preserved                                         | :white_check_mark: |
+| TC158: Final deadline boundary           | At 149 final precommit 1 ns positive vs exact expiry or 1 ns overdue                                      | In-time terminal freezes at final sample; expired rejected as TIMEOUT; no move                                    | :white_check_mark: |
+
+### Method under test: `makeMove(Board, Location, Location)` (counter resets and castling)
+
+| Test case                           | System under test                                           | Expected output                                  | Implemented?       |
+|-------------------------------------|-------------------------------------------------------------|--------------------------------------------------|--------------------|
+| TC159: Pawn or capture resets count | Pawn move or capture at H=100/149; quiet promotion at H=149 | H=0; eligibility false; no move-count draw       | :white_check_mark: |
+| TC160: Castling at threshold        | Quiet castle near threshold with rights intact              | H increments; at 150 auto draw if otherwise live | :white_check_mark: |
+
+### Method under test: `claimFiftyMoveDraw(Board)`
+
+| Test case                           | System under test                                                                   | Expected output                                                                                     | Implemented?       |
+|-------------------------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|--------------------|
+| TC161: Accepted claim at final 1 ns | Eligible active White/Black, 1 ns positive at claim, next hypothetical time overdue | Accepted; FIFTY_MOVE_DRAW; one sample; no turn switch; complete state unchanged except status/clock | :white_check_mark: |
+| TC162: Expired claim precedence     | Eligible or ineligible claim at exact deadline or 1 ns overdue                      | TIMEOUT has precedence; claim not accepted; winner or draw follows directional material             | :white_check_mark: |
+| TC163: Ineligible positive claim    | Ineligible live claim at H=99 before expiry                                         | False; still live and running; no mutation except checkpoint debit                                  | :white_check_mark: |
+| TC164: Untimed claim                | Eligible untimed claim at H=100/101/149; prior capture retained                     | Accepted; no reads, no move/history/turn/counter changes                                            | :white_check_mark: |
+| TC165: Terminal claim immutability  | Claim after any terminal status; repeat accepted claim                              | False; no read or result change; no further gameplay                                                | :white_check_mark: |
