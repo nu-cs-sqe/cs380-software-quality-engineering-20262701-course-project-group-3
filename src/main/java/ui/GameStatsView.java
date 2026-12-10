@@ -22,9 +22,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Map;
-import java.util.HashMap;
-import javax.swing.ImageIcon;
-import javax.swing.SwingConstants;
 
 /**
  * <u>GameStatsView</u>
@@ -39,16 +36,8 @@ import javax.swing.SwingConstants;
  * {@link #createContentPanel(Component)} to assemble the game display.
  */
 public final class GameStatsView implements GameStateListener {
-    static final int BASE_SIZE = 400;
-    static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
-    static final double MIN_SCALE = 0.5;
-
     private static final int HISTORY_BASE_WIDTH = 200;
     private static final int MOVE_FONT_SIZE = 14;
-    private static final int CAPTURED_ICON_SIZE = 18;
-    private static final PieceType[] CAPTURED_DISPLAY_ORDER = {
-        PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
-    };
 
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
     private final JScrollPane moveScrollPane;
@@ -157,9 +146,6 @@ public final class GameStatsView implements GameStateListener {
         moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
         moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
         historyPanel.add(moveScrollPane);
-
-        whitePanel.onRescale = () -> renderCaptured(whitePanel);
-        blackPanel.onRescale = () -> renderCaptured(blackPanel);
     }
 
     /**
@@ -173,38 +159,7 @@ public final class GameStatsView implements GameStateListener {
                 + ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK)));
     }
 
-    /**
-     * Rebuilds a player's captured-pieces row. The pieces a player has captured
-     * are the opponent's color, so capturedColor is the color of the sprites to draw.
-     */
-    private void renderCaptured(PlayerPanel panel) {
-        JPanel row = panel.captured;
-        row.removeAll();
-        row.add(panel.capturedTitle);
 
-        int size = Math.max(8, (int) Math.round(CAPTURED_ICON_SIZE * panel.getScale()));
-
-        for (PieceType type : CAPTURED_DISPLAY_ORDER) {
-            int count = panel.capturedCounts.getOrDefault(type, 0);
-            if (count <= 0) {
-                continue;
-            }
-
-            JLabel icon = new JLabel(new ImageIcon(
-                    SpriteCache.getScaled(panel.capturedColor, type, size)));
-            if (count > 1) {
-                icon.setText("x" + count);
-                icon.setFont(panel.capturedTitle.getFont()); // already rescaled by ScalingPanel
-                icon.setForeground(panel.textColor);
-                icon.setHorizontalTextPosition(SwingConstants.RIGHT);
-                icon.setIconTextGap(2);
-            }
-            row.add(icon);
-        }
-
-        row.revalidate();
-        row.repaint();
-    }
 
     /**
      * Returns whether the GUI clock refresh timer is running.
@@ -232,14 +187,6 @@ public final class GameStatsView implements GameStateListener {
         content.add(whitePanel, BorderLayout.SOUTH);
 
         return content;
-    }
-
-    /**
-     * <u>getCapturedPanel</u>
-     * <p> Returns the panel where a player's captured pieces are displayed.
-     */
-    public JPanel getCapturedPanel(PieceColor color) {
-        return color == PieceColor.WHITE ? whitePanel.captured : blackPanel.captured;
     }
 
     /**
@@ -289,10 +236,8 @@ public final class GameStatsView implements GameStateListener {
             bar.setValue(bar.getMaximum());
         });
 
-        whitePanel.capturedCounts = new HashMap<>(piecesCapturedByWhitePlayer);
-        blackPanel.capturedCounts = new HashMap<>(piecesCapturedByBlackPlayer);
-        renderCaptured(whitePanel);
-        renderCaptured(blackPanel);
+        whitePanel.renderCaptured(piecesCapturedByWhitePlayer);
+        blackPanel.renderCaptured(piecesCapturedByBlackPlayer);
     }
 
     private JLabel moveCell(String text, boolean bold) {

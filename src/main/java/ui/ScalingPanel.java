@@ -22,6 +22,10 @@ import java.util.List;
  * registered with a base font size and rescaled whenever the parent is resized.
  */
 class ScalingPanel extends JPanel {
+    static final double MIN_SCALE = 0.5;
+
+    private static final int BASE_SIZE = 400;
+    private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
 
     private final List<JComponent> labels = new ArrayList<>();
     private final List<Integer> baseSizes = new ArrayList<>();
@@ -38,7 +42,7 @@ class ScalingPanel extends JPanel {
         this.textColor = textColor;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(true);
-        setBackground(GameStatsView.BACKGROUND_COLOR);
+        setBackground(BACKGROUND_COLOR);
     }
 
     /**
@@ -124,7 +128,7 @@ class ScalingPanel extends JPanel {
      */
     double computeScale(Container parent) {
         int size = Math.min(parent.getWidth(), parent.getHeight());
-        return Math.max(GameStatsView.MIN_SCALE, size / (double) GameStatsView.BASE_SIZE);
+        return Math.max(MIN_SCALE, size / (double) BASE_SIZE);
     }
 
     protected double getScale() {
