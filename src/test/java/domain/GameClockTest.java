@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -828,6 +830,45 @@ public class GameClockTest {
     void constructor_NullTimeSource_ThrowsNullPointerException() {
         assertThrows(NullPointerException.class,
                 () -> new GameClock(3, null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 59999999999, false", "WHITE, 60000000000, true",
+        "WHITE, 60000000001, true", "WHITE, 90000000000, true",
+        "BLACK, 59999999999, false", "BLACK, 60000000000, true",
+        "BLACK, 60000000001, true", "BLACK, 90000000000, true"})
+    void checkpoint_ActiveDeadline_StopsOnlyAtZero(PieceColor active,
+                                                  long elapsed, boolean expired) {
+        long start = 7_000_000_000L;
+        long sample = start + elapsed;
+        LongSupplier source = expired
+                ? strictTimeSource(start, sample)
+                : strictTimeSource(start, sample, sample, sample + 1L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+
+        assertEquals(expired, clock.checkpoint());
+        long remaining = expired ? 0L : 1L;
+        assertRemaining(clock, active == PieceColor.WHITE ? remaining : 60L,
+                active == PieceColor.BLACK ? remaining : 60L);
+        if (expired) {
+            assertTrue(clock.checkpoint());
+        } else {
+            assertEquals(0L, clock.getRemainingSeconds(active));
+        }
+        EasyMock.verify(source);
+    }
+
+    private LongSupplier strictTimeSource(long... timestamps) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        for (long timestamp : timestamps) {
+            EasyMock.expect(source.getAsLong()).andReturn(timestamp);
+        }
+        EasyMock.replay(source);
+        return source;
     }
 
     private LongSupplier mockTimeSource(long initialNanos) {

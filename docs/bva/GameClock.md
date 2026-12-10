@@ -124,9 +124,9 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC66: Positive boundary | Both colors, active clock has 1 ns left | checkpoint false; active display 1; opponent unchanged; running | :x: |
-| TC67: Exact boundary | Both colors, remaining 0 ns | checkpoint true; active 0; both frozen; one source read | :x: |
-| TC68: Overdue boundary | Both colors, 1 ns overdue or substantially overdue | checkpoint true; active 0; no negative time; inactive unchanged | :x: |
+| TC66: Positive boundary | Both colors, active clock has 1 ns left | checkpoint false; active display 1; opponent unchanged; running | :white_check_mark: |
+| TC67: Exact boundary | Both colors, remaining 0 ns | checkpoint true; active 0; both frozen; one source read | :white_check_mark: |
+| TC68: Overdue boundary | Both colors, 1 ns overdue or substantially overdue | checkpoint true; active 0; no negative time; inactive unchanged | :white_check_mark: |
 | TC69: Untimed | Strict supplier with no expectations; checkpoint and completion | false; both -1; no source reads | :x: |
 | TC70: Not started or paused positive | Checkpoint before start and after positive pause; advance time | false; no supplier read; remaining unchanged | :x: |
 | TC71: Paused expired / repeated checkpoint | Pause at zero or checkpoint after flag; advance time and checkpoint again | true; no supplier read; both frozen | :x: |
