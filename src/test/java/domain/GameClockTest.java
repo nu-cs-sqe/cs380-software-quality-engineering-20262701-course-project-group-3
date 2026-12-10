@@ -923,6 +923,30 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @Test
+    void finishMove_RepeatedFractionalCheckpoints_PreserveExactDebits() {
+        long start = 7_000_000_000L;
+        LongSupplier source = strictTimeSource(start, start + 400_000_000L,
+                start + 900_000_000L, start + 900_000_000L,
+                start + 1_400_000_000L, start + 1_500_000_000L,
+                start + 1_500_000_000L, start + 2_400_000_000L,
+                start + 2_500_000_000L);
+        GameClock clock = new GameClock(1, source);
+        clock.start();
+        assertFalse(clock.checkpoint());
+        assertFalse(clock.checkpoint());
+        assertRemaining(clock, 60L, 60L);
+        clock.finishMove(false);
+        assertFalse(clock.checkpoint());
+        clock.finishMove(false);
+        assertFalse(clock.checkpoint());
+
+        assertRemaining(clock, 59L, 60L);
+        assertEquals(59L, clock.getRemainingSeconds(PieceColor.WHITE));
+        assertEquals(58L, clock.getRemainingSeconds(PieceColor.WHITE));
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {
