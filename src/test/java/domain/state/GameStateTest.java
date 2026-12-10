@@ -2430,6 +2430,30 @@ class GameStateTest {
         assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
+    @Test
+    void getLegalDestinations_InvalidPromotionSource_ReturnsEmptyList() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location blackPawn = new Location(6, 4);
+        Location emptySource = new Location(1, 4);
+
+        board.setPiece(blackPawn, new Pawn(BLACK));
+
+        Piece[][] before = board.getSnapshot();
+
+        assertEquals("White", gameState.getActivePlayerName());
+
+        assertTrue(
+                gameState.getLegalDestinations(board, blackPawn).isEmpty());
+
+        assertTrue(
+                gameState.getLegalDestinations(board, emptySource).isEmpty());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
