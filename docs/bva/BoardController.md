@@ -94,8 +94,8 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 
 | Test case                        | System under test                                                              | Expected output                                                             | Implemented? |
 | -------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ------------ |
-| TC27: Accepted status-only claim | Eligible selected position; successful claim                                   | One status event, no turn/move; selection cleared; prior last move retained | :x:          |
-| TC28: Rejected claim or timeout  | Ineligible positive claim; expired ineligible/eligible claim; already terminal | No event if live; one TIMEOUT event if new timeout; no duplicate events     | :x:          |
+| TC27: Accepted status-only claim | Eligible selected position; successful claim                                   | One status event, no turn/move; selection cleared; prior last move retained | :white_check_mark:          |
+| TC28: Rejected claim or timeout  | Ineligible positive claim; expired ineligible/eligible claim; already terminal | No event if live; one TIMEOUT event if new timeout; no duplicate events     | :white_check_mark:          |
 
 <!-- End Task 21 BVA. -->
 <!-- Case IDs above remain reserved. -->

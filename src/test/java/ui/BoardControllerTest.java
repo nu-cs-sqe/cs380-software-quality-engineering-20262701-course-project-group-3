@@ -1153,4 +1153,49 @@ class BoardControllerTest {
         controller.addListener(late);
         EasyMock.verify(listener, late);
     }
+
+    @ParameterizedTest
+    @CsvSource({"100, 1", "99, 1", "100, 0", "99, 0"})
+    void claimFiftyMoveDraw_StatusOnlyTransition_NotifiesOnce(int count, int remaining) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L - remaining);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        domain.state.MoveCountFixtures.advanceTo(board, state, count);
+        BoardController controller = new BoardController(board, state);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        Status expected = remaining == 0 ? Status.TIMEOUT
+                : count >= 100 ? Status.FIFTY_MOVE_DRAW : Status.IN_PROGRESS;
+        if (expected != Status.IN_PROGRESS) {
+            listener.onGameStatusChanged(expected);
+        }
+        EasyMock.replay(listener);
+        controller.addListener(listener);
+        clock.start();
+        Location[] next = domain.state.MoveCountFixtures.nextQuietMove(board, state);
+        controller.handleSquareClick(next[0]);
+        assertEquals(Optional.of(next[0]), controller.getSelectedLocation());
+        Optional<Move> last = controller.getLastMove();
+        assertEquals(count >= 100, controller.canClaimFiftyMoveDraw());
+        assertEquals(expected == Status.FIFTY_MOVE_DRAW, controller.claimFiftyMoveDraw());
+        assertEquals(expected, state.getStatus());
+        assertEquals(last, controller.getLastMove());
+        if (expected != Status.IN_PROGRESS) {
+            assertTrue(controller.getSelectedLocation().isEmpty());
+            assertTrue(controller.getLegalDestinations().isEmpty());
+            assertFalse(controller.claimFiftyMoveDraw());
+            assertFalse(controller.canClaimFiftyMoveDraw());
+            assertFalse(controller.checkTimeout());
+        } else {
+            assertEquals(Optional.of(next[0]), controller.getSelectedLocation());
+        }
+        EasyMock.verify(source, listener);
+    }
+
 }
