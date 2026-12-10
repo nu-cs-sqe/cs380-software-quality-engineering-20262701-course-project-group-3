@@ -128,6 +128,21 @@ public final class GameClock {
             startedAtNanos = now;
         }
 
+        advanceActiveColor();
+    }
+
+    /**
+     * Completes an accepted move without resampling the clock. The caller must
+     * have obtained a non-expired checkpoint immediately before committing the move.
+     */
+    public void finishMove(boolean terminal) {
+        if (!isTimed()) {
+            return;
+        }
+        advanceActiveColor();
+    }
+
+    private void advanceActiveColor() {
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;

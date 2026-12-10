@@ -903,6 +903,26 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void finishMove_InTimeCheckpoint_UsesAcceptedTimestamp(PieceColor active) {
+        long start = 7_000_000_000L;
+        long accepted = start + 59_999_999_999L;
+        LongSupplier source = strictTimeSource(start, accepted, accepted + 3_000_000_000L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(false);
+
+        assertRemaining(clock, active == PieceColor.WHITE ? 1L : 57L,
+                active == PieceColor.BLACK ? 1L : 57L);
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {
