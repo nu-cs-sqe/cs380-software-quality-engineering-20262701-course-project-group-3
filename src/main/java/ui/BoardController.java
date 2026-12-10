@@ -62,6 +62,21 @@ public class BoardController {
         }
     }
 
+    /** Polls the domain clock and publishes a new timeout result exactly once. */
+    public boolean checkTimeout() {
+        if (!gameState.checkTimeout(board)) {
+            return false;
+        }
+        fireGameStatusChanged();
+        return true;
+    }
+
+    private void fireGameStatusChanged() {
+        for (GameStateListener listener : listeners) {
+            listener.onGameStatusChanged(gameState.getStatus());
+        }
+    }
+
     public void handleSquareClick(Location location) {
         Status gameStatus = gameState.getStatus();
 

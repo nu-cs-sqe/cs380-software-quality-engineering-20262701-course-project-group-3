@@ -897,4 +897,32 @@ class BoardControllerTest {
 
         EasyMock.expectLastCall().once();
     }
+
+    @ParameterizedTest
+    @CsvSource({"0", "1"})
+    void checkTimeout_PositiveOrUntimed_PreservesSelection(int minutes) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        if (minutes > 0) {
+            EasyMock.expect(source.getAsLong()).andReturn(0L);
+            EasyMock.expect(source.getAsLong()).andReturn(59_999_999_999L);
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        EasyMock.replay(source, listener);
+        GameClock clock = new GameClock(minutes, source);
+        GameState state = new GameState("White", "Black", clock);
+        BoardController controller = new BoardController(new Board(true), state);
+        Location from = new Location(6, 4);
+        controller.addListener(listener);
+        // Select before starting the clock, so this remains valid after click checks are added.
+        controller.handleSquareClick(from);
+        List<Location> destinations = List.copyOf(controller.getLegalDestinations());
+        clock.start();
+        assertFalse(controller.checkTimeout());
+        assertEquals(Optional.of(from), controller.getSelectedLocation());
+        assertEquals(destinations, controller.getLegalDestinations());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertTrue(controller.getLastMove().isEmpty());
+        EasyMock.verify(source, listener);
+    }
 }

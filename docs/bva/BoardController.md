@@ -48,7 +48,7 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC15: Positive or untimed poll | Register listener; select piece; poll while positive or untimed | No new callbacks; selection retained; no move | :x: |
+| TC15: Positive or untimed poll | Register listener; select piece; poll while positive or untimed | No new callbacks; selection retained; no move | :white_check_mark: |
 | TC16: Timeout poll after completed move | Make prior move/capture; select current piece; advance to deadline; poll twice | One status callback; no false turn/move callback; selection/destinations cleared; last move, history and captures retained | :x: |
 | TC17: Late listener | Register listener after timeout | Initial turn/status exactly once; result available; no synthetic move | :x: |
 | TC18: Click at deadline | No polling yet; click source or selected destination at zero | Timeout before chooser/selection/move; one status notification | :x: |
