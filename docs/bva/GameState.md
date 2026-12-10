@@ -481,3 +481,24 @@ nanosecond before the deadline.
 | TC150: Promotion and mating material         | Actual quiet promotion to bishop or knight versus bare king; compare queen or rook           | Minor draws if legal replies; major remains live                                        | :white_check_mark: |
 | TC151: Terminal move at final 1 ns           | Timed capture at final 1 ns positive; next hypothetical read overdue; both colors            | Exactly two accepted move reads; both clocks frozen; no extra sample; winner empty      | :white_check_mark: |
 | TC152: Timed and untimed terminal evaluation | Untimed terminal capture or direct material evaluation; timed direct evaluation              | Untimed no reads; direct running evaluation pauses once; subsequent calls no reads      | :white_check_mark: |
+
+## Task 24 — Resignation
+
+**Scope:** Either player may resign an ongoing game at any time, regardless of whose turn it is. Resignation ends the game
+with status `RESIGNATION`. The opponent wins unless they have insufficient mating material (same analysis as timeout), in
+which case the game is a draw. Timeout is enforced first, an established terminal result is never overwritten, and both
+clocks stop. Resignation changes no board, history, capture, counter, castling, en passant, or active-player data. GUI
+selection and confirmation are covered at the end.
+
+### Method under test: `resign(Board board, PieceColor resigningColor)`
+
+| Test case                                 | System under test                                                                          | Expected output                                                                                           | Implemented? |
+|-------------------------------------------|--------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|--------------|
+| TC141: White resigns                      | Standard board; `resign(WHITE)`                                                            | `RESIGNED`; status `RESIGNATION`; winner BLACK; resigned color WHITE                                      | ✅           |
+| TC142: Black resigns                      | Standard board; W e2-e4; `resign(BLACK)`                                                   | `RESIGNED`; status `RESIGNATION`; winner WHITE; resigned color BLACK                                      | ✅           |
+| TC143: Non-active player resigns          | Standard board, White to move; `resign(BLACK)`                                             | `RESIGNED`; winner WHITE; active player still White                                                       | ✅           |
+| TC144: Opponent cannot mate               | White king only; Black king and queen; `resign(BLACK)`                                     | `RESIGNED`; status `RESIGNATION`; no winner (draw); resigned color BLACK                                  | ✅           |
+| TC145: Resigner's material is irrelevant  | White king only; Black king and queen; `resign(WHITE)`                                     | `RESIGNED`; winner BLACK                                                                                  | ✅           |
+| TC147: Positive clock                     | Blitz clock, EasyMock source; active clock at 1 ns positive; `resign`                      | `RESIGNED`; no timeout recorded                                                                           | ✅           |
+| TC149: Overdue flag, other player resigns | White's clock overdue; `resign(BLACK)`                                                     | `TIMED_OUT`; status `TIMEOUT`; White flagged; resignation not recorded                                    | ✅           |
+| TC151: Repeated resignation               | `resign(WHITE)` then `resign(WHITE)` again, and then `resign(BLACK)`                       | First `RESIGNED`; later calls `ALREADY_OVER`; result unchanged                                            | ✅           |

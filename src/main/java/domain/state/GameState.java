@@ -23,6 +23,8 @@ public class GameState {
     private final String blackPlayerName;
     private PieceColor activeColor = PieceColor.WHITE;
 
+    private PieceColor resignedColor;
+    private PieceColor resignationWinner;
     private Status status = Status.IN_PROGRESS;
     private PieceColor timeoutWinner;
     private int halfmoveClock = 0;
@@ -86,7 +88,42 @@ public class GameState {
         if (status == Status.TIMEOUT) {
             return Optional.ofNullable(timeoutWinner);
         }
+        if (status == Status.RESIGNATION) {
+            return Optional.ofNullable(resignationWinner);
+        }
         return Optional.empty();
+    }
+
+    private PieceColor oppositeColor(PieceColor color) {
+        return color == PieceColor.WHITE
+                ? PieceColor.BLACK : PieceColor.WHITE;
+    }
+
+    public MoveResult resign(Board board, PieceColor resigningColor) {
+        Objects.requireNonNull(board, "Board cannot be null.");
+        Objects.requireNonNull(resigningColor, "Resigning color cannot be null.");
+
+        if (isGameOver()) {
+            return new MoveResult(MoveResult.Status.ALREADY_OVER, null);
+        }
+
+        // A timeout takes precedence over a resignation.
+        if (checkTimeout(board)) {
+            clock.pause();
+            return new MoveResult(MoveResult.Status.TIMED_OUT, null);
+        }
+
+        resignedColor = resigningColor;
+
+        PieceColor winnerColor = oppositeColor(resigningColor);
+        resignationWinner = board.hasInsufficientMatingMaterial(winnerColor)
+                ? null
+                : winnerColor;
+
+        status = Status.RESIGNATION;
+        clock.pause();
+
+        return new MoveResult(MoveResult.Status.RESIGNED, null);
     }
 
     /** Returns true only when this call terminates the game by timeout. */
@@ -125,6 +162,10 @@ public class GameState {
         if (isGameOver()) {
             clock.pause();
         }
+    }
+
+    public PieceColor getActiveColor() {
+        return activeColor;
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
@@ -543,5 +584,9 @@ public class GameState {
         }
 
         return legalDestinations;
+    }
+
+    public Optional<PieceColor> getResignedColor() {
+        return Optional.ofNullable(resignedColor);
     }
 }

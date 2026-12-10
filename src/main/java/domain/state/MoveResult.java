@@ -5,7 +5,14 @@ import java.util.Optional;
 
 public final class MoveResult {
     public enum Status {
-        SUCCESS, NO_PIECE, NOT_YOUR_PIECE, ILLEGAL_MOVE, GAME_OVER
+        SUCCESS,
+        NO_PIECE,
+        NOT_YOUR_PIECE,
+        ILLEGAL_MOVE,
+        GAME_OVER,
+        RESIGNED,
+        TIMED_OUT,
+        ALREADY_OVER
     }
 
     private final Status status;

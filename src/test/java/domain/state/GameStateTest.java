@@ -5103,6 +5103,173 @@ class GameStateTest {
         }
     }
 
+    @Test
+    void resignTC141_WhiteResigns_BlackWins() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+        assertTrue(gameState.isGameOver());
+    }
+
+    @Test
+    void resignTC142_BlackResigns_WhiteWins() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(WHITE), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+        assertTrue(gameState.isGameOver());
+    }
+
+    @Test
+    void resignTC143_NonActivePlayerResigns_ActivePlayerWins() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(WHITE), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+
+        // Resigning does not change whose turn it is.
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
+
+    @Test
+    void resignTC144_OpponentCannotMate_ResultsInDraw() {
+        Board board = new Board(false);
+
+        // White has only a king.
+        board.setPiece(new Location(7, 7), new King(WHITE));
+
+        // Black has a king and queen.
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(1, 1), new Queen(BLACK));
+
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+
+        // White cannot possibly checkmate Black with only a king.
+        assertEquals(Optional.empty(), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+    }
+
+    @Test
+    void resignTC145_ResignersMaterialIsIrrelevant() {
+        Board board = new Board(false);
+
+        // White has only a king.
+        board.setPiece(new Location(7, 7), new King(WHITE));
+
+        // Black has a king and queen.
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(1, 1), new Queen(BLACK));
+
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+
+        // Black has sufficient material to win.
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+    }
+
+    @Test
+    void resignTC147_PositiveClock_DoesNotRecordTimeout() {
+        LongSupplier source = mockTimeSource(0L);
+        GameClock clock = new GameClock(1, source);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+
+        clock.start();
+
+        // One nanosecond has elapsed: the clock is still positive.
+        setTime(source, 1L);
+
+        MoveResult result = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        EasyMock.verify(source);
+    }
+
+    @Test
+    void resignTC149_OverdueWhiteClock_OtherPlayerResigns() {
+        LongSupplier source = mockTimeSource(0L);
+        GameClock clock = new GameClock(1, source);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+
+        clock.start();
+
+        // White's clock expires even though Black is the one resigning.
+        setTime(source, 60_000_000_000L);
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.TIMED_OUT, result.getStatus());
+        assertEquals(Status.TIMEOUT, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+
+        // The timeout takes precedence over Black's resignation.
+        assertEquals(Optional.empty(), gameState.getResignedColor());
+
+        EasyMock.verify(source);
+    }
+
+    @Test
+    void resignTC151_RepeatedResignation_DoesNotChangeResult() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, firstResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        // Same player attempts to resign again.
+        MoveResult secondResult = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.ALREADY_OVER, secondResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        // The other player also attempts to resign.
+        MoveResult thirdResult = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.ALREADY_OVER, thirdResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+    }
+  
     @ParameterizedTest
     @CsvSource({"BARE, true", "WHITE_BISHOP, true", "BLACK_BISHOP, true",
         "WHITE_KNIGHT, true", "BLACK_KNIGHT, true", "SAME_BISHOPS, true",

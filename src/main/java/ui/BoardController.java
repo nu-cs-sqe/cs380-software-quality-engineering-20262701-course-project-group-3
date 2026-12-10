@@ -173,4 +173,11 @@ public class BoardController {
     public Piece[][] getBoardSnapshot() {
         return this.board.getSnapshot();
     }
+
+    public void resign() {
+        gameState.resign(board, gameState.getActiveColor());
+
+        clearSelection();
+        fireGameStatusChanged();
+    }
 }
