@@ -371,7 +371,7 @@ public class GameState {
     public MoveResult makeMove(
             Board board, Location from, Location to,
             PieceType promotion) {
-        if (isGameOver()) {
+        if (isGameOver() || checkTimeout(board)) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 
@@ -407,6 +407,10 @@ public class GameState {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 
+        if (checkTimeout(board)) {
+            return new MoveResult(MoveResult.Status.GAME_OVER, null);
+        }
+
         board.applyMove(move);
 
         moveHistory.add(move);
@@ -429,9 +433,9 @@ public class GameState {
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
-        clock.switchTurn();
-
         evaluatePosition(board);
+
+        clock.finishMove(false);
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
     }

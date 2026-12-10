@@ -299,9 +299,9 @@ class BoardControllerTest {
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(2_000_000_000L).once();
 
-        // Successful move switches clock.
+        // Entry and final deadline checks; one logical clock switch.
         EasyMock.expect(timeSource.getAsLong())
-                .andReturn(4_000_000_000L).once();
+                .andReturn(4_000_000_000L).times(2);
 
         // Black's remaining time queried after promotion.
         EasyMock.expect(timeSource.getAsLong())
