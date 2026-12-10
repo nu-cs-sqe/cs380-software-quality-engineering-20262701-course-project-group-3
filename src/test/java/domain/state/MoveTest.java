@@ -652,6 +652,24 @@ public class MoveTest {
         assertEquals(MoveType.NORMAL, blackMove.getMoveType());
     }
 
+    @Test
+    void constructor_NonPawnReachesFinalRank_AcceptsMove() {
+        Rook rook = new Rook(PieceColor.WHITE);
+
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 4),
+                rook, null, null, MoveType.NORMAL);
+
+        assertTrue(move.getPromotion().isEmpty());
+
+        assertSame(rook, move.getMovedPiece());
+        assertSame(rook, move.getResultingPiece());
+
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+        assertEquals("Re7-e8", move.toAlgebraicNotation());
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,
