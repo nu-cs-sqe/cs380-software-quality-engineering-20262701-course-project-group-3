@@ -627,6 +627,31 @@ public class MoveTest {
                         null, MoveType.NORMAL));
     }
 
+    @Test
+    void constructor_AdjacentRanksWithoutPromotion_AcceptsMove() {
+        Pawn whitePawn = new Pawn(PieceColor.WHITE);
+        Pawn blackPawn = new Pawn(PieceColor.BLACK);
+
+        Move whiteMove = new Move(
+                new Location(2, 4),
+                new Location(1, 4),
+                whitePawn, null, null, MoveType.NORMAL);
+
+        Move blackMove = new Move(
+                new Location(5, 4),
+                new Location(6, 4),
+                blackPawn, null, null, MoveType.NORMAL);
+
+        assertTrue(whiteMove.getPromotion().isEmpty());
+        assertTrue(blackMove.getPromotion().isEmpty());
+
+        assertSame(whitePawn, whiteMove.getResultingPiece());
+        assertSame(blackPawn, blackMove.getResultingPiece());
+
+        assertEquals(MoveType.NORMAL, whiteMove.getMoveType());
+        assertEquals(MoveType.NORMAL, blackMove.getMoveType());
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,

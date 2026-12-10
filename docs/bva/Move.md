@@ -125,7 +125,7 @@
 | TC42: Black opposite back rank                 | Black pawn e7-e8=Q (row 0)               | IllegalArgumentException            | :white_check_mark:          |
 | TC43: White final rank without choice          | White pawn e7-e8, promotion null         | IllegalArgumentException            | :white_check_mark:          |
 | TC44: Black final rank without choice          | Black pawn e2-e1, promotion null         | IllegalArgumentException            | :white_check_mark:          |
-| TC45: Adjacent ranks without choice            | White e6-e7; Black e3-e2; null promotion | Both ordinary Move objects accepted | :x:          |
+| TC45: Adjacent ranks without choice            | White e6-e7; Black e3-e2; null promotion | Both ordinary Move objects accepted | :white_check_mark:          |
 | TC46: Non-pawn on final rank                   | White rook e7-e8, promotion null         | Accepted; promotion remains empty   | :x:          |
 
 ### Method under test: `getResultingPiece()` (proposed)
