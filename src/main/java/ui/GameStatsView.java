@@ -30,13 +30,8 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Map;
-import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.SwingConstants;
-import java.awt.Image;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.HashMap;
 
 /**
  * <u>GameStatsView</u>
@@ -59,7 +54,7 @@ public final class GameStatsView implements GameStateListener {
     private static final int MOVE_FONT_SIZE = 14;
     private static final int CAPTURED_ICON_SIZE = 18;
     private static final PieceType[] CAPTURED_DISPLAY_ORDER = {
-            PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
+        PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
     };
 
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
@@ -157,7 +152,7 @@ public final class GameStatsView implements GameStateListener {
         moveScrollPane.getViewport().setOpaque(false);
         moveScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
         moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
-        moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1)); // let BoxLayout hand it the leftover space
+        moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
         historyPanel.add(moveScrollPane);
     }
 

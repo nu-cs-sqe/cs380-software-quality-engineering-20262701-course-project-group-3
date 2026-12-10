@@ -2,7 +2,6 @@ package ui;
 
 import domain.Location;
 import domain.piece.Piece;
-import domain.piece.PieceColor;
 
 import javax.swing.JPanel;
 import java.awt.Color;

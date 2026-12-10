@@ -4,7 +4,6 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
-import domain.state.MoveResult;
 import domain.state.Status;
 
 import java.util.ArrayList;
