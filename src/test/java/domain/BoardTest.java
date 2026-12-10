@@ -1013,6 +1013,41 @@ public class BoardTest {
         assertPromotion(BLACK, 6, 7, PieceType.KNIGHT, Knight.class);
     }
 
+    @Test
+    void applyMove_WhitePromotionCaptureAtEdge_ReplacesCapturedPiece() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 1);
+        Location to = new Location(0, 0);
+
+        Pawn pawn = new Pawn(WHITE);
+        Rook capturedRook = new Rook(BLACK);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedRook);
+        board.setPiece(new Location(4, 4), new Bishop(WHITE));
+
+        Piece[][] expected = board.getSnapshot();
+        expected[1][1] = null;
+        expected[0][0] = new Knight(WHITE);
+
+        Move move = new Move(
+                from, to, pawn, capturedRook,
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Knight.class, promotedPiece);
+        assertEquals(WHITE, promotedPiece.getColor());
+        assertEquals(PieceType.KNIGHT, promotedPiece.getType());
+
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,
@@ -1040,5 +1075,14 @@ public class BoardTest {
         assertInstanceOf(expectedClass, promotedPiece);
         assertEquals(color, promotedPiece.getColor());
         assertEquals(promotion, promotedPiece.getType());
+    }
+
+    private void assertBoardSnapshotEquals(
+            Piece[][] expected, Piece[][] actual) {
+        assertEquals(expected.length, actual.length);
+
+        for (int row = 0; row < expected.length; row++) {
+            assertArrayEquals(expected[row], actual[row]);
+        }
     }
 }
