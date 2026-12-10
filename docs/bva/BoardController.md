@@ -30,3 +30,20 @@
 |--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------|
 | TC11: En passant selection and execution   | White e5; Black d7-d5; select e5, then d6                                                                                                     | d6 classified as capture despite empty square; one successful move; updated snapshot/history/captured maps; correct last move; selection cleared; chooser never called; turn and move listeners each notified once after initial synchronization | :white_check_mark:  |
 | TC12: Capture classification partitions    | Query ordinary legal capture, quiet legal move, illegal destination (including an occupied square), or destination without a selected source  | True only for legal capture destinations; false otherwise; board and history unchanged                                                                                                                                                           | :white_check_mark:  | 
+
+## Task 18: Castling (#84)
+
+**BVA / equivalence partitions:** Legal castling as quiet selection, versus illegal castling not highlighted; both colors and both sides. Real domain objects with EasyMock PromotionChooser and GameStateListener; distinguish initial synchronization from notifications after a move.
+
+### Methods under test: `handleSquareClick(Location)`, `isCaptureDestination(Location)`, `getLastMove()`, `getBoardSnapshot()`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC13: Legal castling selection and execution | Select eligible king and click c- or g-file on home rank; parameterize both colors and sides | Destination present, not a capture; one move/turn notification after synchronization; no chooser call; snapshot moves both pieces; last move king endpoints and correct notation; selection cleared; capture maps unchanged | :x: |
+| TC14: Illegal castling selection | Select king with blocked or attacked castle path and click prohibited destination | Destination absent; no successful move or turn notification; no chooser call; board, history, rights and active player unchanged | :x: |
+
+### Manual GUI verification (Task 15 integration)
+
+- [ ] Legal castles use quiet-move dots, not capture rings; illegal destinations are absent.
+- [ ] For all four castles, redraw shows both pieces at new squares and both source squares empty; only king source/destination receive last-move highlights.
+- [ ] History shows one O-O or O-O-O entry; captures unchanged; active player and clock switch; no promotion dialog.

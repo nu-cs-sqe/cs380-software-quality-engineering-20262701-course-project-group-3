@@ -139,7 +139,7 @@
 | TC04: Apply move with mismatched moved piece      | Call: `applyMove()` on an existing piece on the board, but the Move's `movedPiece` parameter does not match                                                                      | `IllegalArgumentException` is raised                                      | ✅                   |
 | TC05: Apply move with mismatched captured piece   | Call: `applyMove()` with a move that captures opponent's piece, but the Move's `capturedPiece` parameter does not match                                                          | `IllegalArgumentException` is raised                                      | ✅                   |
 | TC06: Apply move on empty square                  | Call: `applyMove()` on an empty square on the board                                                                                                                              | `IllegalStateException` is raised                                         | ✅                   |
-| TC07: Apply Castle move                           | Call: `applyMove()` with a castling move                                                                                                                                         | `UnsupportedOperationException` is raised                                 | ✅                   |
+| TC07: White kingside castle | White king e1, rook h1; CASTLE e1-g1, h1-f1 | Original king at g1 and rook at f1; e1 and h1 empty; unrelated squares unchanged | :x: |
 | TC08: White en passant                            | White pawn e5, Black pawn d5; EN_PASSANT e5xd6 with captured location d5                                                                                                         | e5 and d5 empty; original White pawn at d6; unrelated squares unchanged   | :white_check_mark:  |
 | TC09: White queen                                 | White pawn e7-e8, QUEEN                                                                                                                                                          | e7 empty; White Queen at e8                                               | :white_check_mark:  |
 | TC10: White rook                                  | White pawn e7-e8, ROOK                                                                                                                                                           | e7 empty; White Rook at e8                                                | :white_check_mark:  |
@@ -159,3 +159,22 @@
 | TC24: Occupied destination                        | EN_PASSANT e5xd6; d6 occupied by a friendly or enemy piece                                                                                                                       | IllegalArgumentException; all squares unchanged                           | :white_check_mark:  |
 | TC25: Mismatched captured pawn                    | EN_PASSANT e5xd6; d5 empty or contains a piece different from the declared captured pawn; or declared captured location c5 contains a matching Black pawn instead of adjacent d5 | IllegalArgumentException; all squares unchanged                           | :white_check_mark:  |
 | TC26: Friendly captured pawn                      | EN_PASSANT e5xd6; declared and actual pawn at d5 both White                                                                                                                      | IllegalArgumentException; all squares unchanged                           | :white_check_mark:  |
+
+## Task 18: Castling (#84)
+
+**BVA / equivalence partitions:** Four color/side combinations; valid/absent/inconsistent rook metadata; missing, wrong-type or opposing rook; occupied king or rook destination. Board execution validates move geometry and affected squares before writing either piece. Historical rights, path occupancy (including b-file), and attacks are GameState responsibilities. Existing applyMove TC04-TC06 cover the common source validation. TC07 above replaces the obsolete unsupported-operation expectation.
+
+### Method under test: `applyMove(Move)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC27: White queenside castle | White king e1, rook a1; CASTLE e1-c1, a1-d1 | Original king at c1 and rook at d1; e1 and a1 empty; unrelated squares unchanged | :x: |
+| TC28: Black kingside castle | Black king e8, rook h8; CASTLE e8-g8, h8-f8 | Original king at g8 and rook at f8; e8 and h8 empty; unrelated squares unchanged | :x: |
+| TC29: Black queenside castle | Black king e8, rook a8; CASTLE e8-c8, a8-d8 | Original king at c8 and rook at d8; e8 and a8 empty; unrelated squares unchanged | :x: |
+| TC30: Missing rook metadata | Valid king endpoints and rook on home square; CASTLE without RookMovement | IllegalArgumentException; complete board unchanged | :x: |
+| TC31: Missing rook | Canonical CASTLE metadata; required rook source empty | IllegalArgumentException; complete board unchanged | :x: |
+| TC32: Wrong rook type | Canonical CASTLE metadata; friendly bishop instead of rook at required source | IllegalArgumentException; complete board unchanged | :x: |
+| TC33: Wrong rook color | Canonical CASTLE metadata; opposing rook at required source | IllegalArgumentException; complete board unchanged | :x: |
+| TC34: Occupied king destination | Otherwise valid CASTLE; friendly or enemy piece on king destination; rook destination empty | IllegalArgumentException; complete board unchanged | :x: |
+| TC35: Occupied rook destination | Otherwise valid CASTLE; friendly or enemy piece on rook destination; king destination empty | IllegalArgumentException; complete board unchanged | :x: |
+| TC36: Malformed castling geometry | Isolate wrong king origin (rank or file), wrong king destination (rank or file), wrong rook source, or wrong rook destination; populate declared sources when possible | IllegalArgumentException; complete board unchanged; overlapping endpoints cannot cause partial mutation | :x: |

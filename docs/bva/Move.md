@@ -142,3 +142,14 @@
 | TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark:  |
 | TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark:  |
 | TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark:  |
+
+## Task 18: Castling (#84)
+
+**BVA / equivalence partitions:** Kingside versus queenside notation for both colors; equal and unequal rook metadata. Existing constructor validation for king, capture and promotion remains unchanged; Board validates required rook metadata and geometry on application.
+
+### Methods under test: `toAlgebraicNotation()`, `equals()`, `hashCode()`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC52: Castling notation | Construct valid CASTLE metadata for all four color/side combinations | Kingside O-O; queenside O-O-O; notation independent of color | :x: |
+| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :x: |

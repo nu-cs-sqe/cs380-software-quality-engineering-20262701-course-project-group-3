@@ -302,3 +302,58 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC89: En passant is only check evasion             | White king e4, pawn e5; Black king c4, rook f8, bishop h6, pawn d7-d5     | White in check but d6 is sole legal response; hasLegalMove true; IN_PROGRESS; e5xd6 succeeds and resolves check       | :white_check_mark: |
 | TC90: En passant prevents stalemate                | White king a1, pawn e5; Black king c2, bishop b3, pawn e6, pawn d7-d5     | White not in check; d6 is sole legal move; hasLegalMove true; IN_PROGRESS; e5xd6 succeeds                             | :white_check_mark: |
 | TC91: Missing captured location during simulation  | EN_PASSANT move without captured location passed to leavesKingAttacked()  | IllegalArgumentException; original board unchanged	                                                                   | :white_check_mark: |
+
+## Task 18: Castling (#84)
+
+**BVA / equivalence partitions:** Initial and permanently revoked rights for two colors and two sides; successful, rejected and simulated moves; home/non-home king; required rook missing, friendly wrong type, opposing rook or correct rook; each intervening file empty or occupied; king starting, transit and final squares safe or attacked. An attacked b-file or corner rook is not an independent restriction. Query and rejected-move assertions include all four rights, full board snapshot, move history, capture maps, halfmove/fullmove counters, en passant target, status and active player; timed tests also check clock ownership. Use real pieces and GameState. Fixtures that intentionally contradict history (for example manually removing an eligible rook) isolate defensive checks rather than representing reachable games.
+
+### Methods under test: `GameState(...)`, `hasCastlingRight(PieceColor, boolean)` (proposed), `makeMove(...)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC92: Initial and fresh-game rights | Create GameState using both constructors | All four rights initially true | :x: |
+| TC93: King moves and returns | For each color, move king off its home square and return via successful moves | Both rights for mover permanently false; opposite color retains both; a newly constructed GameState restores all four rights independently | :x: |
+| TC94: Eligible rook moves and returns | Each of four original corner rooks moves and later returns without king moving | Only that rook side for its color permanently false; other three unchanged | :x: |
+| TC95: Non-original rook move | Move same-color rook from a non-home square, including same home rank off the corner or corner file on wrong rank; keep original rooks | All four rights remain available | :x: |
+| TC96: Unrelated ordinary move | Move a non-king, non-rook without capturing an eligible rook; include a non-rook leaving a home corner in a defensive fixture | Rights unchanged | :x: |
+| TC97: Eligible rook captured | Capture each of four eligible corner rooks with a non-king, non-rook; use legal move sequence | Only captured side right lost; returning another or promoted rook to that corner does not restore it | :x: |
+| TC98: Ineligible capture | Capture non-rook on corner or rook away from its own home corner (wrong rank or file); isolate captured color | No unrelated right revoked | :x: |
+| TC99: Both players lose a right in one move | Original corner rook captures opponent original corner rook on same file; kings safe | Exactly the two corresponding rights revoked; opposite sides retained | :x: |
+
+### Methods under test: `createMove(...)`, `createCandidates(...)`, `getLegalDestinations(...)`, `makeMove(...)`, `hasLegalMove(...)`, `evaluatePosition(...)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC100: White kingside castling | Eligible e1-g1 with h1-f1; both kings present, empty corridor | Legal destination and single CASTLE candidate; one successful move, both original pieces relocated, correct rook metadata and no capture or promotion; both White rights lost | :x: |
+| TC101: White queenside castling | Eligible e1-c1 with a1-d1; both kings present, empty corridor | Same as TC100 with queenside coordinates | :x: |
+| TC102: Black kingside castling | Eligible e8-g8 with h8-f8 on Black turn | Same as TC100 for Black; fullmove increments | :x: |
+| TC103: Black queenside castling | Eligible e8-c8 with a8-d8 on Black turn | Same as TC102 with queenside coordinates | :x: |
+| TC104: Move bookkeeping | For each color, castle with a pending en passant target from opponent double step; also test a castle with nonzero halfmove clock | History grows by one, capture maps unchanged, halfmove increments, fullmove increments only for Black, en passant cleared, opponent to move; status reflects resulting position | :x: |
+| TC105: Ordinary move classification | Call createMove on non-king two-file move, king one-file move, king off home origin, or wrong-rank/wrong-file destination (direct construction only for nonlegal geometry) | No CASTLE metadata for non-castling geometry; ordinary legal moves remain NORMAL | :x: |
+| TC106: Unavailable historical rights | King or eligible rook moved and returned; or original rook captured and replaced by another rook; otherwise empty safe corridor | Affected castling destination absent; ILLEGAL_MOVE; available opposite side remains legal when only one right lost; state unchanged | :x: |
+| TC107: King away from home | King on wrong rank or wrong file with rights still true in a defensive fixture; attempt two-file move | No castling destination; ILLEGAL_MOVE; state unchanged | :x: |
+| TC108: Missing required rook | Rights available; remove only required rook from otherwise eligible position | Destination absent; ILLEGAL_MOVE; state unchanged | :x: |
+| TC109: Wrong piece on rook square | Rights available; replace required rook with same-color non-rook | Destination absent; ILLEGAL_MOVE; state unchanged | :x: |
+| TC110: Opposing rook on required square | Rights available; enemy rook on home corner; empty corridor; opposing rook necessarily also attacks along it, so query structural candidates before attack filtering | No structural or legal castle candidate; ILLEGAL_MOVE; state unchanged | :x: |
+| TC111: Kingside occupancy | For each color block f-file or g-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :x: |
+| TC112: Queenside occupancy | For each color block b-, c- or d-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :x: |
+
+### Methods under test: `leavesKingAttacked(...)`, `filterLegal(...)`, `hasLegalMove(...)`, `evaluatePosition(...)`, `getLegalDestinations(...)`, `makeMove(...)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC113: King starts in check | Otherwise eligible castle; enemy attacks e-file home square only among king path squares | Castling rejected by legal filter, destination excluded; ILLEGAL_MOVE; state unchanged; evaluatePosition remains IN_PROGRESS if another legal move exists | :x: |
+| TC114: Transit square attacked | Otherwise eligible castle; attack f-file kingside or d-file queenside only among king path squares; mirror colors and sides | Castling rejected even if final king position safe; destination excluded; ILLEGAL_MOVE; state unchanged | :x: |
+| TC115: Destination attacked | Otherwise eligible castle; attack g-file or c-file only among king path squares; mirror colors and sides | Final simulation reports attacked king; filter excludes; destination absent; ILLEGAL_MOVE; state unchanged | :x: |
+| TC116: Rook or b-file attacked | Otherwise eligible position; attack only rook home square or queenside b-file among relevant home-rank squares | Castle remains legal; attacks outside king path do not independently prevent castling | :x: |
+| TC117: Simulation moves the rook | Direct canonical CASTLE candidate where relocating rook blocks horizontal attack on final king square (initial king in check; deliberate filter-vs-final-simulation distinction) | leavesKingAttacked returns false for final position; original board and state unchanged (initial-check rejection covered by TC113) | :x: |
+| TC118: Simulation and query independence | Call leavesKingAttacked, filterLegal, getLegalDestinations, hasLegalMove for both colors including inactive color, and evaluatePosition on eligible position already IN_PROGRESS | Legal queries do not consume rights or change board/history/counters/active player/captures/clock; evaluation reports IN_PROGRESS | :x: |
+| TC119: Resulting position evaluated | Castle relocates rook to give check or mate to opponent; use a legal checking castle with opponent replies, and a mating castle if a reachable fixture is available | Board shows opponent checked; status IN_PROGRESS if replies exist; CHECKMATE if no replies; never incorrectly stalemate | :x: |
+| TC120: Successful timed castling | Real running GameClock with EasyMock time source; castle after elapsed time; verify timestamp read once and advance time | Both pieces, rights, history, counters and active player updated before switch; mover charged once, only opponent clock runs afterward | :x: |
+| TC121: Rejected timed castling | Real running GameClock with EasyMock time source; attempt blocked or attacked castle at fixed elapsed time | No timestamp read during rejection; all rights, board, state and clock ownership unchanged; mover continues running | :x: |
+
+### Methods under test: `createMove(...)`, `createCandidates(...)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC122: Castle metadata construction | Directly construct each of the four canonical castling candidates with king and rook present | Exactly one CASTLE candidate with correct king endpoints and RookMovement; capture and promotion absent | :x: |
