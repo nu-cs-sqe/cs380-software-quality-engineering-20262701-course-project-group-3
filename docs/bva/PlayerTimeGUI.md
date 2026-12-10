@@ -102,11 +102,15 @@ are separate.
 | TC47: Manual timer and board repaint               | Shortest preset, select piece and wait for flag without clicking; both colors   | Timer detects flag; selection/dots cleared visually; last highlight/history/captures retained; no further moves | :white_check_mark: |
 | TC48: Manual timed terminal and untimed regression | Timed checkmate/stalemate; untimed moves; English/French                        | Final result and clocks correct; untimed unaffected; capture screenshot evidence                                | :white_check_mark: |
 
-## Task 20 — Stage 2: `onGameStatusChanged_MaterialDraw_DisplaysLocalizedResult`
+## Task 20: Insufficient Material Detection
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC49 | Integrated final capture; English/French; timed and untimed | Localized draw, no winner; timer stopped; final labels/history/capture display retained | :white_check_mark: |
+**Scope:** Localized terminal result and preservation of final clock, history and capture displays.
+
+### Methods under test: `onGameStatusChanged(Status status)`, `refreshClocks()`
+
+| Test case                                          | System under test                                           | Expected output                                                                         | Implemented?       |
+|----------------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------|
+| TC49: Localized material draw and terminal display | Integrated final capture; English/French; timed and untimed | Localized draw, no winner; timer stopped; final labels/history/capture display retained | :white_check_mark: |
 
 <!-- End Task 20 BVA. -->
 <!-- Case IDs above remain reserved. -->

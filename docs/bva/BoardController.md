@@ -72,12 +72,17 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 | TC23: In-time promotion regression      | Chooser advances time but returns before deadline                                       | One successful promotion; correct charge and notifications; no terminal status event                                       | :white_check_mark:                |
 | TC24: In-time cancellation regression   | Chooser cancels at positive time                                                        | No move/turn/status event; source stays selected and clock continues                                                       | :white_check_mark:                |
 
-## Task 20 — Stage 2: `handleSquareClick_MaterialDraw_NotifiesAfterFinalCapture`
+## Task 20: Insufficient Material Detection
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC25 | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :white_check_mark: |
-| TC26 | Further clicks/poll; late listener after draw | No transition events; late listener initial turn/status only | :white_check_mark: |
+**Scope:** Terminal capture notifications, selection cleanup, post-draw input and listener synchronization.
+
+### Methods under test: `handleSquareClick(Location location)`, `checkTimeout()`,
+`addListener(GameStateListener listener)`
+
+| Test case                                        | System under test                                                      | Expected output                                                                | Implemented?       |
+|--------------------------------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------------------|
+| TC25: Terminal capture notification order        | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :white_check_mark: |
+| TC26: Post-draw clicks, polls and late listeners | Further clicks/poll; late listener after draw                          | No transition events; late listener initial turn/status only                   | :white_check_mark: |
 
 <!-- End Task 20 BVA. -->
 <!-- Case IDs above remain reserved. -->
