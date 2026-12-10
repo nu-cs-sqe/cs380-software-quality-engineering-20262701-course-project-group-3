@@ -4799,6 +4799,57 @@ class GameStateTest {
         assertRemaining(clock, mover == WHITE ? 1L : 55L, mover == WHITE ? 57L : 1L);
     }
 
+    @ParameterizedTest
+    @CsvSource({"PROMOTION, WHITE, 4", "PROMOTION, WHITE, 5",
+        "EN_PASSANT, WHITE, 3", "CASTLE, WHITE, 6", "CASTLE, WHITE, 2",
+        "CASTLE, BLACK, 6", "CASTLE, BLACK, 2"})
+    void makeMove_SpecialMoveExpiresDuringValidation_PreservesState(
+            String scenario, PieceColor mover, int col) {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board;
+        Location from;
+        Location to;
+        PieceType promotion = null;
+        Optional<PieceColor> winner = Optional.empty();
+        if (scenario.equals("PROMOTION")) {
+            board = createPromotionBoard();
+            from = new Location(1, 4);
+            to = new Location(0, col);
+            board.setPiece(from, new Pawn(WHITE));
+            if (col == 5) {
+                board.setPiece(to, new Rook(BLACK));
+                winner = Optional.of(BLACK);
+            }
+            promotion = PieceType.QUEEN;
+        } else if (scenario.equals("EN_PASSANT")) {
+            board = createEnPassantBoard();
+            board.setPiece(new Location(3, 4), new Pawn(WHITE));
+            prepareWhiteEnPassant(board, state, col);
+            from = new Location(3, 4);
+            to = new Location(2, col);
+            winner = Optional.of(BLACK);
+        } else {
+            int row = mover == WHITE ? 7 : 0;
+            board = createCastleSafetyBoard(state, mover, row, col);
+            from = new Location(row, 4);
+            to = new Location(row, col);
+            if (mover == BLACK) {
+                winner = Optional.of(WHITE);
+            }
+        }
+        assertTrue(state.getLegalDestinations(board, from).contains(to));
+        clock.start();
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_122L);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L);
+        EasyMock.replay(source);
+        assertTimeoutMovePreservesState(board, state, from, to, promotion, winner);
+        assertRemaining(clock, mover == WHITE ? 0L : 60L, mover == WHITE ? 60L : 0L);
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
