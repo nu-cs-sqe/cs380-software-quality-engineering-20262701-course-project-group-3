@@ -5111,4 +5111,20 @@ class GameStateTest {
         assertEquals(Optional.of(WHITE), gameState.getResignedColor());
         assertTrue(gameState.isGameOver());
     }
+
+    @Test
+    void resignTC142_BlackResigns_WhiteWins() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(WHITE), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+        assertTrue(gameState.isGameOver());
+    }
 }
