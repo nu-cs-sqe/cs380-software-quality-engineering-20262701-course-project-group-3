@@ -8,21 +8,13 @@ import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.Status;
 
-import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Font;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.util.ArrayList;
 import java.util.List;
 import java.awt.Component;
-import java.awt.FlowLayout;
-import javax.swing.JComponent;
-import javax.swing.JTextArea;
 import java.awt.BorderLayout;
 import javax.swing.Timer;
 import javax.swing.JScrollPane;
@@ -47,10 +39,10 @@ import javax.swing.SwingConstants;
  * {@link #createContentPanel(Component)} to assemble the game display.
  */
 public final class GameStatsView implements GameStateListener {
+    static final int BASE_SIZE = 400;
+    static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
+    static final double MIN_SCALE = 0.5;
 
-    private static final int BASE_SIZE = 400;
-    private static final double MIN_SCALE = 0.5;
-    private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
     private static final int HISTORY_BASE_WIDTH = 200;
     private static final int MOVE_FONT_SIZE = 14;
     private static final int CAPTURED_ICON_SIZE = 18;
@@ -309,184 +301,5 @@ public final class GameStatsView implements GameStateListener {
         cell.setFont(new Font("Arial", bold ? Font.BOLD : Font.PLAIN,
                 (int) Math.round(MOVE_FONT_SIZE * historyPanel.getScale())));
         return cell;
-    }
-
-    /**
-     * <u>ScalingPanel</u>
-     * <p> A panel whose fonts and padding scale with the size of its parent container.
-     *
-     * <p> Components added through {@link #addFooterLabel} or {@link #addFlexible} are
-     * registered with a base font size and rescaled whenever the parent is resized.
-     */
-    private static class ScalingPanel extends JPanel {
-        private final List<JComponent> labels = new ArrayList<>();
-        private final List<Integer> baseSizes = new ArrayList<>();
-        private transient ComponentAdapter parentListener;
-
-        private double lastScale = -1;
-        protected final Color textColor;
-
-        /**
-         * <u>ScalingPanel</u>
-         * <p> Creates a panel that'll organize stats vertically.
-         */
-        ScalingPanel(Color textColor) {
-            this.textColor = textColor;
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setOpaque(true);
-            setBackground(BACKGROUND_COLOR);
-        }
-
-        /**
-         * <u>addFooterLabel</u>
-         * <p> Used to add text to a panel (allows text to scale).
-         */
-        void addFooterLabel(JLabel label, int baseSize) {
-            style(label, baseSize, Color.WHITE);
-            add(label);
-        }
-
-        /**
-         * <u>style</u>
-         * <p> Applies the font, color, and alignment shared by all labels and registers
-         * the label for scaling.
-         */
-        protected void style(JLabel label, int baseSize, Color textcolor) {
-            label.setFont(new Font("Arial", Font.BOLD, baseSize));
-            label.setForeground(textcolor);
-            label.setAlignmentX(Component.LEFT_ALIGNMENT);
-            labels.add(label);
-            baseSizes.add(baseSize);
-        }
-
-        @Override
-        public void addNotify() {
-            super.addNotify();
-            Container parent = getParent();
-            if (parent != null) {
-                if (parentListener == null) {
-                    parentListener = new ComponentAdapter() {
-                        @Override
-                        public void componentResized(ComponentEvent e) {
-                            applyScale();
-                        }
-                    };
-                }
-                parent.addComponentListener(parentListener);
-                applyScale();
-            }
-        }
-
-        @Override
-        public void removeNotify() {
-            Container parent = getParent();
-            if (parent != null && parentListener != null) {
-                parent.removeComponentListener(parentListener);
-            }
-            super.removeNotify();
-        }
-
-        /**
-         * <u>applyScale</u>
-         * <p> Rescales all registered fonts and padding to match the parent's size.
-         * Does nothing if the scale changed by less than 1%.
-         */
-        private void applyScale() {
-            Container parent = getParent();
-            if (parent == null){
-                return;
-            }
-
-            double scale = computeScale(parent);
-            if (Math.abs(scale - lastScale) < 0.01){
-                return;
-            }
-            lastScale = scale;
-
-            for (int i = 0; i < labels.size(); i++) {
-                JComponent c = labels.get(i);
-                c.setFont(c.getFont().deriveFont((float) Math.round(baseSizes.get(i) * scale)));
-            }
-
-            int pad = (int) Math.round(8 * scale);
-            setBorder(new EmptyBorder(pad, pad * 2, pad, pad * 2));
-            onScaleChanged(scale);
-        }
-
-        /**
-         * <u>computeScale</u>
-         * <p> Computes the scale factor from the parent's smaller dimension. Subclasses
-         * override this to base scaling on something else.
-         */
-        double computeScale(Container parent) {
-            int size = Math.min(parent.getWidth(), parent.getHeight());
-            return Math.max(MIN_SCALE, size / (double) BASE_SIZE);
-        }
-
-        /**
-         * <u>addFlexible</u>
-         * <p> Adds a transparent, read-only text area that fills the vertical space left
-         * below the labels. It does not scroll, so text past the bottom is clipped.
-         */
-        void addFlexible(JTextArea content, int baseSize) {
-            content.setFont(new Font("Arial", Font.PLAIN, baseSize));
-            content.setForeground(textColor);
-            content.setOpaque(false);
-            content.setEditable(false);
-            content.setFocusable(false);
-            content.setLineWrap(true);
-            content.setWrapStyleWord(true);
-            content.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            labels.add(content);
-            baseSizes.add(baseSize);
-            add(content);
-        }
-
-        protected double getScale() {
-            return lastScale > 0 ? lastScale : 1.0;
-        }
-
-        protected void onScaleChanged(double scale) {
-        }
-    }
-
-    /**
-     * <u>PlayerPanel</u>
-     * <p> A panel whose labels and captured pieces are arranged vertically.
-     */
-    private static class PlayerPanel extends ScalingPanel {
-        final JPanel captured = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
-        final PieceColor capturedColor; // color of the sprites shown here (the opponent's pieces)
-        JLabel capturedTitle;
-        Map<PieceType, Integer> capturedCounts = new HashMap<>();
-        Runnable onRescale;
-
-        PlayerPanel(Color textColor, PieceColor capturedColor) {
-            super(textColor);
-            this.capturedColor = capturedColor;
-            captured.setOpaque(false);
-        }
-
-        @Override
-        protected void onScaleChanged(double scale) {
-            if (onRescale != null) {
-                onRescale.run();
-            }
-        }
-
-        void init(JLabel nameLabel, JLabel clockLabel) {
-            style(nameLabel, 10, textColor);
-            style(clockLabel, 10, textColor);
-
-            capturedTitle = new JLabel(I18n.get().t("gameStatsView.capturedLabel"));
-            style(capturedTitle, 10, textColor);
-            captured.add(capturedTitle);
-            captured.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            add(nameLabel);
-            add(clockLabel);
-            add(captured);
-        }
     }
 }
