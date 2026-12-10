@@ -518,6 +518,18 @@ public class MoveTest {
         assertEquals("e7-e8=Q", move.toAlgebraicNotation());
     }
 
+    @Test
+    void toAlgebraicNotation_CapturePromotion_ReturnsCaptureNotation() {
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 5),
+                new Pawn(PieceColor.WHITE),
+                new Rook(PieceColor.BLACK),
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        assertEquals("e7xf8=N", move.toAlgebraicNotation());
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,
