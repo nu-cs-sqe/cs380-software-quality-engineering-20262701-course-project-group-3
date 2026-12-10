@@ -17,6 +17,10 @@ import java.util.function.LongSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import domain.state.GameState;
+import java.util.Arrays;
+import static domain.state.CheckFixtures.square;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -78,5 +82,86 @@ class NewGameSessionTest {
                 }
             }
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DRAW_AGREEMENT", "RESIGNATION"})
+    void createSession_DirtyPreviousGame_ResetsAllChessState(Status result) {
+        SwingTestSupport.onEventThread(() -> {
+            AtomicLong time = new AtomicLong(123L);
+            Main.Session old = Main.createSession("Alice", "Bob", TimeControl.BLITZ_3_MIN,
+                    time::get);
+            play(old.controller, "e2e4 d7d5 e4d5 g8f6 e1e2 a7a5");
+            assertEquals(6, old.state.getMoveHistory().size());
+            assertEquals(1, old.state.getCapturedPieceCount(PieceColor.WHITE, PieceType.PAWN));
+            assertEquals(Optional.of(square("a6")), old.state.getEnPassantTarget());
+            assertEquals(4, old.state.getFullmoveNumber());
+            if (result == Status.RESIGNATION) {
+                play(old.controller, "g1f3");
+                assertEquals(1, old.state.getHalfmoveClock());
+                assertTrue(old.state.getEnPassantTarget().isEmpty());
+            }
+            int oldMoves = old.state.getMoveHistory().size();
+            if (result == Status.DRAW_AGREEMENT) {
+                assertTrue(old.controller.offerDraw(color -> true));
+            } else {
+                old.controller.resign();
+            }
+            assertEquals(result, old.state.getStatus());
+            Piece[][] oldBoard = old.board.getSnapshot();
+            Main.Session fresh = Main.createSession("Alice", "Bob", TimeControl.BLITZ_3_MIN,
+                    time::get);
+            assertInitialBoard(fresh.board);
+            assertEquals(Status.IN_PROGRESS, fresh.state.getStatus());
+            assertEquals(PieceColor.WHITE, fresh.state.getActiveColor());
+            assertTrue(fresh.state.getWinner().isEmpty());
+            assertTrue(fresh.state.getResignedColor().isEmpty());
+            assertTrue(fresh.state.getMoveHistory().isEmpty());
+            assertEquals(0, fresh.state.getHalfmoveClock());
+            assertEquals(1, fresh.state.getFullmoveNumber());
+            assertTrue(fresh.state.getEnPassantTarget().isEmpty());
+            for (PieceColor color : PieceColor.values()) {
+                for (PieceType type : PieceType.values()) {
+                    assertEquals(0, fresh.state.getCapturedPieceCount(color, type));
+                }
+            }
+            assertFalse(fresh.state.isGameOver());
+            // Defensive board fixture: expose all four initial castling rights via legal moves.
+            clearCastlingPaths(fresh.board);
+            assertCastles(fresh.state, fresh.board, "e1", "c1", "g1");
+            assertTrue(fresh.state.makeMove(fresh.board, square("e1"), square("f1")).isSuccess());
+            assertCastles(fresh.state, fresh.board, "e8", "c8", "g8");
+            assertEquals(result, old.state.getStatus());
+            assertEquals(oldMoves, old.state.getMoveHistory().size());
+            assertTrue(Arrays.deepEquals(oldBoard, old.board.getSnapshot()));
+            fresh.clock.pause();
+            return null;
+        });
+    }
+
+    private static void play(BoardController controller, String moves) {
+        for (String move : moves.split(" ")) {
+            controller.handleSquareClick(square(move.substring(0, 2)));
+            controller.handleSquareClick(square(move.substring(2)));
+        }
+    }
+
+    private static void clearCastlingPaths(Board board) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                Location square = new Location(row, col);
+                Optional<Piece> piece = board.getPiece(square);
+                if (piece.isPresent() && piece.get().getType() != PieceType.KING
+                        && piece.get().getType() != PieceType.ROOK) {
+                    board.setPiece(square, null);
+                }
+            }
+        }
+    }
+
+    private static void assertCastles(GameState state, Board board,
+                                      String king, String queenside, String kingside) {
+        assertTrue(state.getLegalDestinations(board, square(king)).contains(square(queenside)));
+        assertTrue(state.getLegalDestinations(board, square(king)).contains(square(kingside)));
     }
 }
