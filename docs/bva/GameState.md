@@ -463,9 +463,9 @@ Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unsp
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC146 | Checkmate or stalemate fixture, then evaluate another position | Original result and winner preserved | :x: |
-| TC147 | Previously timed-out state; material-dead board | TIMEOUT unchanged; no reads | :x: |
-| TC148 | Previously material-drawn state; evaluate live board; attempt move and query destinations | Draw immutable; GAME_OVER; no destinations; pure analysis still works | :x: |
+| TC146 | Checkmate or stalemate fixture, then evaluate another position | Original result and winner preserved | :white_check_mark: |
+| TC147 | Previously timed-out state; material-dead board | TIMEOUT unchanged; no reads | :white_check_mark: |
+| TC148 | Previously material-drawn state; evaluate live board; attempt move and query destinations | Draw immutable; GAME_OVER; no destinations; pure analysis still works | :white_check_mark: |
 
 ## Task 20 — Stage 2: `makeMove_LastSufficientMaterialRemoved_RecordsTerminalMove`
 

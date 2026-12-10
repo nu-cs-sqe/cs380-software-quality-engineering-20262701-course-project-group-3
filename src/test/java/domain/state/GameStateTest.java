@@ -5181,4 +5181,52 @@ class GameStateTest {
         }
         return board;
     }
+
+    @ParameterizedTest
+    @CsvSource({"CHECKMATE", "STALEMATE", "TIMEOUT", "INSUFFICIENT_MATERIAL"})
+    void evaluatePosition_ExistingTerminalResult_PreservesOutcome(Status terminal) {
+        LongSupplier source = EasyMock.mock(LongSupplier.class);
+        if (terminal == Status.TIMEOUT) {
+            EasyMock.expect(source.getAsLong()).andReturn(123L);
+            EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(false);
+        if (terminal == Status.TIMEOUT) {
+            board = new Board(true);
+            clock.start();
+            assertTrue(state.checkTimeout(board));
+        } else if (terminal == Status.INSUFFICIENT_MATERIAL) {
+            board = materialPosition("BARE");
+            state.evaluatePosition(board);
+        } else {
+            board.setPiece(new Location(0, 0), new King(WHITE));
+            board.setPiece(new Location(2, 2), new King(BLACK));
+            board.setPiece(terminal == Status.CHECKMATE
+                    ? new Location(1, 1) : new Location(1, 2), new Queen(BLACK));
+            state.evaluatePosition(board);
+        }
+        assertEquals(terminal, state.getStatus());
+        Optional<PieceColor> winner = terminal == Status.CHECKMATE || terminal == Status.TIMEOUT
+                ? Optional.of(BLACK) : Optional.empty();
+        assertEquals(winner, state.getWinner());
+        Board other = terminal == Status.INSUFFICIENT_MATERIAL
+                ? new Board(true) : materialPosition("BARE");
+        Piece[][] before = other.getSnapshot();
+        state.evaluatePosition(other);
+        state.evaluatePosition(other);
+        assertEquals(terminal, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertTrue(state.hasLegalMove(other, WHITE));
+        Location from = new Location(7, 4);
+        Location to = new Location(6, 4);
+        assertTrue(state.getLegalDestinations(other, from).isEmpty());
+        assertEquals(MoveResult.Status.GAME_OVER, state.makeMove(other, from, to).getStatus());
+        assertFalse(state.checkTimeout(other));
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertBoardUnchanged(before, other.getSnapshot());
+        EasyMock.verify(source);
+    }
 }
