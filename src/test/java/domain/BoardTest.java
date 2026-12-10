@@ -986,6 +986,26 @@ public class BoardTest {
     }
 
     @Test
+    void applyMove_CastlingWithoutRookMovement_Throws() {
+        Board board = new Board(false);
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(new Location(7, 7), new Rook(WHITE));
+
+        Move move = new Move(kingFrom, kingTo, king, null, null, MoveType.CASTLE);
+
+        assertRejectedCastling(board, move);
+    }
+
+    private void assertRejectedCastling(Board board, Move move) {
+        Piece[][] before = board.getSnapshot();
+        assertThrows(IllegalArgumentException.class, () -> board.applyMove(move));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @Test
     void applyMove_WhiteEnPassant_CapturesAdjacentPawn() {
         assertEnPassantCapture(WHITE, BLACK,
                 new Location(3, 4), new Location(2, 3), new Location(3, 3));

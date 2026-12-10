@@ -171,7 +171,7 @@
 | TC27: White queenside castle | White king e1, rook a1; CASTLE e1-c1, a1-d1 | Original king at c1 and rook at d1; e1 and a1 empty; unrelated squares unchanged | :white_check_mark: |
 | TC28: Black kingside castle | Black king e8, rook h8; CASTLE e8-g8, h8-f8 | Original king at g8 and rook at f8; e8 and h8 empty; unrelated squares unchanged | :white_check_mark: |
 | TC29: Black queenside castle | Black king e8, rook a8; CASTLE e8-c8, a8-d8 | Original king at c8 and rook at d8; e8 and a8 empty; unrelated squares unchanged | :white_check_mark: |
-| TC30: Missing rook metadata | Valid king endpoints and rook on home square; CASTLE without RookMovement | IllegalArgumentException; complete board unchanged | :x: |
+| TC30: Missing rook metadata | Valid king endpoints and rook on home square; CASTLE without RookMovement | IllegalArgumentException; complete board unchanged | :white_check_mark: |
 | TC31: Missing rook | Canonical CASTLE metadata; required rook source empty | IllegalArgumentException; complete board unchanged | :x: |
 | TC32: Wrong rook type | Canonical CASTLE metadata; friendly bishop instead of rook at required source | IllegalArgumentException; complete board unchanged | :x: |
 | TC33: Wrong rook color | Canonical CASTLE metadata; opposing rook at required source | IllegalArgumentException; complete board unchanged | :x: |
