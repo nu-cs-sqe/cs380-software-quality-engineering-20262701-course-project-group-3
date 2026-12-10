@@ -168,6 +168,55 @@ class BoardControllerTest {
         EasyMock.verify(chooser, listener);
     }
 
+    @Test
+    void handleSquareClick_InvalidPromotionSelection_PreservesState() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameStateListener listener =
+                EasyMock.strictMock(GameStateListener.class);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Piece[][] before = board.getSnapshot();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.of(PieceType.KING))
+                .once();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.of(PieceType.PAWN))
+                .once();
+
+        expectInitialNotifications(listener);
+
+        EasyMock.replay(chooser, listener);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+
+        // First invalid choice: king.
+        controller.handleSquareClick(to);
+
+        assertNoMoveRecorded(board, gameState, before);
+        assertEquals(List.of(to), controller.getLegalDestinations());
+
+        // Second invalid choice: pawn.
+        controller.handleSquareClick(to);
+
+        assertNoMoveRecorded(board, gameState, before);
+        assertEquals(List.of(to), controller.getLegalDestinations());
+
+        EasyMock.verify(chooser, listener);
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
