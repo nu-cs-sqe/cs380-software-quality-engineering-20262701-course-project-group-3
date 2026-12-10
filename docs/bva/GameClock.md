@@ -115,6 +115,7 @@ terminal-game clock shutdown are outside this ticket. TC01–TC37 remain regress
 | TC61: Untimed switch and lifecycle           | Create `GameClock(0, supplier)`; start; switch twice; advance 10 s; pause; switch; start          | `(-1, -1)` throughout; `isTimed()` false; no exception and no supplier calls.      | :white_check_mark: |
 
 ### Method under test: `GameClock(int minutesPerPlayer, LongSupplier nanoTimeSource)` and
+
 `getRemainingSeconds(PieceColor color)`
 
 | Test case                                        | System under test                                                         | Expected output                                                                          | Implemented?       |
@@ -149,17 +150,15 @@ are not gameplay).
 
 ## Task 21: Fifty-Move and Seventy-Five-Move Rules
 
-**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline precedence are preserved. No repetition or prospective-move claims.
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline
+precedence are preserved. No repetition or prospective-move claims.
 
-**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed; positive, exact-zero and overdue deadlines; live versus terminal.
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed;
+positive, exact-zero and overdue deadlines; live versus terminal.
 
 ### Method under test: `freezeAtCheckpoint()`
 
-| Test case                            | System under test                                                                                     | Expected output                                                                            | Implemented? |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| TC77: Freeze without clock switch    | White/Black running with unequal balances, positive checkpoint; freeze; inspect after later timestamp | No read during freeze; both balances unchanged; restart for test proves original ownership | :white_check_mark:          |
-| TC78: Nonrunning and repeated freeze | Untimed, unstarted, paused, repeated freeze                                                           | No reads, no ownership change; no resume                                                   | :white_check_mark:          |
-
-<!-- End Task 21 BVA. -->
-<!-- Case IDs above remain reserved. -->
-<!-- Later task sections append below. -->
+| Test case                            | System under test                                                                                     | Expected output                                                                            | Implemented?       |
+|--------------------------------------|-------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------|
+| TC77: Freeze without clock switch    | White/Black running with unequal balances, positive checkpoint; freeze; inspect after later timestamp | No read during freeze; both balances unchanged; restart for test proves original ownership | :white_check_mark: |
+| TC78: Nonrunning and repeated freeze | Untimed, unstarted, paused, repeated freeze                                                           | No reads, no ownership change; no resume                                                   | :white_check_mark: |
