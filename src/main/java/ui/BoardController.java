@@ -7,6 +7,7 @@ import domain.piece.Piece;
 import domain.piece.Pawn;
 import domain.state.Status;
 import domain.piece.PieceType;
+import domain.piece.PieceColor;
 import domain.state.Move;
 import domain.state.MoveResult;
 
@@ -67,8 +68,18 @@ public class BoardController {
         if (!gameState.checkTimeout(board)) {
             return false;
         }
+        clearSelection();
         fireGameStatusChanged();
         return true;
+    }
+
+    public Optional<PieceColor> getWinner() {
+        return gameState.getWinner();
+    }
+
+    private void clearSelection() {
+        selectedLocation = null;
+        legalDestinations.clear();
     }
 
     private void fireGameStatusChanged() {

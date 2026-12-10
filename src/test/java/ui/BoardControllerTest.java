@@ -925,4 +925,50 @@ class BoardControllerTest {
         assertTrue(controller.getLastMove().isEmpty());
         EasyMock.verify(source, listener);
     }
+
+    @Test
+    void checkTimeout_AfterCapture_ClearsSelectionAndNotifiesOnce() {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(0L);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_000L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(6, 0), new Rook(WHITE));
+        board.setPiece(new Location(4, 0), new Knight(BLACK));
+        assertTrue(state.makeMove(board, new Location(6, 0), new Location(4, 0)).isSuccess());
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectCastleInitialNotifications(listener, state);
+        listener.onGameStatusChanged(Status.TIMEOUT);
+        EasyMock.expectLastCall().once();
+        GameStateListener late = EasyMock.strictMock(GameStateListener.class);
+        late.onTurnChanged("Black");
+        EasyMock.expectLastCall().once();
+        late.onGameStatusChanged(Status.TIMEOUT);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(source, listener, late);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        controller.handleSquareClick(new Location(0, 4));
+        assertFalse(controller.getLegalDestinations().isEmpty());
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        Map<PieceType, Integer> captures = state.getPiecesCapturedByWhitePlayer();
+        Piece[][] before = board.getSnapshot();
+        clock.start();
+        assertTrue(controller.checkTimeout());
+        assertFalse(controller.checkTimeout());
+        controller.addListener(late);
+        assertEquals(Optional.of(WHITE), controller.getWinner());
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(Optional.of(history.get(0)), controller.getLastMove());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(captures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals("Black", state.getActivePlayerName());
+        assertCastleControllerSnapshot(before, controller);
+        EasyMock.verify(source, listener, late);
+    }
 }
