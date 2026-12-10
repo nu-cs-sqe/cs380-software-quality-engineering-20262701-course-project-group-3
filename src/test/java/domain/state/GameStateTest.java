@@ -2684,6 +2684,23 @@ class GameStateTest {
         }
     }
 
+    @Test
+    void makeMove_InvalidPromotionType_RejectsWithoutMutation() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(from, new Pawn(WHITE));
+
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.KING);
+
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.PAWN);
+    }
+
     private void assertRejectedPromotionPreservesState(
             Board board,
             GameState gameState,
