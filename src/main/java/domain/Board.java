@@ -119,7 +119,9 @@ public class Board {
 
         boolean enPassant = move.getMoveType() == MoveType.EN_PASSANT;
         Location capturedLocation = enPassant
-                ? move.getCapturedLocation().orElseThrow() : move.getTo();
+                ? move.getCapturedLocation().orElseThrow(() ->
+                        new IllegalArgumentException("En passant requires a captured location"))
+                : move.getTo();
         Optional<Piece> capturedPiece = getPiece(capturedLocation);
 
         if (!capturedPiece.equals(move.getCapturedPiece())) {

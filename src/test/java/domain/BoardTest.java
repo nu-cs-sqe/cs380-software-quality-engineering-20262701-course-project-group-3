@@ -998,6 +998,28 @@ public class BoardTest {
     }
 
     @Test
+    void applyMove_EnPassantWithoutCapturedLocation_Throws() {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(new Location(3, 3), capturedPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    private void assertRejectedEnPassant(Board board, Move move) {
+        Piece[][] before = board.getSnapshot();
+        assertThrows(IllegalArgumentException.class, () -> board.applyMove(move));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @Test
     void applyMove_WhitePawnPromotesToQueen_ReplacesPawn() {
         assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
     }
