@@ -5143,4 +5143,27 @@ class GameStateTest {
         // Resigning does not change whose turn it is.
         assertEquals("Alice", gameState.getActivePlayerName());
     }
+
+    @Test
+    void resignTC144_OpponentCannotMate_ResultsInDraw() {
+        Board board = new Board(false);
+
+        // White has only a king.
+        board.setPiece(new Location(7, 7), new King(WHITE));
+
+        // Black has a king and queen.
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(1, 1), new Queen(BLACK));
+
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+
+        // White cannot possibly checkmate Black with only a king.
+        assertEquals(Optional.empty(), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+    }
 }

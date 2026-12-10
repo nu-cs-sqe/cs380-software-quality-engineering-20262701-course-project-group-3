@@ -24,6 +24,7 @@ public class GameState {
     private PieceColor activeColor = PieceColor.WHITE;
 
     private PieceColor resignedColor;
+    private PieceColor resignationWinner;
     private Status status = Status.IN_PROGRESS;
     private PieceColor timeoutWinner;
     private int halfmoveClock = 0;
@@ -88,7 +89,7 @@ public class GameState {
             return Optional.ofNullable(timeoutWinner);
         }
         if (status == Status.RESIGNATION) {
-            return Optional.of(oppositeColor(resignedColor));
+            return Optional.ofNullable(resignationWinner);
         }
         return Optional.empty();
     }
@@ -113,6 +114,12 @@ public class GameState {
         }
 
         resignedColor = resigningColor;
+
+        PieceColor winnerColor = oppositeColor(resigningColor);
+        resignationWinner = board.hasInsufficientMatingMaterial(winnerColor)
+                ? null
+                : winnerColor;
+
         status = Status.RESIGNATION;
         clock.pause();
 
