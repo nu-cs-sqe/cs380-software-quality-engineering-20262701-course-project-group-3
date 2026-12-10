@@ -4,6 +4,7 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
+import domain.state.MoveResult;
 import domain.state.Status;
 
 import java.util.ArrayList;
@@ -38,6 +39,12 @@ public class BoardController {
         }
     }
 
+    private void fireMoveMade() {
+        for (GameStateListener listener : listeners) {
+            listener.onMoveMade(gameState.getMoveHistory());
+        }
+    }
+
     public void handleSquareClick(Location location) {
         Status gameStatus = gameState.getStatus();
         if (gameStatus != Status.IN_PROGRESS) {
@@ -47,6 +54,7 @@ public class BoardController {
         if (selectedLocation != null && legalDestinations.contains(location)) {
             gameState.makeMove(board, selectedLocation, location);
             fireTurnChanged();
+            fireMoveMade();
 
             selectedLocation = null;
             legalDestinations.clear();

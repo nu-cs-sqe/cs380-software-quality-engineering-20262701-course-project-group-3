@@ -4,6 +4,7 @@ package ui;
 import domain.GameClock;
 import domain.locale.I18n;
 import domain.piece.PieceColor;
+import domain.state.Move;
 import domain.state.Status;
 
 import javax.swing.BoxLayout;
@@ -121,8 +122,6 @@ public final class GameStatsView implements GameStateListener {
         gameStatusLabel = new JLabel();
         historyPanel.addFooterLabel(currentPlayerLabel, 14);
         historyPanel.addFooterLabel(gameStatusLabel, 14);
-        JTextArea historyArea = new JTextArea();   // Placeholder for real history
-        historyPanel.addFlexible(historyArea, 14);
     }
 
     /**
@@ -192,6 +191,14 @@ public final class GameStatsView implements GameStateListener {
     public void onTurnChanged(String activePlayerName) {
         currentPlayerLabel.setText(I18n.get()
                 .t("gameStatsView.currentPlayerLabel", activePlayerName));
+    }
+
+    /**
+     * <u>onMoveMade</u>
+     * <p> Updates history panel to show list of made moves
+     */
+    public void onMoveMade(List<Move> moveHistory) {
+        // TODO: Append move row
     }
 
     /**
