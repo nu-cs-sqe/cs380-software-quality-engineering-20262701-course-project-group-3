@@ -4161,6 +4161,23 @@ class GameStateTest {
         assertCastlingRights(state, whiteKing, whiteQueen, blackKing, blackQueen);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 4, 6", "WHITE, 7, 7, 3, 5", "WHITE, 7, 7, 5, 3",
+                "BLACK, 0, 1, 4, 2", "BLACK, 0, 0, 3, 5", "BLACK, 0, 0, 5, 3"})
+    void makeMove_KingOutsideHomeSquare_RejectsCastle(
+            PieceColor color, int homeRow, int row, int fromCol, int toCol) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        // Deliberately inconsistent history: an off-home king with rights still available.
+        Location home = new Location(homeRow, 4);
+        Location from = new Location(row, fromCol);
+        board.setPiece(from, board.getPiece(home).orElseThrow());
+        board.setPiece(home, null);
+        startCastlingRightsTurn(board, state, color);
+        assertCastleRejected(board, state, from, new Location(row, toCol));
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
