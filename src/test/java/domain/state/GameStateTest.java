@@ -5166,4 +5166,27 @@ class GameStateTest {
         assertEquals(Optional.empty(), gameState.getWinner());
         assertEquals(Optional.of(BLACK), gameState.getResignedColor());
     }
+
+    @Test
+    void resignTC145_ResignersMaterialIsIrrelevant() {
+        Board board = new Board(false);
+
+        // White has only a king.
+        board.setPiece(new Location(7, 7), new King(WHITE));
+
+        // Black has a king and queen.
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(1, 1), new Queen(BLACK));
+
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+
+        // Black has sufficient material to win.
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+    }
 }
