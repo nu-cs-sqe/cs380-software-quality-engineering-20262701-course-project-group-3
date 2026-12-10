@@ -172,9 +172,9 @@
 | TC28: Black kingside castle | Black king e8, rook h8; CASTLE e8-g8, h8-f8 | Original king at g8 and rook at f8; e8 and h8 empty; unrelated squares unchanged | :white_check_mark: |
 | TC29: Black queenside castle | Black king e8, rook a8; CASTLE e8-c8, a8-d8 | Original king at c8 and rook at d8; e8 and a8 empty; unrelated squares unchanged | :white_check_mark: |
 | TC30: Missing rook metadata | Valid king endpoints and rook on home square; CASTLE without RookMovement | IllegalArgumentException; complete board unchanged | :white_check_mark: |
-| TC31: Missing rook | Canonical CASTLE metadata; required rook source empty | IllegalArgumentException; complete board unchanged | :x: |
-| TC32: Wrong rook type | Canonical CASTLE metadata; friendly bishop instead of rook at required source | IllegalArgumentException; complete board unchanged | :x: |
-| TC33: Wrong rook color | Canonical CASTLE metadata; opposing rook at required source | IllegalArgumentException; complete board unchanged | :x: |
-| TC34: Occupied king destination | Otherwise valid CASTLE; friendly or enemy piece on king destination; rook destination empty | IllegalArgumentException; complete board unchanged | :x: |
-| TC35: Occupied rook destination | Otherwise valid CASTLE; friendly or enemy piece on rook destination; king destination empty | IllegalArgumentException; complete board unchanged | :x: |
+| TC31: Missing rook | Canonical CASTLE metadata; required rook source empty | IllegalArgumentException; complete board unchanged | :white_check_mark: |
+| TC32: Wrong rook type | Canonical CASTLE metadata; friendly bishop instead of rook at required source | IllegalArgumentException; complete board unchanged | :white_check_mark: |
+| TC33: Wrong rook color | Canonical CASTLE metadata; opposing rook at required source | IllegalArgumentException; complete board unchanged | :white_check_mark: |
+| TC34: Occupied king destination | Otherwise valid CASTLE; friendly or enemy piece on king destination; rook destination empty | IllegalArgumentException; complete board unchanged | :white_check_mark: |
+| TC35: Occupied rook destination | Otherwise valid CASTLE; friendly or enemy piece on rook destination; king destination empty | IllegalArgumentException; complete board unchanged | :white_check_mark: |
 | TC36: Malformed castling geometry | Isolate wrong king origin (rank or file), wrong king destination (rank or file), wrong rook source, or wrong rook destination; populate declared sources when possible | IllegalArgumentException; complete board unchanged; overlapping endpoints cannot cause partial mutation | :white_check_mark: |

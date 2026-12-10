@@ -1041,6 +1041,39 @@ public class BoardTest {
                 Arguments.of(e1, g1, h1, e1));
     }
 
+    @ParameterizedTest
+    @MethodSource("invalidCastlingBoards")
+    void applyMove_InvalidCastlingBoard_PreservesBoard(
+            Piece rook, Piece kingDestination, Piece rookDestination) {
+        Board board = new Board(false);
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+        Location rookFrom = new Location(7, 7);
+        Location rookTo = new Location(7, 5);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, rook);
+        board.setPiece(kingTo, kingDestination);
+        board.setPiece(rookTo, rookDestination);
+        board.setPiece(new Location(3, 4), new Knight(BLACK));
+
+        Move move = new Move(kingFrom, kingTo, king, null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+
+        assertRejectedCastling(board, move);
+    }
+
+    private static Stream<Arguments> invalidCastlingBoards() {
+        return Stream.of(
+                Arguments.of(null, null, null),
+                Arguments.of(new Bishop(WHITE), null, null),
+                Arguments.of(new Rook(BLACK), null, null),
+                Arguments.of(new Rook(WHITE), new Knight(WHITE), null),
+                Arguments.of(new Rook(WHITE), new Knight(BLACK), null),
+                Arguments.of(new Rook(WHITE), null, new Knight(WHITE)),
+                Arguments.of(new Rook(WHITE), null, new Knight(BLACK)));
+    }
+
     @Test
     void applyMove_WhiteEnPassant_CapturesAdjacentPawn() {
         assertEnPassantCapture(WHITE, BLACK,

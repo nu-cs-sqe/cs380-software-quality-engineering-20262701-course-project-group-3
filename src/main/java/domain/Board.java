@@ -158,6 +158,12 @@ public class Board {
         validateCastlingGeometry(move, rookMovement, king.getColor());
         Piece rook = getPiece(rookMovement.getFrom()).orElseThrow(() ->
                 new IllegalArgumentException("Castling requires a rook"));
+        if (!(rook instanceof Rook) || rook.getColor() != king.getColor()) {
+            throw new IllegalArgumentException("Castling requires a friendly rook");
+        }
+        if (getPiece(move.getTo()).isPresent() || getPiece(rookMovement.getTo()).isPresent()) {
+            throw new IllegalArgumentException("Castling destinations must be empty");
+        }
 
         setPiece(move.getFrom(), null);
         setPiece(rookMovement.getFrom(), null);
