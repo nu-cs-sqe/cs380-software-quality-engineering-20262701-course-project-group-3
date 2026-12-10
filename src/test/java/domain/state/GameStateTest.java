@@ -5189,4 +5189,26 @@ class GameStateTest {
         assertEquals(Optional.of(BLACK), gameState.getWinner());
         assertEquals(Optional.of(WHITE), gameState.getResignedColor());
     }
+
+    @Test
+    void resignTC147_PositiveClock_DoesNotRecordTimeout() {
+        LongSupplier source = mockTimeSource(0L);
+        GameClock clock = new GameClock(1, source);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+
+        clock.start();
+
+        // One nanosecond has elapsed: the clock is still positive.
+        setTime(source, 1L);
+
+        MoveResult result = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        EasyMock.verify(source);
+    }
 }
