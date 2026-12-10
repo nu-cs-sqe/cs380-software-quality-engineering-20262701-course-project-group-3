@@ -7,150 +7,150 @@
 
 |                                     | System under test        | Expected output                                                                        | Implemented? |
 |-------------------------------------|--------------------------|----------------------------------------------------------------------------------------|--------------|
-| TC01: Standard board initialization | Call: `new Board(true)`  | Creates an 8×8 board with all 32 pieces in their standard starting positions           | ✅           |
-| TC02: Empty board initialization    | Call: `new Board(false)` | Creates an 8×8 board with all 64 squares empty                                         | ✅           |
+| TC01: Standard board initialization | Call: `new Board(true)`  | Creates an 8×8 board with all 32 pieces in their standard starting positions           | ✅            |
+| TC02: Empty board initialization    | Call: `new Board(false)` | Creates an 8×8 board with all 64 squares empty                                         | ✅            |
 
 ### Method under test: `setPiece(Location location, Piece piece)`
 
 |                                      | System under test                                         | Expected output                                        | Implemented? |
 |--------------------------------------|-----------------------------------------------------------|--------------------------------------------------------|--------------|
-| TC01: Place piece in center          | Call: `setPiece(new Location(4, 4), new Pawn(WHITE))`     | Pawn is placed at the specified location               | ✅           |
-| TC02: Place piece at corner          | Call: `setPiece(new Location(0, 0), new Rook(WHITE))`     | Rook is placed at the corner square                    | ✅           |
-| TC03: Place piece at opposite corner | Call: `setPiece(new Location(7, 7), new Knight(BLACK))`   | Knight is placed at the opposite corner                | ✅           |
-| TC04: Replace existing piece         | Call: Place a second piece at a location already occupied | The new piece replaces the previously placed piece     | ✅           |
+| TC01: Place piece in center          | Call: `setPiece(new Location(4, 4), new Pawn(WHITE))`     | Pawn is placed at the specified location               | ✅            |
+| TC02: Place piece at corner          | Call: `setPiece(new Location(0, 0), new Rook(WHITE))`     | Rook is placed at the corner square                    | ✅            |
+| TC03: Place piece at opposite corner | Call: `setPiece(new Location(7, 7), new Knight(BLACK))`   | Knight is placed at the opposite corner                | ✅            |
+| TC04: Replace existing piece         | Call: Place a second piece at a location already occupied | The new piece replaces the previously placed piece     | ✅            |
 
 ### Method under test: `getPiece(Location location)`
 
 |                                        | System under test                                                 | Expected output                                 | Implemented? |
 |----------------------------------------|-------------------------------------------------------------------|-------------------------------------------------|--------------|
-| TC01: Retrieve existing piece          | Call: `getPiece(location)` after placing a piece at that location | Returns the piece occupying that location       | ✅           |
-| TC02: Retrieve empty square            | Call: `getPiece(location)` on an unoccupied square                | Returns `null`                                  | ✅           |
-| TC03: Retrieve corner piece            | Call: `getPiece(location)` for a piece at `(0, 0)`                | Returns the piece occupying the corner          | ✅           |
-| TC04: Retrieve opposite corner piece   | Call: `getPiece(location)` for a piece at `(7, 7)`                | Returns the piece occupying the opposite corner | ✅           |
-| TC05: Retrieve piece after replacement | Call: `getPiece(location)` after replacing an existing piece      | Returns the newly placed piece                  | ✅           |
+| TC01: Retrieve existing piece          | Call: `getPiece(location)` after placing a piece at that location | Returns the piece occupying that location       | ✅            |
+| TC02: Retrieve empty square            | Call: `getPiece(location)` on an unoccupied square                | Returns `null`                                  | ✅            |
+| TC03: Retrieve corner piece            | Call: `getPiece(location)` for a piece at `(0, 0)`                | Returns the piece occupying the corner          | ✅            |
+| TC04: Retrieve opposite corner piece   | Call: `getPiece(location)` for a piece at `(7, 7)`                | Returns the piece occupying the opposite corner | ✅            |
+| TC05: Retrieve piece after replacement | Call: `getPiece(location)` after replacing an existing piece      | Returns the newly placed piece                  | ✅            |
 
 ### Method under test: `getSnapshot()`
 
 |                                   | System under test                                                          | Expected output                                                                               | Implemented? |
 |-----------------------------------|----------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|--------------|
-| TC01: Snapshot of standard board  | Call: `getSnapshot()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                      | ✅           |
-| TC02: Snapshot of empty board     | Call: `getSnapshot()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                            | ✅           |
-| TC03: Snapshot independence       | Call: `getSnapshot()` and modify the returned array                        | Original board remains unchanged                                                              | ✅           |
-| TC04: Snapshot piece independence | Call: `getSnapshot()` and compare pieces in corresponding occupied squares | Snapshot contains copies of the original pieces rather than references to the original pieces | ✅           |
+| TC01: Snapshot of standard board  | Call: `getSnapshot()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                      | ✅            |
+| TC02: Snapshot of empty board     | Call: `getSnapshot()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                            | ✅            |
+| TC03: Snapshot independence       | Call: `getSnapshot()` and modify the returned array                        | Original board remains unchanged                                                              | ✅            |
+| TC04: Snapshot piece independence | Call: `getSnapshot()` and compare pieces in corresponding occupied squares | Snapshot contains copies of the original pieces rather than references to the original pieces | ✅            |
 
 ### Method under test: `attackedByPawn(Location square, Color attackerColor)`
 
 | Test case                                | System under test                                           | Expected output                                                 | Implemented? |
 |------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------|--------------|
-| TC01: White pawn attacks diagonally      | Place a White pawn diagonally in front of the target square | Returns `true` because the White pawn attacks the target square | ✅           |
-| TC02: White pawn does not attack forward | Place a White pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            | ✅           |
-| TC03: Black pawn attacks diagonally      | Place a Black pawn diagonally in front of the target square | Returns `true` because the Black pawn attacks the target square | ✅           |
-| TC04: Black pawn does not attack forward | Place a Black pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            | ✅           |
+| TC01: White pawn attacks diagonally      | Place a White pawn diagonally in front of the target square | Returns `true` because the White pawn attacks the target square | ✅            |
+| TC02: White pawn does not attack forward | Place a White pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            | ✅            |
+| TC03: Black pawn attacks diagonally      | Place a Black pawn diagonally in front of the target square | Returns `true` because the Black pawn attacks the target square | ✅            |
+| TC04: Black pawn does not attack forward | Place a Black pawn directly in front of the target square   | Returns `false` because pawns only attack diagonally            | ✅            |
 
 ### Method under test: `attackedByKnight(Location square, Color attackerColor)`
 
 | Test case                                        | System under test                                                                               | Expected output                                                   | Implemented? |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|--------------|
-| TC01: White knight attacks target square         | Place a White knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the White knight attacks the target square | ✅           |
-| TC02: White knight does not attack target square | Place a White knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅           |
-| TC03: Black knight attacks target square         | Place a Black knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the Black knight attacks the target square | ✅           |
-| TC04: Black knight does not attack target square | Place a Black knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅           |
+| TC01: White knight attacks target square         | Place a White knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the White knight attacks the target square | ✅            |
+| TC02: White knight does not attack target square | Place a White knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅            |
+| TC03: Black knight attacks target square         | Place a Black knight at one of the eight valid L-shaped positions relative to the target square | Returns `true` because the Black knight attacks the target square | ✅            |
+| TC04: Black knight does not attack target square | Place a Black knight at a position that is not an L-shaped move away from the target square     | Returns `false`                                                   | ✅            |
 
 ### Method under test: `attackedByKing(Location square, Color attackerColor)`
 
 | Test case                                       | System under test                                                                  | Expected output                                            | Implemented? |
 |-------------------------------------------------|------------------------------------------------------------------------------------|------------------------------------------------------------|--------------|
-| TC01: White king attacks adjacent square        | Place a White king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅           |
-| TC02: White king does not attack distant square | Place a White king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅           |
-| TC03: Black king attacks adjacent square        | Place a Black king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅           |
-| TC04: Black king does not attack distant square | Place a Black king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅           |
+| TC01: White king attacks adjacent square        | Place a White king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅            |
+| TC02: White king does not attack distant square | Place a White king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅            |
+| TC03: Black king attacks adjacent square        | Place a Black king on an adjacent square (horizontally, vertically, or diagonally) | Returns `true` because kings attack all adjacent squares   | ✅            |
+| TC04: Black king does not attack distant square | Place a Black king more than one square away from the target                       | Returns `false` because kings only attack adjacent squares | ✅            |
 
 ### Method under test: `attackedByQueen(Location square, Color attackerColor)`
 
 | Test case                                       | System under test                                                                                             | Expected output                                                        | Implemented? |
 |-------------------------------------------------|---------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|--------------|
-| TC01: White queen attacks target square         | Place a White queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals | ✅           |
-| TC02: White queen does not attack target square | Place a White queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        | ✅           |
-| TC03: Black queen attacks target square         | Place a Black queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals | ✅           |
-| TC04: Black queen does not attack target square | Place a Black queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        | ✅           |
+| TC01: White queen attacks target square         | Place a White queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals | ✅            |
+| TC02: White queen does not attack target square | Place a White queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        | ✅            |
+| TC03: Black queen attacks target square         | Place a Black queen along a clear horizontal, vertical, or diagonal path to the target                        | Returns `true` because queens attack along ranks, files, and diagonals | ✅            |
+| TC04: Black queen does not attack target square | Place a Black queen in a position that is not horizontally, vertically, or diagonally aligned with the target | Returns `false`                                                        | ✅            |
 
 ### Method under test: `attackedByBishop(Location square, Color attackerColor)`
 
 | Test case                                        | System under test                                                               | Expected output                                  | Implemented? |
 |--------------------------------------------------|---------------------------------------------------------------------------------|--------------------------------------------------|--------------|
-| TC01: White bishop attacks diagonally            | Place a White bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅           |
-| TC02: White bishop does not attack target square | Place a White bishop on a square that is not diagonally aligned with the target | Returns `false`                                  | ✅           |
-| TC03: Black bishop attacks diagonally            | Place a Black bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅           |
-| TC04: Black bishop does not attack target square | Place a Black bishop on a square that is not diagonally aligned with the target | Returns `false`                                  | ✅           |
+| TC01: White bishop attacks diagonally            | Place a White bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅            |
+| TC02: White bishop does not attack target square | Place a White bishop on a square that is not diagonally aligned with the target | Returns `false`                                  | ✅            |
+| TC03: Black bishop attacks diagonally            | Place a Black bishop along a clear diagonal path to the target                  | Returns `true` because bishops attack diagonally | ✅            |
+| TC04: Black bishop does not attack target square | Place a Black bishop on a square that is not diagonally aligned with the target | Returns `false`                                  | ✅            |
 
 ### Method under test: `attackedByRook(Location square, Color attackerColor)`
 
 | Test case                                      | System under test                                                                             | Expected output                                           | Implemented? |
 |------------------------------------------------|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------|--------------|
-| TC01: White rook attacks target square         | Place a White rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅           |
-| TC02: White rook does not attack target square | Place a White rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           | ✅           |
-| TC03: Black rook attacks target square         | Place a Black rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅           |
-| TC04: Black rook does not attack target square | Place a Black rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           | ✅           |
+| TC01: White rook attacks target square         | Place a White rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅            |
+| TC02: White rook does not attack target square | Place a White rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           | ✅            |
+| TC03: Black rook attacks target square         | Place a Black rook along a clear horizontal or vertical path to the target                    | Returns `true` because rooks attack along ranks and files | ✅            |
+| TC04: Black rook does not attack target square | Place a Black rook on a square that is not horizontally or vertically aligned with the target | Returns `false`                                           | ✅            |
 
 ### Method under test: `isSquareAttacked(Location square, Color attackerColor)`
 
 | Test case                       | System under test                                                                                     | Expected output | Implemented? |
 |---------------------------------|-------------------------------------------------------------------------------------------------------|-----------------|--------------|
-| TC01: Single attacking piece    | Place one attacking pawn or knight in a position where it attacks the target square                   | Returns `true`  | ✅           |
-| TC02: Multiple attacking pieces | Place multiple attacking pieces of the specified color, with at least one attacking the target square | Returns `true`  | ✅           |
-| TC03: No attacking pieces       | Place pieces of the specified color on the board, none of which attack the target square              | Returns `false` | ✅           |
+| TC01: Single attacking piece    | Place one attacking pawn or knight in a position where it attacks the target square                   | Returns `true`  | ✅            |
+| TC02: Multiple attacking pieces | Place multiple attacking pieces of the specified color, with at least one attacking the target square | Returns `true`  | ✅            |
+| TC03: No attacking pieces       | Place pieces of the specified color on the board, none of which attack the target square              | Returns `false` | ✅            |
 
 ### Method under test: `findKing(Color color)`
 
 | Test case                        | System under test                                                   | Expected output                                      | Implemented? |
 |----------------------------------|---------------------------------------------------------------------|------------------------------------------------------|--------------|
-| TC01: White king exists on board | Place a king of White color on the board and call `findKing(color)` | Returns an `Optional` containing the king's location | ✅           |
-| TC02: Black king exists on board | Place a king of Black color on the board and call `findKing(color)` | Returns an `Optional` containing the king's location | ✅           |
-| TC03: White King does not exist  | Call `findKing(color)` on a board without a king of the White color | Returns `Optional.empty()`                           | ✅           |
-| TC03: BlackKing does not exist   | Call `findKing(color)` on a board without a king of the Black color | Returns `Optional.empty()`                           | ✅           |
+| TC01: White king exists on board | Place a king of White color on the board and call `findKing(color)` | Returns an `Optional` containing the king's location | ✅            |
+| TC02: Black king exists on board | Place a king of Black color on the board and call `findKing(color)` | Returns an `Optional` containing the king's location | ✅            |
+| TC03: White King does not exist  | Call `findKing(color)` on a board without a king of the White color | Returns `Optional.empty()`                           | ✅            |
+| TC03: BlackKing does not exist   | Call `findKing(color)` on a board without a king of the Black color | Returns `Optional.empty()`                           | ✅            |
 
 ### Method under test: `isKingAttacked(Color color)`
 
 | Test case                        | System under test                                                       | Expected output                               | Implemented? |
 |----------------------------------|-------------------------------------------------------------------------|-----------------------------------------------|--------------|
-| TC01: White king is attacked     | Place White king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅           |
-| TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅           |
-| TC03: Black king is attacked     | Place Black king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅           |
-| TC04: Black King is not attacked | Place Black king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅           |
-| TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception | ✅           |
-| TC06: Black king does not exist  | Call `isKingAttacked(color)` on a board without a Black king            | Returns `false` without throwing an exception | ✅           |
+| TC01: White king is attacked     | Place White king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅            |
+| TC02: White King is not attacked | Place White king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅            |
+| TC03: Black king is attacked     | Place Black king on a square attacked by an opposing pawn or knight     | Returns `true`                                | ✅            |
+| TC04: Black King is not attacked | Place Black king on a square that is not attacked by any opposing piece | Returns `false`                               | ✅            |
+| TC05: White king does not exist  | Call `isKingAttacked(color)` on a board without a Bhite king            | Returns `false` without throwing an exception | ✅            |
+| TC06: Black king does not exist  | Call `isKingAttacked(color)` on a board without a Black king            | Returns `false` without throwing an exception | ✅            |
 
 ### Method under test: `copy()`
 
 |                               | System under test                                                   | Expected output                                                                           | Implemented? |
 |-------------------------------|---------------------------------------------------------------------|-------------------------------------------------------------------------------------------|--------------|
-| TC01: Copy of standard board  | Call: `copy()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                  | ✅           |
-| TC02: Copy of empty board     | Call: `copy()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                        | ✅           |
-| TC03: Copy independence       | Call: `copy()` and modify the returned array by applying a move     | Original board remains unchanged                                                          | ✅           |
-| TC04: Copy piece independence | Call: `copy()` and compare pieces in corresponding occupied squares | Copy contains copies of the original pieces rather than references to the original pieces | ✅           |
+| TC01: Copy of standard board  | Call: `copy()` on a standard board                                  | Returns a copy containing the same piece positions as the original board                  | ✅            |
+| TC02: Copy of empty board     | Call: `copy()` on an empty board                                    | Returns an 8×8 array containing only `null` values                                        | ✅            |
+| TC03: Copy independence       | Call: `copy()` and modify the returned array by applying a move     | Original board remains unchanged                                                          | ✅            |
+| TC04: Copy piece independence | Call: `copy()` and compare pieces in corresponding occupied squares | Copy contains copies of the original pieces rather than references to the original pieces | ✅            |
 
 ### Method under test: `applyMove()`
 
-|                                                   | System under test                                                                                                       | Expected output                                                           | Implemented? |
-|---------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|--------------|
-| TC01: Apply move on existing piece, normal move   | Call: `applyMove()` on an existing piece on the board                                                                   | Nothing is returned, but the board is updated to reflect the applied move | ✅            |
-| TC02: Apply move on existing piece, invalid move  | Call: `applyMove()` with a move is not legal but in bounds                                                              | Nothing is returned, but the board is updated to reflect the applied move | ✅            |
-| TC03: Apply move on existing piece, capture piece | Call: `applyMove()` with a move that captures opponent's piece                                                          | Nothing is returned, but the board is updated to reflect the applied move | ✅            |
-| TC04: Apply move with mismatched moved piece      | Call: `applyMove()` on an existing piece on the board, but the Move's `movedPiece` parameter does not match             | `IllegalArgumentException` is raised                                      | ✅            |
-| TC05: Apply move with mismatched captured piece   | Call: `applyMove()` with a move that captures opponent's piece, but the Move's `capturedPiece` parameter does not match | `IllegalArgumentException` is raised                                      | ✅            |
-| TC06: Apply move on empty square                  | Call: `applyMove()` on an empty square on the board                                                                     | `IllegalStateException` is raised                                         | ✅            |
-| TC07: Apply Castle move                           | Call: `applyMove()` with a castling move                                                                                | `UnsupportedOperationException` is raised                                 | ✅            |
-| TC08: Apply En Passant move                       | Call: `applyMove()` with an En Passant move                                                                             | `UnsupportedOperationException` is raised                                 | ✅            |
-| TC09: White queen                                 | White pawn e7-e8, QUEEN                                                                                                 | e7 empty; White Queen at e8                                               | :white_check_mark:          |
-| TC10: White rook                                  | White pawn e7-e8, ROOK                                                                                                  | e7 empty; White Rook at e8                                                | :white_check_mark:          |
-| TC11: White bishop                                | White pawn e7-e8, BISHOP                                                                                                | e7 empty; White Bishop at e8                                              | :white_check_mark:          |
-| TC12: White knight                                | White pawn e7-e8, KNIGHT                                                                                                | e7 empty; White Knight at e8                                              | :white_check_mark:          |
-| TC13: Black queen                                 | Black pawn e2-e1, QUEEN                                                                                                 | e2 empty; Black Queen at e1                                               | :white_check_mark:          |
-| TC14: Black rook                                  | Black pawn e2-e1, ROOK                                                                                                  | e2 empty; Black Rook at e1                                                | :white_check_mark:          |
-| TC15: Black bishop                                | Black pawn e2-e1, BISHOP                                                                                                | e2 empty; Black Bishop at e1                                              | :white_check_mark:          |
-| TC16: Black knight                                | Black pawn e2-e1, KNIGHT                                                                                                | e2 empty; Black Knight at e1                                              | :white_check_mark:          |
-| TC17: White promotion capture at edge             | White pawn b7, Black rook a8; b7xa8=N                                                                                   | b7 empty; White Knight at a8; rook removed; unrelated squares unchanged   | :white_check_mark:          |
-| TC18: Black promotion capture at edge             | Black pawn g2, White bishop h1; g2xh1=R                                                                                 | g2 empty; Black Rook at h1; bishop removed; unrelated squares unchanged   | :white_check_mark:          |
-| TC19: Mismatched captured piece                   | White pawn e7, Black rook f8; Move claims captured bishop, promotion KNIGHT                                             | IllegalArgumentException; all squares unchanged                           | :white_check_mark:          |
-| TC20: Mismatched moved piece                      | Board has Black pawn e7; Move claims White pawn e7-e8=Q                                                                 | IllegalArgumentException; all squares unchanged                           | :white_check_mark:          |
-| TC21: Missing source                              | Empty e7; Move claims White pawn e7-e8=Q                                                                                | IllegalStateException; all squares unchanged                              | :white_check_mark:          |
+|                                                   | System under test                                                                                                       | Expected output                                                           | Implemented?           |
+|---------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|------------------------|
+| TC01: Apply move on existing piece, normal move   | Call: `applyMove()` on an existing piece on the board                                                                   | Nothing is returned, but the board is updated to reflect the applied move | ✅                      |
+| TC02: Apply move on existing piece, invalid move  | Call: `applyMove()` with a move is not legal but in bounds                                                              | Nothing is returned, but the board is updated to reflect the applied move | ✅                      |
+| TC03: Apply move on existing piece, capture piece | Call: `applyMove()` with a move that captures opponent's piece                                                          | Nothing is returned, but the board is updated to reflect the applied move | ✅                      |
+| TC04: Apply move with mismatched moved piece      | Call: `applyMove()` on an existing piece on the board, but the Move's `movedPiece` parameter does not match             | `IllegalArgumentException` is raised                                      | ✅                      |
+| TC05: Apply move with mismatched captured piece   | Call: `applyMove()` with a move that captures opponent's piece, but the Move's `capturedPiece` parameter does not match | `IllegalArgumentException` is raised                                      | ✅                      |
+| TC06: Apply move on empty square                  | Call: `applyMove()` on an empty square on the board                                                                     | `IllegalStateException` is raised                                         | ✅                      |
+| TC07: Apply Castle move                           | Call: `applyMove()` with a castling move                                                                                | `UnsupportedOperationException` is raised                                 | ✅                      |
+| TC08: Apply En Passant move                       | Call: `applyMove()` with an En Passant move                                                                             | `UnsupportedOperationException` is raised                                 | ✅                      |
+| TC09: White queen                                 | White pawn e7-e8, QUEEN                                                                                                 | e7 empty; White Queen at e8                                               | :white_check_mark:     |
+| TC10: White rook                                  | White pawn e7-e8, ROOK                                                                                                  | e7 empty; White Rook at e8                                                | :white_check_mark:     |
+| TC11: White bishop                                | White pawn e7-e8, BISHOP                                                                                                | e7 empty; White Bishop at e8                                              | :white_check_mark:     |
+| TC12: White knight                                | White pawn e7-e8, KNIGHT                                                                                                | e7 empty; White Knight at e8                                              | :white_check_mark:     |
+| TC13: Black queen                                 | Black pawn e2-e1, QUEEN                                                                                                 | e2 empty; Black Queen at e1                                               | :white_check_mark:     |
+| TC14: Black rook                                  | Black pawn e2-e1, ROOK                                                                                                  | e2 empty; Black Rook at e1                                                | :white_check_mark:     |
+| TC15: Black bishop                                | Black pawn e2-e1, BISHOP                                                                                                | e2 empty; Black Bishop at e1                                              | :white_check_mark:     |
+| TC16: Black knight                                | Black pawn e2-e1, KNIGHT                                                                                                | e2 empty; Black Knight at e1                                              | :white_check_mark:     |
+| TC17: White promotion capture at edge             | White pawn b7, Black rook a8; b7xa8=N                                                                                   | b7 empty; White Knight at a8; rook removed; unrelated squares unchanged   | :white_check_mark:     |
+| TC18: Black promotion capture at edge             | Black pawn g2, White bishop h1; g2xh1=R                                                                                 | g2 empty; Black Rook at h1; bishop removed; unrelated squares unchanged   | :white_check_mark:     |
+| TC19: Mismatched captured piece                   | White pawn e7, Black rook f8; Move claims captured bishop, promotion KNIGHT                                             | IllegalArgumentException; all squares unchanged                           | :white_check_mark:     |
+| TC20: Mismatched moved piece                      | Board has Black pawn e7; Move claims White pawn e7-e8=Q                                                                 | IllegalArgumentException; all squares unchanged                           | :white_check_mark:     |
+| TC21: Missing source                              | Empty e7; Move claims White pawn e7-e8=Q                                                                                | IllegalStateException; all squares unchanged                              | :white_check_mark:     |
