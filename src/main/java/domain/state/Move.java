@@ -110,6 +110,10 @@ public final class Move {
         return movedPiece;
     }
 
+    public Piece getResultingPiece() {
+        return movedPiece;
+    }
+
     public MoveType getMoveType() {
         return moveType;
     }

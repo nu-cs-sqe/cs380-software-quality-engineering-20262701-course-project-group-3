@@ -480,4 +480,16 @@ public class MoveTest {
 
         assertNotEquals(firstMove.hashCode(), secondMove.hashCode());
     }
+
+    @Test
+    void getResultingPiece_NormalMove_ReturnsOriginalPiece() {
+        Piece pawn = new Pawn(PieceColor.WHITE);
+
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                pawn, null, null, MoveType.NORMAL);
+
+        assertSame(pawn, move.getResultingPiece());
+    }
 }

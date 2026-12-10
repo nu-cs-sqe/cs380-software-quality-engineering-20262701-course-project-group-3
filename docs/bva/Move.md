@@ -132,7 +132,7 @@
 
 | Test case                          | System under test                                      | Expected output                                                               | Implemented? |
 |------------------------------------|--------------------------------------------------------|-------------------------------------------------------------------------------|--------------|
-| TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :x:          |
+| TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :white_check_mark:          |
 | TC48: Promotion piece construction | Valid promotion for each of four types and both colors | Correct concrete class and original color; getMovedPiece() still returns pawn | :x:          |
 
 ### Method under test: `toAlgebraicNotation()`
