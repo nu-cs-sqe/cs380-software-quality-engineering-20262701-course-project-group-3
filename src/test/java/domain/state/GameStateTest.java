@@ -4343,6 +4343,30 @@ class GameStateTest {
                 List.of(new Location(row, 2), new Location(row, 6))));
     }
 
+    @ParameterizedTest
+    @CsvSource({"0", "1"})
+    void makeMove_CastlingGivesCheck_EvaluatesPosition(int matingPosition) {
+        Board board = new Board(false);
+        GameState state = new GameState("Alice", "Bob");
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(7, 7), new Rook(WHITE));
+        board.setPiece(new Location(0, 5), new King(BLACK));
+        if (matingPosition == 1) {
+            // Queen covers e8, e7 and g8; knight covers g7.
+            board.setPiece(new Location(2, 4), new Queen(WHITE));
+            board.setPiece(new Location(3, 7), new Knight(WHITE));
+        }
+        assertFalse(board.isKingAttacked(WHITE));
+        assertFalse(board.isKingAttacked(BLACK));
+        assertSuccessfulMove(board, state, 7, 4, 7, 6);
+        assertTrue(board.isKingAttacked(BLACK));
+        assertEquals(matingPosition == 0, state.hasLegalMove(board, BLACK));
+        assertEquals(matingPosition == 1 ? Status.CHECKMATE : Status.IN_PROGRESS,
+                state.getStatus());
+        assertEquals("Bob", state.getActivePlayerName());
+        assertEquals(MoveType.CASTLE, state.getMoveHistory().get(0).getMoveType());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
