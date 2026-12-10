@@ -150,11 +150,46 @@ public class GameState {
                 .orElseThrow(() ->
                         new IllegalArgumentException("No piece at " + from));
 
+        if (isEnPassantCapture(board, movedPiece, from, to)) {
+            Location capturedLocation = new Location(from.getRow(), to.getCol());
+            Piece capturedPawn = board.getPiece(capturedLocation).orElseThrow();
+            return new Move(from, to, movedPiece, capturedPawn, promotion,
+                    MoveType.EN_PASSANT, null, capturedLocation);
+        }
+
         Piece capturedPiece = board.getPiece(to).orElse(null);
 
         return new Move(
                 from, to, movedPiece, capturedPiece,
                 promotion, MoveType.NORMAL);
+    }
+
+    private boolean isEnPassantCapture(
+            Board board, Piece piece, Location from, Location to) {
+        if (!(piece instanceof Pawn) || !to.equals(enPassantTarget)
+                || board.getPiece(to).isPresent()) {
+            return false;
+        }
+
+        int direction = piece.getColor() == PieceColor.WHITE ? -1 : 1;
+        if (to.getRow() - from.getRow() != direction
+                || Math.abs(to.getCol() - from.getCol()) != 1) {
+            return false;
+        }
+
+        Location capturedLocation = new Location(from.getRow(), to.getCol());
+        Piece capturedPiece = board.getPiece(capturedLocation).orElse(null);
+        return capturedPiece instanceof Pawn && capturedPiece.getColor() != piece.getColor();
+    }
+
+    private List<Location> getPseudoLegalDestinations(
+            Board board, Piece piece, Location from) {
+        List<Location> destinations = new ArrayList<>(
+                piece.getPseudoLegalDestinations(board, from));
+        if (enPassantTarget != null && isEnPassantCapture(board, piece, from, enPassantTarget)) {
+            destinations.add(enPassantTarget);
+        }
+        return destinations;
     }
 
     List<Move> createCandidates(
@@ -186,7 +221,7 @@ public class GameState {
                 }
 
                 List<Location> destinations =
-                        piece.getPseudoLegalDestinations(board, from);
+                        getPseudoLegalDestinations(board, piece, from);
 
                 for (Location to : destinations) {
                     for (Move candidate :
@@ -241,7 +276,8 @@ public class GameState {
             return new MoveResult(MoveResult.Status.NOT_YOUR_PIECE, null);
         }
 
-        List<Location> legalDestinations = movedPiece.get().getPseudoLegalDestinations(board, from);
+        List<Location> legalDestinations =
+                getPseudoLegalDestinations(board, movedPiece.get(), from);
 
         if (!legalDestinations.contains(to)) {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
@@ -333,7 +369,7 @@ public class GameState {
         }
 
         List<Location> pseudoLegalDestinations =
-                piece.getPseudoLegalDestinations(board, from);
+                getPseudoLegalDestinations(board, piece, from);
 
         List<Move> candidates = new ArrayList<>();
 

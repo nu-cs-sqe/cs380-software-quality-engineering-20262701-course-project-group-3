@@ -3353,6 +3353,106 @@ class GameStateTest {
     }
 
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
+    @Test
+    void makeMove_ValidWhiteEnPassant_CapturesAdjacentPawn() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = createEnPassantBoard();
+        board.setPiece(new Location(3, 4), new Pawn(WHITE));
+        clock.start();
+        prepareWhiteEnPassant(board, gameState, 3);
+
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(2_000_000_000L).once();
+        EasyMock.replay(timeSource);
+
+        assertSuccessfulEnPassant(board, gameState, WHITE,
+                new Location(3, 4), new Location(2, 3), "e5xd6");
+        EasyMock.verify(timeSource);
+
+        setTime(timeSource, 2_000_000_000L);
+        assertRemaining(clock, 178L, 180L);
+        setTime(timeSource, 5_000_000_000L);
+        assertRemaining(clock, 178L, 177L);
+    }
+
+    private static Board createEnPassantBoard() {
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+        return board;
+    }
+
+    private static void prepareWhiteEnPassant(
+            Board board, GameState gameState, int targetCol) {
+        board.setPiece(new Location(1, targetCol), new Pawn(BLACK));
+        assertSuccessfulMove(board, gameState, 7, 4, 7, 5);
+        assertSuccessfulMove(board, gameState, 1, targetCol, 3, targetCol);
+    }
+
+    private static void assertSuccessfulEnPassant(
+            Board board, GameState gameState, PieceColor mover,
+            Location from, Location to, String notation) {
+        Location capturedLocation = new Location(from.getRow(), to.getCol());
+        Piece pawn = board.getPiece(from).orElseThrow();
+        Piece capturedPawn = board.getPiece(capturedLocation).orElseThrow();
+        PieceColor opponent = mover == WHITE ? BLACK : WHITE;
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = new ArrayList<>(gameState.getMoveHistory());
+        Map<PieceType, Integer> whiteCaptures = gameState.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = gameState.getPiecesCapturedByBlackPlayer();
+        String activePlayer = gameState.getActivePlayerName();
+        int fullmove = gameState.getFullmoveNumber();
+        Status status = gameState.getStatus();
+
+        assertBookkeeping(gameState, 0, fullmove, Optional.of(to));
+        assertTrue(board.getPiece(to).isEmpty());
+        List<Location> destinations = gameState.getLegalDestinations(board, from);
+        assertEquals(1L, destinations.stream().filter(to::equals).count());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, gameState.getMoveHistory());
+        assertEquals(activePlayer, gameState.getActivePlayerName());
+        assertEquals(status, gameState.getStatus());
+        assertEquals(whiteCaptures, gameState.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, gameState.getPiecesCapturedByBlackPlayer());
+        assertBookkeeping(gameState, 0, fullmove, Optional.of(to));
+
+        MoveResult result = gameState.makeMove(board, from, to);
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        Move move = result.getMove().orElseThrow();
+        assertEquals(MoveType.EN_PASSANT, move.getMoveType());
+        assertEquals(from, move.getFrom());
+        assertEquals(to, move.getTo());
+        assertSame(pawn, move.getMovedPiece());
+        assertSame(capturedPawn, move.getCapturedPiece().orElseThrow());
+        assertEquals(Optional.of(capturedLocation), move.getCapturedLocation());
+        assertTrue(move.getPromotion().isEmpty());
+        assertEquals(notation, move.toAlgebraicNotation());
+
+        before[from.getRow()][from.getCol()] = null;
+        before[capturedLocation.getRow()][capturedLocation.getCol()] = null;
+        before[to.getRow()][to.getCol()] = pawn;
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertSame(pawn, board.getPiece(to).orElseThrow());
+
+        history.add(move);
+        assertEquals(history, gameState.getMoveHistory());
+        for (PieceType type : PieceType.values()) {
+            int whiteIncrement = mover == WHITE && type == PieceType.PAWN ? 1 : 0;
+            int blackIncrement = mover == BLACK && type == PieceType.PAWN ? 1 : 0;
+            assertEquals(whiteCaptures.get(type) + whiteIncrement,
+                    gameState.getCapturedPieceCount(WHITE, type));
+            assertEquals(blackCaptures.get(type) + blackIncrement,
+                    gameState.getCapturedPieceCount(BLACK, type));
+        }
+        assertBookkeeping(gameState, 0, fullmove + (mover == BLACK ? 1 : 0),
+                Optional.empty());
+        assertEquals(opponent == WHITE ? "Alice" : "Bob", gameState.getActivePlayerName());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
