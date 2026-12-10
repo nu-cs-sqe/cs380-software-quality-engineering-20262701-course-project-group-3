@@ -14,6 +14,6 @@
 | TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                        | :white_check_mark: |
 | TC06: Timed selection      | Advance mocked time while chooser runs; then select valid promotion      | Mover time decreases during selection; clock switches once after acceptance           | :white_check_mark: |
 | TC07: Timed cancellation   | Advance mocked time while chooser runs; then cancel                      | Mover remains active; elapsed time not refunded; no turn switch                       | :white_check_mark: |
-| TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering | :white_check_mark:                |
-| TC09: Initial last move    | New controller before any move                                           | No last move available                                                                | :white_check_mark:                |
-| TC10: Failed move result   | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                         | :x:                |
+| TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering | :white_check_mark: |
+| TC09: Initial last move    | New controller before any move                                           | No last move available                                                                | :white_check_mark: |
+| TC10: Failed move result   | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                         | :white_check_mark: |
