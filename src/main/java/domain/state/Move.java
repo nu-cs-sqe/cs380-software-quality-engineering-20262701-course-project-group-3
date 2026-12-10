@@ -7,6 +7,11 @@ import domain.piece.Pawn;
 import domain.piece.Piece;
 import domain.piece.PieceType;
 
+import domain.piece.Queen;
+import domain.piece.Rook;
+import domain.piece.Bishop;
+import domain.piece.Knight;
+
 import java.util.Objects;
 import java.util.Optional;
 
@@ -111,7 +116,23 @@ public final class Move {
     }
 
     public Piece getResultingPiece() {
-        return movedPiece;
+        if (promotion == null) {
+            return movedPiece;
+        }
+
+        switch (promotion) {
+            case QUEEN:
+                return new Queen(movedPiece.getColor());
+            case ROOK:
+                return new Rook(movedPiece.getColor());
+            case BISHOP:
+                return new Bishop(movedPiece.getColor());
+            case KNIGHT:
+                return new Knight(movedPiece.getColor());
+            default:
+                throw new IllegalArgumentException(
+                        "Invalid promotion piece");
+        }
     }
 
     public MoveType getMoveType() {

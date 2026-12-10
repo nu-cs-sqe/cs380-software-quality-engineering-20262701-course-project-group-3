@@ -10,7 +10,6 @@ import domain.piece.King;
 import domain.piece.PieceColor;
 import domain.state.Move;
 import domain.state.MoveType;
-import domain.piece.PieceType;
 
 import java.util.Optional;
 
@@ -128,29 +127,11 @@ public class Board {
             throw new IllegalArgumentException("Captured pieces do not match");
         }
 
-        Piece resultingPiece = move.getPromotion()
-                .map(promotion -> createPromotedPiece(
-                        promotion, movedPiece.getColor()))
-                .orElse(movedPiece);
+        Piece resultingPiece = move.getPromotion().isPresent()
+                ? move.getResultingPiece() : movedPiece;
 
         setPiece(move.getFrom(), null);
         setPiece(move.getTo(), resultingPiece);
-    }
-
-    private Piece createPromotedPiece(
-            PieceType promotion, PieceColor color) {
-        switch (promotion) {
-            case QUEEN:
-                return new Queen(color);
-            case ROOK:
-                return new Rook(color);
-            case BISHOP:
-                return new Bishop(color);
-            case KNIGHT:
-                return new Knight(color);
-            default:
-                throw new IllegalArgumentException("Invalid promotion piece");
-        }
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {

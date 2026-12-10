@@ -492,4 +492,44 @@ public class MoveTest {
 
         assertSame(pawn, move.getResultingPiece());
     }
+
+    @Test
+    void getResultingPiece_Promotion_ReturnsSelectedPiece() {
+        for (PieceColor color : PieceColor.values()) {
+            assertResultingPromotion(
+                    color, PieceType.QUEEN, Queen.class);
+            assertResultingPromotion(
+                    color, PieceType.ROOK, Rook.class);
+            assertResultingPromotion(
+                    color, PieceType.BISHOP, Bishop.class);
+            assertResultingPromotion(
+                    color, PieceType.KNIGHT, Knight.class);
+        }
+    }
+
+    private void assertResultingPromotion(
+            PieceColor color,
+            PieceType promotion,
+            Class<? extends Piece> expectedClass) {
+
+        int fromRow = color == PieceColor.WHITE ? 1 : 6;
+        int toRow = color == PieceColor.WHITE ? 0 : 7;
+
+        Pawn pawn = new Pawn(color);
+
+        Move move = new Move(
+                new Location(fromRow, 4),
+                new Location(toRow, 4),
+                pawn, null, promotion, MoveType.NORMAL);
+
+        Piece resultingPiece = move.getResultingPiece();
+
+        assertInstanceOf(expectedClass, resultingPiece);
+        assertEquals(color, resultingPiece.getColor());
+        assertEquals(promotion, resultingPiece.getType());
+
+        assertSame(pawn, move.getMovedPiece());
+        assertEquals(PieceType.PAWN, move.getMovedPiece().getType());
+        assertEquals(promotion, move.getPromotion().orElseThrow());
+    }
 }
