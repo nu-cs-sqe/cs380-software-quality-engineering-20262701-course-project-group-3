@@ -4850,6 +4850,36 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
+    @Test
+    void makeMove_InvalidBeforeDeadline_ContinuesUntilPolling() {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+        Piece[][] before = board.getSnapshot();
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_122L);
+        EasyMock.replay(source);
+        assertRejectedMovePreservesState(board, state, new Location(6, 4),
+                new Location(3, 4), MoveResult.Status.ILLEGAL_MOVE);
+        EasyMock.verify(source);
+        assertFalse(state.isGameOver());
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_124L);
+        EasyMock.replay(source);
+        assertTrue(state.checkTimeout(board));
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertEquals(Optional.of(BLACK), state.getWinner());
+        assertRemaining(clock, 0L, 60L);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertEquals("Alice", state.getActivePlayerName());
+        assertBookkeeping(state, 0, 1, Optional.empty());
+        assertCastlingRights(state, true, true, true, true);
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
