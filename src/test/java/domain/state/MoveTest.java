@@ -4,6 +4,8 @@ package domain.state;
 import domain.Location;
 import domain.piece.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -694,5 +696,16 @@ public class MoveTest {
         assertSame(pawn, move.getMovedPiece());
         assertEquals(PieceType.PAWN, move.getMovedPiece().getType());
         assertEquals(promotion, move.getPromotion().orElseThrow());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 7, 5, O-O", "WHITE, 7, 2, 0, 3, O-O-O",
+        "BLACK, 0, 6, 7, 5, O-O", "BLACK, 0, 2, 0, 3, O-O-O"})
+    void toAlgebraicNotation_Castling_ReturnsCorrectNotation(
+            PieceColor color, int row, int kingTo, int rookFrom, int rookTo, String notation) {
+        Move move = new Move(new Location(row, 4), new Location(row, kingTo),
+                new King(color), null, null, MoveType.CASTLE,
+                new RookMovement(new Location(row, rookFrom), new Location(row, rookTo)));
+        assertEquals(notation, move.toAlgebraicNotation());
     }
 }
