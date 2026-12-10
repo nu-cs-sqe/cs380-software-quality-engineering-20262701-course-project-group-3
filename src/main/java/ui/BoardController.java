@@ -5,6 +5,9 @@ import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
 import domain.state.Status;
+import domain.piece.PieceType;
+import domain.state.Move;
+import domain.state.MoveResult;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,12 +63,39 @@ public class BoardController {
 
     public void handleSquareClick(Location location) {
         Status gameStatus = gameState.getStatus();
+
         if (gameStatus != Status.IN_PROGRESS) {
             return;
         }
 
-        if (selectedLocation != null && legalDestinations.contains(location)) {
-            gameState.makeMove(board, selectedLocation, location);
+        if (selectedLocation != null
+                && legalDestinations.contains(location)) {
+
+            Piece piece = board.getPiece(selectedLocation)
+                    .orElse(null);
+
+            PieceType promotion = null;
+
+            if (piece != null
+                    && Move.requiresPromotion(piece, location)) {
+
+                Optional<PieceType> choice =
+                        promotionChooser.choosePromotion();
+
+                if (choice.isEmpty()) {
+                    return;
+                }
+
+                promotion = choice.get();
+            }
+
+            MoveResult result = gameState.makeMove(
+                    board, selectedLocation, location, promotion);
+
+            if (!result.isSuccess()) {
+                return;
+            }
+
             fireTurnChanged();
             fireMoveMade();
 
@@ -76,7 +106,8 @@ public class BoardController {
         }
 
         selectedLocation = location;
-        legalDestinations = gameState.getLegalDestinations(board, location);
+        legalDestinations =
+                gameState.getLegalDestinations(board, location);
     }
 
     public List<Location> getLegalDestinations() {
