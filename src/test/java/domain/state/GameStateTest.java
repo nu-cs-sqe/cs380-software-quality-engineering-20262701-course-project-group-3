@@ -5542,7 +5542,6 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
-
     @ParameterizedTest
     @CsvSource({"WHITE, 1", "BLACK, 1", "WHITE, 0", "BLACK, 0", "BLACK, -1",
         "WHITE, -1", "WHITE, -4", "BLACK, -4", "BLACK, -2", "BLACK, -3", "WHITE, -5"})
@@ -5630,7 +5629,6 @@ class GameStateTest {
         assertEquals(150, state.getHalfmoveClock());
     }
 
-
     @ParameterizedTest
     @CsvSource({"PAWN, 100", "PAWN, 149", "CAPTURE, 100", "CAPTURE, 149",
         "PROMOTION, 149", "CASTLE, 149"})
@@ -5669,7 +5667,6 @@ class GameStateTest {
         assertEquals(scenario.equals("CASTLE") ? Status.SEVENTY_FIVE_MOVE_DRAW
                 : Status.IN_PROGRESS, state.getStatus());
     }
-
 
     @ParameterizedTest
     @CsvSource({"100, 1, IN_PROGRESS", "101, 1, IN_PROGRESS", "100, 0, IN_PROGRESS",
