@@ -335,8 +335,8 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC108: Missing required rook | Rights available; remove only required rook from otherwise eligible position | Destination absent; ILLEGAL_MOVE; state unchanged | :white_check_mark: |
 | TC109: Wrong piece on rook square | Rights available; replace required rook with same-color non-rook | Destination absent; ILLEGAL_MOVE; state unchanged | :white_check_mark: |
 | TC110: Opposing rook on required square | Rights available; enemy rook on home corner; empty corridor; opposing rook necessarily also attacks along it, so query structural candidates before attack filtering | No structural or legal castle candidate; ILLEGAL_MOVE; state unchanged | :white_check_mark: |
-| TC111: Kingside occupancy | For each color block f-file or g-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :x: |
-| TC112: Queenside occupancy | For each color block b-, c- or d-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :x: |
+| TC111: Kingside occupancy | For each color block f-file or g-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :white_check_mark: |
+| TC112: Queenside occupancy | For each color block b-, c- or d-file independently; include friendly and enemy occupancy, ensuring no unrelated attack when possible | No castle; ILLEGAL_MOVE; state unchanged | :white_check_mark: |
 
 ### Methods under test: `leavesKingAttacked(...)`, `filterLegal(...)`, `hasLegalMove(...)`, `evaluatePosition(...)`, `getLegalDestinations(...)`, `makeMove(...)`
 

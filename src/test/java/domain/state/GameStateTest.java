@@ -4200,6 +4200,30 @@ class GameStateTest {
         assertCastlingRights(state, true, true, true, true);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 1, WHITE", "WHITE, 7, 1, BLACK",
+                "WHITE, 7, 2, WHITE", "WHITE, 7, 2, BLACK",
+                "WHITE, 7, 3, WHITE", "WHITE, 7, 3, BLACK",
+                "WHITE, 7, 5, WHITE", "WHITE, 7, 5, BLACK",
+                "WHITE, 7, 6, WHITE", "WHITE, 7, 6, BLACK",
+                "BLACK, 0, 1, BLACK", "BLACK, 0, 1, WHITE",
+                "BLACK, 0, 2, BLACK", "BLACK, 0, 2, WHITE",
+                "BLACK, 0, 3, BLACK", "BLACK, 0, 3, WHITE",
+                "BLACK, 0, 5, BLACK", "BLACK, 0, 5, WHITE",
+                "BLACK, 0, 6, BLACK", "BLACK, 0, 6, WHITE"})
+    void makeMove_ObstructedCastlingPath_RejectsCastle(
+            PieceColor color, int row, int blockedCol, PieceColor blockerColor) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        // Each invocation blocks exactly one square; use structural query before attack filtering.
+        board.setPiece(new Location(row, blockedCol), new Knight(blockerColor));
+        startCastlingRightsTurn(board, state, color);
+        Location from = new Location(row, 4);
+        Location to = new Location(row, blockedCol > 4 ? 6 : 2);
+        assertCastleRejected(board, state, from, to);
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
