@@ -10,10 +10,12 @@ import domain.state.Status;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Font;
+import java.awt.KeyboardFocusManager;
 import java.util.List;
 import java.awt.Component;
 import java.awt.BorderLayout;
@@ -23,6 +25,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * <u>GameStatsView</u>
@@ -46,7 +49,13 @@ public final class GameStatsView implements GameStateListener {
     public JLabel currentPlayerLabel;
     public JLabel gameStatusLabel;
 
+    @FunctionalInterface
+    interface DrawDialog {
+        int show(String title, String prompt, String[] options);
+    }
+
     private final JButton claimDrawButton = new JButton();
+    private final JButton offerDrawButton = new JButton();
     private final GameClock clock;
     private final BoardController controller;
     private final String whitePlayerName;
@@ -119,6 +128,16 @@ public final class GameStatsView implements GameStateListener {
 
     public GameStatsView(String player1Name, String player2Name, GameClock clock,
                          BoardController controller) {
+        this(player1Name, player2Name, clock, controller,
+                (title, prompt, options) -> JOptionPane.showOptionDialog(
+                        KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow(),
+                        prompt, title, JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+                        null, options, options[1]));
+    }
+
+    GameStatsView(String player1Name, String player2Name, GameClock clock,
+                  BoardController controller, DrawDialog drawDialog) {
+        Objects.requireNonNull(drawDialog);
         if (clock == null) {
             throw new IllegalArgumentException("Game clock cannot be null.");
         }
@@ -154,6 +173,16 @@ public final class GameStatsView implements GameStateListener {
         }
         historyPanel.add(claimDrawButton);
         updateClaimButton();
+
+        offerDrawButton.setText(I18n.get().t("gameStatsView.offerDraw"));
+        offerDrawButton.setName("offerDrawButton");
+        offerDrawButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        if (controller != null) {
+            offerDrawButton.addActionListener(event -> controller.offerDraw(offerer ->
+                    confirmDraw(drawDialog, offerer)));
+        }
+        historyPanel.add(offerDrawButton);
+        updateOfferDrawButton();
 
         moveGrid.setOpaque(false);
 
@@ -235,6 +264,7 @@ public final class GameStatsView implements GameStateListener {
     public void onGameStatusChanged(Status status) {
         this.status = status;
         updateClaimButton();
+        updateOfferDrawButton();
         updateStatusLabel();
         if (status != Status.IN_PROGRESS) {
             stopClockUpdates();
@@ -264,6 +294,9 @@ public final class GameStatsView implements GameStateListener {
                     .map(color -> i18n.t("gameState.resignation", playerName(color)))
                     .orElseGet(() -> i18n.t("gameState.resignationDraw"));
         }
+        if (gameStatus == Status.DRAW_AGREEMENT) {
+            return i18n.t("gameState.drawAgreement");
+        }
         if (gameStatus == Status.STALEMATE) {
             return i18n.t("gameState.stalemate");
         }
@@ -286,6 +319,24 @@ public final class GameStatsView implements GameStateListener {
 
     private void updateClaimButton() {
         claimDrawButton.setEnabled(controller != null && controller.canClaimFiftyMoveDraw());
+    }
+
+    private void updateOfferDrawButton() {
+        offerDrawButton.setEnabled(controller != null && status == Status.IN_PROGRESS);
+    }
+
+    private boolean confirmDraw(DrawDialog dialog, PieceColor offerer) {
+        I18n i18n = I18n.get();
+        PieceColor opponent = offerer == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        String[] options = {i18n.t("drawAgreement.accept"), i18n.t("drawAgreement.decline")};
+        return dialog.show(i18n.t("drawAgreement.title"),
+                i18n.t("drawAgreement.prompt", drawPlayer(offerer), drawPlayer(opponent)),
+                options) == 0;
+    }
+
+    private String drawPlayer(PieceColor color) {
+        return I18n.get().t(color == PieceColor.WHITE ? "drawAgreement.white"
+                : "drawAgreement.black", playerName(color));
     }
 
     private String playerName(PieceColor color) {
