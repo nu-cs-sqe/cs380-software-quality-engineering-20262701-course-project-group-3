@@ -3675,6 +3675,45 @@ class GameStateTest {
         assertEquals(MoveType.NORMAL, gameState.createMove(board, from, to).getMoveType());
     }
 
+    @Test
+    void makeMove_EnPassantExposesKingToCheck_RejectsCapture() {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = new Board(false);
+        Location from = new Location(3, 6);
+        Location to = new Location(2, 5);
+        board.setPiece(new Location(4, 7), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(3, 0), new Rook(BLACK));
+        board.setPiece(new Location(1, 5), new Pawn(BLACK));
+        board.setPiece(from, new Pawn(WHITE));
+        clock.start();
+        assertSuccessfulMove(board, gameState, 4, 7, 3, 7);
+        assertSuccessfulMove(board, gameState, 1, 5, 3, 5);
+
+        assertFalse(board.isKingAttacked(WHITE));
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertEquals(Optional.of(to), gameState.getEnPassantTarget());
+        Piece[][] before = board.getSnapshot();
+        Move candidate = gameState.createMove(board, from, to);
+        assertEquals(MoveType.EN_PASSANT, candidate.getMoveType());
+        assertEquals(Optional.of(new Location(3, 5)), candidate.getCapturedLocation());
+        assertTrue(gameState.leavesKingAttacked(board, WHITE, candidate));
+        assertTrue(gameState.filterLegal(board, WHITE, List.of(candidate)).isEmpty());
+        assertFalse(gameState.getLegalDestinations(board, from).contains(to));
+        assertTrue(gameState.getLegalDestinations(board, from).contains(new Location(2, 6)));
+        assertBoardUnchanged(before, board.getSnapshot());
+
+        assertRejectedMovePreservesClock(board, gameState, clock, timeSource,
+                from, to, MoveResult.Status.ILLEGAL_MOVE, 2_000_000_000L);
+        assertRemaining(clock, 178L, 180L);
+        setTime(timeSource, 5_000_000_000L);
+        assertRemaining(clock, 175L, 180L);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(Optional.of(to), gameState.getEnPassantTarget());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
