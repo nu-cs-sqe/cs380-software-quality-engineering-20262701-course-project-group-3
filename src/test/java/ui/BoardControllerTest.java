@@ -217,6 +217,55 @@ class BoardControllerTest {
         EasyMock.verify(chooser, listener);
     }
 
+    @Test
+    void handleSquareClick_IllegalPromotionDestination_DoesNotInvokeChooser() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(0, 4), new Rook(BLACK));
+
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(to, new Knight(BLACK));
+
+        Piece[][] before = board.getSnapshot();
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameStateListener listener =
+                EasyMock.strictMock(GameStateListener.class);
+
+        expectInitialNotifications(listener);
+
+        EasyMock.replay(chooser, listener);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        controller.addListener(listener);
+
+        assertFalse(board.isKingAttacked(WHITE));
+
+        assertTrue(board.getPiece(from).orElseThrow()
+                .getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        controller.handleSquareClick(from);
+
+        assertFalse(controller.getLegalDestinations().contains(to));
+
+        controller.handleSquareClick(to);
+
+        assertNoMoveRecorded(board, gameState, before);
+
+        EasyMock.verify(chooser, listener);
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
