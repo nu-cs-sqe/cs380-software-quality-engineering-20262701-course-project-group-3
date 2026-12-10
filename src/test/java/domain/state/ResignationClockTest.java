@@ -56,6 +56,40 @@ class ResignationClockTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, WHITE, 0", "WHITE, BLACK, -1", "BLACK, BLACK, 0", "BLACK, WHITE, -1",
+        "WHITE, WHITE, -1", "WHITE, BLACK, 0", "BLACK, BLACK, -1", "BLACK, WHITE, 0",
+        "WHITE, WHITE, -2", "WHITE, BLACK, -2", "BLACK, WHITE, -2", "BLACK, BLACK, -2"})
+    void resign_DeadlineBoundary_EnforcesTimeoutPrecedence(PieceColor active, PieceColor resigner,
+                                                           int remaining) {
+        boolean untimed = remaining == -2;
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        if (!untimed) {
+            expectSetupAndDeadline(source, active, remaining);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(untimed ? 0 : 1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        playSetup(board, state, clock, active);
+
+        MoveResult result = resignWithoutChangingPosition(state, board, resigner);
+        if (untimed) {
+            assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+            assertEquals(Optional.of(resigner), state.getResignedColor());
+            assertEquals(Optional.of(opposite(resigner)), state.getWinner());
+            assertTerminal(state, board, resigner, Status.RESIGNATION);
+            assertBalances(clock, active, -1L, -1L);
+        } else {
+            assertEquals(MoveResult.Status.TIMED_OUT, result.getStatus());
+            assertTrue(state.getResignedColor().isEmpty());
+            assertEquals(Optional.of(opposite(active)), state.getWinner());
+            assertTerminal(state, board, resigner, Status.TIMEOUT);
+            assertBalances(clock, active, 0L, active == WHITE ? 57L : 58L);
+        }
+        EasyMock.verify(source);
+    }
+
     private static void expectSetupAndDeadline(LongSupplier source, PieceColor active, int remaining) {
         EasyMock.expect(source.getAsLong()).andReturn(START);
         EasyMock.expect(source.getAsLong()).andReturn(START + 2 * SECOND).times(2);
