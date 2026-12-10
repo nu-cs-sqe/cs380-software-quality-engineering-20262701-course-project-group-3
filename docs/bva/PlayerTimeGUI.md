@@ -106,7 +106,7 @@ are separate.
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC49 | Integrated final capture; English/French; timed and untimed | Localized draw, no winner; timer stopped; final labels/history/capture display retained | :x: |
+| TC49 | Integrated final capture; English/French; timed and untimed | Localized draw, no winner; timer stopped; final labels/history/capture display retained | :white_check_mark: |
 
 <!-- End Task 20 BVA. -->
 <!-- Case IDs above remain reserved. -->
