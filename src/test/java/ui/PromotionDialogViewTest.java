@@ -91,6 +91,45 @@ class PromotionDialogViewTest {
         });
     }
 
+    @Test
+    void choosePromotion_ValidOption_ReturnsCorrespondingPiece() {
+        withLocale(Locale.ENGLISH, () ->
+                assertAllPromotionChoices(
+                        "Pawn promotion",
+                        "Choose a promotion piece:",
+                        new String[]{
+                                "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                        }));
+
+        withLocale(Locale.FRENCH, () ->
+                assertAllPromotionChoices(
+                        "Promotion du pion",
+                        "Choisissez une pièce de promotion :",
+                        new String[]{
+                                "Dame", "Tour", "Fou", "Cavalier", "Annuler"
+                        }));
+    }
+
+    private void assertAllPromotionChoices(
+            String title, String prompt, String[] options) {
+
+        assertDialogChoice(
+                title, prompt, options, 0,
+                Optional.of(PieceType.QUEEN));
+
+        assertDialogChoice(
+                title, prompt, options, 1,
+                Optional.of(PieceType.ROOK));
+
+        assertDialogChoice(
+                title, prompt, options, 2,
+                Optional.of(PieceType.BISHOP));
+
+        assertDialogChoice(
+                title, prompt, options, 3,
+                Optional.of(PieceType.KNIGHT));
+    }
+
     private void assertDialogChoice(
             String title,
             String prompt,
