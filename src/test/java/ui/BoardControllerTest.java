@@ -303,9 +303,9 @@ class BoardControllerTest {
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(2_000_000_000L).once();
 
-        // Entry and final deadline checks; one logical clock switch.
+        // Post-dialog, entry and final deadline checks; one logical clock switch.
         EasyMock.expect(timeSource.getAsLong())
-                .andReturn(4_000_000_000L).times(2);
+                .andReturn(4_000_000_000L).times(3);
 
         // Black's remaining time queried after promotion.
         EasyMock.expect(timeSource.getAsLong())
@@ -333,11 +333,16 @@ class BoardControllerTest {
                 })
                 .once();
 
-        EasyMock.replay(timeSource, chooser);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        expectMoveNotifications(listener, gameState, new Move(from, to, new Pawn(WHITE),
+                null, PieceType.KNIGHT, MoveType.NORMAL));
+        EasyMock.replay(timeSource, chooser, listener);
 
         BoardController controller =
                 new BoardController(board, gameState, chooser);
 
+        controller.addListener(listener);
         clock.start();
 
         controller.handleSquareClick(from);
@@ -352,7 +357,7 @@ class BoardControllerTest {
         assertEquals(176L, clock.getRemainingSeconds(WHITE));
         assertEquals(177L, clock.getRemainingSeconds(BLACK));
 
-        EasyMock.verify(timeSource, chooser);
+        EasyMock.verify(timeSource, chooser, listener);
     }
 
     @Test
@@ -384,9 +389,9 @@ class BoardControllerTest {
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(2_000_000_000L).once();
 
-        // Clock queried after cancellation.
+        // Post-dialog deadline check and clock queried after cancellation.
         EasyMock.expect(timeSource.getAsLong())
-                .andReturn(5_000_000_000L).once();
+                .andReturn(5_000_000_000L).times(2);
 
         EasyMock.expect(chooser.choosePromotion())
                 .andAnswer(() -> {
@@ -402,11 +407,14 @@ class BoardControllerTest {
                 })
                 .once();
 
-        EasyMock.replay(timeSource, chooser);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        EasyMock.replay(timeSource, chooser, listener);
 
         BoardController controller =
                 new BoardController(board, gameState, chooser);
 
+        controller.addListener(listener);
         clock.start();
 
         controller.handleSquareClick(from);
@@ -414,13 +422,14 @@ class BoardControllerTest {
 
         assertNoMoveRecorded(board, gameState, before);
 
+        assertEquals(Optional.of(from), controller.getSelectedLocation());
         assertEquals(List.of(to),
                 controller.getLegalDestinations());
 
         assertEquals(175L, clock.getRemainingSeconds(WHITE));
         assertEquals(180L, clock.getRemainingSeconds(BLACK));
 
-        EasyMock.verify(timeSource, chooser);
+        EasyMock.verify(timeSource, chooser, listener);
     }
 
     @Test
@@ -1049,5 +1058,44 @@ class BoardControllerTest {
         controller.handleSquareClick(to);
         assertFalse(controller.checkTimeout());
         EasyMock.verify(listener);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false, false", "false, true", "true, false", "true, true"})
+    void handleSquareClick_PromotionExpires_RejectsChoiceOrCancel(boolean nested, boolean cancel) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(0L).times(3);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_000L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = createPromotionBoard();
+        Piece[][] before = board.getSnapshot();
+        PromotionChooser chooser = EasyMock.mock(PromotionChooser.class);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        BoardController controller = new BoardController(board, state, chooser);
+        expectInitialNotifications(listener);
+        listener.onGameStatusChanged(Status.TIMEOUT);
+        EasyMock.expectLastCall().once();
+        EasyMock.expect(chooser.choosePromotion()).andAnswer(() -> {
+            if (nested) {
+                assertTrue(controller.checkTimeout());
+                assertTrue(controller.getSelectedLocation().isEmpty());
+            }
+            return cancel ? Optional.empty() : Optional.of(PieceType.QUEEN);
+        });
+        EasyMock.replay(source, chooser, listener);
+        controller.addListener(listener);
+        clock.start();
+        controller.handleSquareClick(new Location(1, 4));
+        controller.handleSquareClick(new Location(0, 4));
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertEquals(Optional.empty(), controller.getWinner());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertEquals("White", state.getActivePlayerName());
+        assertCastleControllerSnapshot(before, controller);
+        assertFalse(controller.checkTimeout());
+        EasyMock.verify(source, chooser, listener);
     }
 }

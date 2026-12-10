@@ -95,8 +95,9 @@ public class BoardController {
         if (selectedLocation != null
                 && legalDestinations.contains(location)) {
 
-            Piece piece = board.getPiece(selectedLocation)
-                    .orElse(null);
+            // A modal chooser may dispatch a timeout callback that clears selection.
+            Location from = selectedLocation;
+            Piece piece = board.getPiece(from).orElse(null);
 
             PieceType promotion = null;
 
@@ -106,7 +107,7 @@ public class BoardController {
                 Optional<PieceType> choice =
                         promotionChooser.choosePromotion();
 
-                if (choice.isEmpty()) {
+                if (checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
                     return;
                 }
 
@@ -114,7 +115,7 @@ public class BoardController {
             }
 
             MoveResult result = gameState.makeMove(
-                    board, selectedLocation, location, promotion);
+                    board, from, location, promotion);
 
             if (!result.isSuccess()) {
                 if (gameState.isGameOver()) {
