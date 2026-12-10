@@ -3773,6 +3773,30 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
+    @Test
+    void evaluatePosition_EnPassantIsOnlyLegalMove_RemainsInProgress() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        Location king = new Location(7, 0);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+
+        board.setPiece(new Location(6, 0), new King(WHITE));
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(new Location(6, 2), new King(BLACK));
+        board.setPiece(new Location(5, 1), new Bishop(BLACK));
+        board.setPiece(new Location(2, 4), new Pawn(BLACK));
+        board.setPiece(new Location(1, 3), new Pawn(BLACK));
+
+        assertSuccessfulMove(board, gameState, 6, 0, 7, 0);
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        assertFalse(board.isKingAttacked(WHITE));
+        assertOnlyEnPassantAvailable(board, gameState, king, from, to);
+        assertSuccessfulEnPassant(board, gameState, WHITE, from, to, "e5xd6");
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
