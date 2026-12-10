@@ -471,10 +471,10 @@ Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unsp
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC149 | White or Black king captures last opposing rook or pawn leaving bare kings or a single minor | SUCCESS; final board, capture ownership, history, rights, H/F/EP and turn correct; draw | :x: |
-| TC150 | Actual quiet promotion to bishop or knight versus bare king; compare queen or rook | Minor draws if legal replies; major remains live | :x: |
-| TC151 | Timed capture at final 1 ns positive; next hypothetical read overdue; both colors | Exactly two accepted move reads; both clocks frozen; no extra sample; winner empty | :x: |
-| TC152 | Untimed terminal capture or direct material evaluation; timed direct evaluation | Untimed no reads; direct running evaluation pauses once; subsequent calls no reads | :x: |
+| TC149 | White or Black king captures last opposing rook or pawn leaving bare kings or a single minor | SUCCESS; final board, capture ownership, history, rights, H/F/EP and turn correct; draw | :white_check_mark: |
+| TC150 | Actual quiet promotion to bishop or knight versus bare king; compare queen or rook | Minor draws if legal replies; major remains live | :white_check_mark: |
+| TC151 | Timed capture at final 1 ns positive; next hypothetical read overdue; both colors | Exactly two accepted move reads; both clocks frozen; no extra sample; winner empty | :white_check_mark: |
+| TC152 | Untimed terminal capture or direct material evaluation; timed direct evaluation | Untimed no reads; direct running evaluation pauses once; subsequent calls no reads | :white_check_mark: |
 
 <!-- End Task 20 BVA. -->
 <!-- Case IDs above remain reserved. -->
