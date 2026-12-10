@@ -47,6 +47,22 @@ class GameAppearanceTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({"false, 0, Chess - Untimed", "false, 3, Chess - 3 min",
+        "true, 0, Échecs - Sans limite de temps", "true, 3, Échecs - 3 min"})
+    void t_MainTitle_LocalizesChessAndDuration(boolean french, int minutes, String expected) {
+        I18n i18n = I18n.get();
+        Locale previous = i18n.getLocale();
+        try {
+            i18n.setLocale(french ? Locale.FRENCH : Locale.ENGLISH);
+            String duration = minutes == 0 ? i18n.t("main.untimedDuration")
+                    : i18n.t("main.duration", minutes);
+            assertEquals(expected, i18n.t("main.title", duration));
+        } finally {
+            i18n.setLocale(previous);
+        }
+    }
+
     private static void assertPalette(JPanel content, GameStatsView view) {
         Color purple = new Color(104, 76, 150);
         Color lavender = new Color(230, 220, 245);
