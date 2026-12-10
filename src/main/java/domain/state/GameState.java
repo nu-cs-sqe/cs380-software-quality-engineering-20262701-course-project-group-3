@@ -88,9 +88,14 @@ public class GameState {
         if (isGameOver() || !clock.checkpoint()) {
             return false;
         }
-        timeoutWinner = activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        PieceColor opponent = opposingColor();
+        timeoutWinner = board.hasInsufficientMatingMaterial(opponent) ? null : opponent;
         status = Status.TIMEOUT;
         return true;
+    }
+
+    private PieceColor opposingColor() {
+        return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
     }
 
     public int getHalfmoveClock() {

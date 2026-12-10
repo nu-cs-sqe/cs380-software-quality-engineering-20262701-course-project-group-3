@@ -4571,6 +4571,77 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, KING, true", "BLACK, KING, true",
+        "WHITE, KNIGHT, true", "BLACK, BISHOP, true",
+        "WHITE, BISHOPS, true", "BLACK, BISHOPS, true",
+        "WHITE, TWO_KNIGHTS, false", "BLACK, TWO_KNIGHTS, false",
+        "WHITE, SUPPORTED_KNIGHT, false", "BLACK, SUPPORTED_KNIGHT, false"})
+    void checkTimeout_MatingMaterial_AdjudicatesDrawOrWin(
+            PieceColor flagging, String material, boolean draw) {
+        PieceColor opponent = flagging == WHITE ? BLACK : WHITE;
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        placeTimeoutMaterial(board, opponent, flagging, material);
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        clock.start();
+        if (flagging == BLACK) {
+            assertSuccessfulMove(board, state, 7, 4, 7, 5);
+        }
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertEquals(Optional.empty(), state.getWinner());
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_122L);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L);
+        EasyMock.replay(source);
+
+        assertFalse(state.checkTimeout(board));
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertTrue(state.checkTimeout(board));
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertEquals(draw ? Optional.empty() : Optional.of(opponent), state.getWinner());
+        assertRemaining(clock, flagging == WHITE ? 0L : 60L, flagging == BLACK ? 0L : 60L);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        EasyMock.verify(source);
+    }
+
+    private void placeTimeoutMaterial(Board board, PieceColor opponent,
+                                      PieceColor flagging, String material) {
+        switch (material) {
+            case "KING":
+                // Extra flagging material must not give a bare king mating power.
+                board.setPiece(new Location(3, 6), new Rook(flagging));
+                break;
+            case "KNIGHT":
+                board.setPiece(new Location(4, 1), new Knight(opponent));
+                break;
+            case "BISHOP":
+                board.setPiece(new Location(3, 1), new Bishop(opponent));
+                break;
+            case "BISHOPS":
+                board.setPiece(new Location(3, 1), new Bishop(opponent));
+                board.setPiece(new Location(4, 2), new Bishop(opponent));
+                board.setPiece(new Location(2, 2), new Bishop(flagging));
+                break;
+            case "TWO_KNIGHTS":
+                board.setPiece(new Location(4, 1), new Knight(opponent));
+                board.setPiece(new Location(4, 3), new Knight(opponent));
+                break;
+            case "SUPPORTED_KNIGHT":
+                board.setPiece(new Location(4, 1), new Knight(opponent));
+                board.setPiece(new Location(3, 6), new Rook(flagging));
+                break;
+            default:
+                throw new IllegalArgumentException("Unexpected material: " + material);
+        }
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
