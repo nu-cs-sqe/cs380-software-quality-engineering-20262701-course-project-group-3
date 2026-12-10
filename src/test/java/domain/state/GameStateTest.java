@@ -3928,6 +3928,25 @@ class GameStateTest {
         assertRightsForColor(state, victim, col != 7, col != 0);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 0, 6, 1, KNIGHT", "BLACK, 0, 7, 1, 6, KNIGHT",
+                "WHITE, 5, 0, 6, 1, ROOK", "BLACK, 2, 7, 1, 6, ROOK",
+                "WHITE, 7, 1, 6, 0, ROOK", "BLACK, 0, 6, 1, 7, ROOK"})
+    void makeMove_IneligiblePieceCaptured_PreservesRights(
+            PieceColor victim, int toRow, int toCol, int fromRow, int fromCol, PieceType type) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        PieceColor attacker = oppositeCastlingColor(victim);
+        // A corner knight isolates piece-type validation without changing historical rights.
+        Piece piece = type == PieceType.ROOK ? new Rook(victim) : new Knight(victim);
+        board.setPiece(new Location(toRow, toCol), piece);
+        board.setPiece(new Location(fromRow, fromCol), new Bishop(attacker));
+        startCastlingRightsTurn(board, state, attacker);
+
+        assertSuccessfulMove(board, state, fromRow, fromCol, toRow, toCol);
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
