@@ -4367,6 +4367,49 @@ class GameStateTest {
         assertEquals(MoveType.CASTLE, state.getMoveHistory().get(0).getMoveType());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6", "WHITE, 7, 2", "BLACK, 0, 6", "BLACK, 0, 2"})
+    void makeMove_SuccessfulCastling_SwitchesClockExactlyOnce(
+            PieceColor color, int row, int destinationCol) {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = createCastleSafetyBoard(state, color, row, destinationCol);
+        clock.start();
+        int historySize = state.getMoveHistory().size();
+        int halfmove = state.getHalfmoveClock();
+        int fullmove = state.getFullmoveNumber();
+        Location from = new Location(row, 4);
+        Location to = new Location(row, destinationCol);
+        Location rookFrom = new Location(row, destinationCol == 6 ? 7 : 0);
+        Location rookTo = new Location(row, (4 + destinationCol) / 2);
+        Piece king = board.getPiece(from).orElseThrow();
+        Piece rook = board.getPiece(rookFrom).orElseThrow();
+
+        EasyMock.reset(timeSource);
+        EasyMock.expect(timeSource.getAsLong()).andAnswer(() -> {
+            assertSame(king, board.getPiece(to).orElseThrow());
+            assertSame(rook, board.getPiece(rookTo).orElseThrow());
+            assertTrue(board.getPiece(from).isEmpty());
+            assertTrue(board.getPiece(rookFrom).isEmpty());
+            assertRightsForColor(state, color, false, false);
+            assertEquals(historySize + 1, state.getMoveHistory().size());
+            assertEquals(MoveType.CASTLE, state.getMoveHistory().get(historySize).getMoveType());
+            assertBookkeeping(state, halfmove + 1, fullmove + (color == BLACK ? 1 : 0),
+                    Optional.empty());
+            assertEquals(color == WHITE ? "Bob" : "Alice", state.getActivePlayerName());
+            return 2_000_000_000L;
+        }).once();
+        EasyMock.replay(timeSource);
+        assertSuccessfulMove(board, state, row, 4, row, destinationCol);
+        EasyMock.verify(timeSource);
+
+        setTime(timeSource, 2_000_000_000L);
+        assertRemaining(clock, color == WHITE ? 178L : 180L, color == BLACK ? 178L : 180L);
+        setTime(timeSource, 5_000_000_000L);
+        assertRemaining(clock, color == WHITE ? 178L : 177L, color == BLACK ? 178L : 177L);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
