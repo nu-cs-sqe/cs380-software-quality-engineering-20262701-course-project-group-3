@@ -19,4 +19,11 @@ class RookMovementTest {
         assertSame(to, movement.getTo());
         assertEquals("RookMovement{from=" + from + ", to=" + to + "}", movement.toString());
     }
+
+    @Test
+    void constructor_NullEndpoint_Throws() {
+        Location valid = new Location(7, 7);
+        assertThrows(NullPointerException.class, () -> new RookMovement(null, valid));
+        assertThrows(NullPointerException.class, () -> new RookMovement(valid, null));
+    }
 }

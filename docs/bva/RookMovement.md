@@ -9,7 +9,7 @@
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC01: Valid rook endpoints | Construct with corner and transit Locations; call getters and toString | Getters return original locations; string includes exact from/to coordinates | :white_check_mark: |
-| TC02: Null endpoint | Null from with valid to, or valid from with null to | NullPointerException | :x: |
+| TC02: Null endpoint | Null from with valid to, or valid from with null to | NullPointerException | :white_check_mark: |
 
 ### Methods under test: `equals(Object)`, `hashCode()`
 
