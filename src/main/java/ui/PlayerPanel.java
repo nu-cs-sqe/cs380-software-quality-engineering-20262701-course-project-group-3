@@ -4,8 +4,11 @@ import domain.locale.I18n;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JPanel;
+import javax.swing.JLabel;
+import java.awt.FlowLayout;
+import java.awt.Component;
+import java.awt.Color;
 import java.util.HashMap;
 import java.util.Map;
 
