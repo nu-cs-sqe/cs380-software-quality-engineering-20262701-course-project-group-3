@@ -2701,6 +2701,29 @@ class GameStateTest {
                 board, gameState, from, to, PieceType.PAWN);
     }
 
+    @Test
+    void makeMove_PrematurePromotion_RejectsWithoutMutation() {
+        for (PieceColor color : PieceColor.values()) {
+            Board board = createPromotionBoard();
+            GameState gameState = new GameState("White", "Black");
+
+            Location from = new Location(
+                    color == WHITE ? 2 : 5, 4);
+
+            Location to = new Location(
+                    color == WHITE ? 1 : 6, 4);
+
+            board.setPiece(from, new Pawn(color));
+
+            if (color == BLACK) {
+                assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+            }
+
+            assertIllegalPromotion(
+                    board, gameState, from, to, PieceType.QUEEN);
+        }
+    }
+
     private void assertRejectedPromotionPreservesState(
             Board board,
             GameState gameState,
