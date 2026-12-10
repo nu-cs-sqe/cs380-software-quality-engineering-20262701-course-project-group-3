@@ -143,6 +143,87 @@ class DrawAgreementViewTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, true, 0", "BLACK, true, 0", "WHITE, true, 1",
+        "BLACK, true, -1", "WHITE, false, 0", "BLACK, false, 0"})
+    void offerDrawButton_TimeoutDuringConfirmation_PreservesTimeout(
+            PieceColor active, boolean nestedRefresh, int choice) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(Locale.ENGLISH);
+            AtomicLong time = new AtomicLong(123L);
+            Board board = new Board(true);
+            GameClock clock = new GameClock(1, time::get);
+            GameState state = new GameState("Alice", "Bob", clock);
+            BoardController controller = new BoardController(board, state, Optional::empty);
+            GameStatsView[] holder = new GameStatsView[1];
+            AtomicInteger dialogs = new AtomicInteger();
+            GameStatsView view = new GameStatsView("Alice", "Bob", clock, controller,
+                    (title, prompt, options) -> {
+                        dialogs.incrementAndGet();
+                        assertTrue(holder[0].isClockUpdatesRunning());
+                        time.addAndGet(60 * SECOND);
+                        if (nestedRefresh) {
+                            holder[0].refreshClocks();
+                            assertEquals(Status.TIMEOUT, state.getStatus());
+                            assertFalse(holder[0].isClockUpdatesRunning());
+                        } else {
+                            assertEquals(Status.IN_PROGRESS, state.getStatus());
+                        }
+                        return choice;
+                    });
+            holder[0] = view;
+            try {
+                controller.addListener(view);
+                JPanel content = view.createContentPanel(new JPanel());
+                clock.start();
+                if (active == PieceColor.BLACK) {
+                    play(controller, "e2e4");
+                }
+                controller.handleSquareClick(square(active == PieceColor.WHITE ? "a2" : "a7"));
+                assertFalse(controller.getLegalDestinations().isEmpty());
+                List<?> history = state.getMoveHistory();
+                List<Status> statuses = new ArrayList<>();
+                controller.addListener(new GameStateListener() {
+                    @Override
+                    public void onGameStatusChanged(Status status) {
+                        statuses.add(status);
+                    }
+                });
+                view.startClockUpdates();
+                JButton offer = button(content, "offerDrawButton");
+                offer.doClick(0);
+                assertEquals(1, dialogs.get());
+                assertEquals(Status.TIMEOUT, state.getStatus());
+                assertEquals(List.of(Status.IN_PROGRESS, Status.TIMEOUT), statuses);
+                assertEquals(Optional.of(active == PieceColor.WHITE ? PieceColor.BLACK
+                        : PieceColor.WHITE), state.getWinner());
+                assertEquals("Game Status: Timeout: " + (active == PieceColor.WHITE ? "Bob" : "Alice")
+                        + " wins", view.gameStatusLabel.getText());
+                assertEquals(history, state.getMoveHistory());
+                assertTrue(controller.getSelectedLocation().isEmpty());
+                assertTrue(controller.getLegalDestinations().isEmpty());
+                assertFalse(view.isClockUpdatesRunning());
+                assertFalse(offer.isEnabled());
+                String activeLabel = active == PieceColor.WHITE ? "whiteClockLabel" : "blackClockLabel";
+                String otherLabel = active == PieceColor.WHITE ? "blackClockLabel" : "whiteClockLabel";
+                assertEquals("Time: 00:00", label(content, activeLabel));
+                assertEquals("Time: 01:00", label(content, otherLabel));
+                time.addAndGet(70 * SECOND);
+                view.refreshClocks();
+                offer.doClick(0);
+                assertEquals(1, dialogs.get());
+                assertEquals(2, statuses.size());
+                assertEquals("Time: 00:00", label(content, activeLabel));
+                assertEquals("Time: 01:00", label(content, otherLabel));
+            } finally {
+                view.stopClockUpdates();
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
+    }
+
     private static void play(BoardController controller, String moves) {
         for (String move : moves.split(" ")) {
             controller.handleSquareClick(square(move.substring(0, 2)));
