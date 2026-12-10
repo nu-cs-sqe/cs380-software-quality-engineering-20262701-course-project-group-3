@@ -3530,6 +3530,33 @@ class GameStateTest {
         assertIllegalEnPassant(board, gameState, from, to);
     }
 
+    @ParameterizedTest
+    @CsvSource({"3, 4, 5", "3, 5, 3", "4, 4, 3", "1, 4, 3"})
+    void makeMove_InvalidEnPassantGeometry_RejectsCapture(
+            int fromRow, int fromCol, int toCol) {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(fromRow, fromCol);
+        Location to = new Location(2, toCol);
+        board.setPiece(from, new Pawn(WHITE));
+        prepareWhiteEnPassant(board, gameState, 3);
+
+        // Supply a matching adjacent enemy pawn so that geometry/target checks,
+        // rather than a missing captured piece, determine these outcomes.
+        board.setPiece(new Location(fromRow, toCol), new Pawn(BLACK));
+        assertIllegalEnPassant(board, gameState, from, to);
+        Move candidate = gameState.createMove(board, from, to);
+        assertEquals(MoveType.NORMAL, candidate.getMoveType());
+        assertTrue(candidate.getCapturedPiece().isEmpty());
+
+        if (fromRow == 3) {
+            Location forward = new Location(2, fromCol);
+            MoveResult result = gameState.makeMove(board, from, forward);
+            assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+            assertEquals(MoveType.NORMAL, result.getMove().orElseThrow().getMoveType());
+        }
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
