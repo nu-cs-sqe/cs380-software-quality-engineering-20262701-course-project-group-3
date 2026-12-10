@@ -52,7 +52,7 @@ class PromotionDialogViewTest {
                     EasyMock.mock(PromotionDialogView.OptionDialog.class);
 
             String[] expectedOptions = {
-                    "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                "Queen", "Rook", "Bishop", "Knight", "Cancel"
             };
 
             EasyMock.expect(dialog.show(
@@ -77,7 +77,7 @@ class PromotionDialogViewTest {
     void choosePromotion_EnglishLocale_DisplaysEnglishStrings() {
         withLocale(Locale.ENGLISH, () -> {
             String[] options = {
-                    "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                "Queen", "Rook", "Bishop", "Knight", "Cancel"
             };
 
             assertDialogChoice(
@@ -93,7 +93,7 @@ class PromotionDialogViewTest {
     void choosePromotion_FrenchLocale_DisplaysFrenchStrings() {
         withLocale(Locale.FRENCH, () -> {
             String[] options = {
-                    "Dame", "Tour", "Fou", "Cavalier", "Annuler"
+                "Dame", "Tour", "Fou", "Cavalier", "Annuler"
             };
 
             assertDialogChoice(
@@ -112,7 +112,7 @@ class PromotionDialogViewTest {
                         "Pawn promotion",
                         "Choose a promotion piece:",
                         new String[]{
-                                "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                            "Queen", "Rook", "Bishop", "Knight", "Cancel"
                         }));
 
         withLocale(Locale.FRENCH, () ->
@@ -120,7 +120,7 @@ class PromotionDialogViewTest {
                         "Promotion du pion",
                         "Choisissez une pièce de promotion :",
                         new String[]{
-                                "Dame", "Tour", "Fou", "Cavalier", "Annuler"
+                            "Dame", "Tour", "Fou", "Cavalier", "Annuler"
                         }));
     }
 
@@ -159,7 +159,7 @@ class PromotionDialogViewTest {
                         EasyMock.anyString(),
                         EasyMock.anyString(),
                         EasyMock.aryEq(new String[]{
-                                "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                            "Queen", "Rook", "Bishop", "Knight", "Cancel"
                         })))
                 .andReturn(selectedIndex)
                 .once();

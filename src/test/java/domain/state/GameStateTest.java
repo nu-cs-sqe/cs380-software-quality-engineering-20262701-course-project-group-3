@@ -3352,7 +3352,6 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
-
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
