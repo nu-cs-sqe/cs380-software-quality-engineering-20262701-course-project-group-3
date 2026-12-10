@@ -311,7 +311,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC92: Initial and fresh-game rights | Create GameState using both constructors | All four rights initially true | :x: |
+| TC92: Initial and fresh-game rights | Create GameState using both constructors | All four rights initially true | :white_check_mark: |
 | TC93: King moves and returns | For each color, move king off its home square and return via successful moves | Both rights for mover permanently false; opposite color retains both; a newly constructed GameState restores all four rights independently | :x: |
 | TC94: Eligible rook moves and returns | Each of four original corner rooks moves and later returns without king moving | Only that rook side for its color permanently false; other three unchanged | :x: |
 | TC95: Non-original rook move | Move same-color rook from a non-home square, including same home rank off the corner or corner file on wrong rank; keep original rooks | All four rights remain available | :x: |

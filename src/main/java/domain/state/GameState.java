@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.Objects;
+import java.util.EnumSet;
 
 public class GameState {
     private final String whitePlayerName;
@@ -24,6 +25,8 @@ public class GameState {
     private int halfmoveClock = 0;
     private int fullmoveNumber = 1;
     private Location enPassantTarget;
+    private final EnumSet<PieceColor> kingsideCastlingRights = EnumSet.allOf(PieceColor.class);
+    private final EnumSet<PieceColor> queensideCastlingRights = EnumSet.allOf(PieceColor.class);
 
     private final GameClock clock;
 
@@ -79,6 +82,10 @@ public class GameState {
 
     public Optional<Location> getEnPassantTarget() {
         return Optional.ofNullable(enPassantTarget);
+    }
+
+    boolean hasCastlingRight(PieceColor color, boolean kingside) {
+        return (kingside ? kingsideCastlingRights : queensideCastlingRights).contains(color);
     }
 
     void setStatus(Status status) {

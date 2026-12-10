@@ -3797,6 +3797,22 @@ class GameStateTest {
         assertSuccessfulEnPassant(board, gameState, WHITE, from, to, "e5xd6");
     }
 
+    @Test
+    void hasCastlingRight_NewGame_ReturnsTrueForBothPlayers() {
+        assertCastlingRights(new GameState("Alice", "Bob"), true, true, true, true);
+        assertCastlingRights(new GameState("Alice", "Bob", new GameClock(0)),
+                true, true, true, true);
+    }
+
+    private static void assertCastlingRights(GameState state,
+                                             boolean whiteKingside, boolean whiteQueenside,
+                                             boolean blackKingside, boolean blackQueenside) {
+        assertEquals(whiteKingside, state.hasCastlingRight(WHITE, true));
+        assertEquals(whiteQueenside, state.hasCastlingRight(WHITE, false));
+        assertEquals(blackKingside, state.hasCastlingRight(BLACK, true));
+        assertEquals(blackQueenside, state.hasCastlingRight(BLACK, false));
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
