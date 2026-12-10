@@ -1071,6 +1071,23 @@ public class BoardTest {
     }
 
     @Test
+    void applyMove_EnPassantCapturingFriendlyPawn_Throws() {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(WHITE);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    @Test
     void applyMove_WhitePawnPromotesToQueen_ReplacesPawn() {
         assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
     }

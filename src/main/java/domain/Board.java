@@ -137,6 +137,10 @@ public class Board {
             throw new IllegalArgumentException("Captured pieces do not match");
         }
 
+        if (enPassant && capturedPiece.orElseThrow().getColor() == movedPiece.getColor()) {
+            throw new IllegalArgumentException("En passant requires an opposing pawn");
+        }
+
         Piece resultingPiece = move.getPromotion().isPresent()
                 ? move.getResultingPiece() : movedPiece;
 
