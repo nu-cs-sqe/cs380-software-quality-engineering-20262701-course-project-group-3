@@ -3487,6 +3487,32 @@ class GameStateTest {
         assertSuccessfulEnPassant(board, gameState, color, from, to, notation);
     }
 
+    @Test
+    void makeMove_AfterSinglePawnAdvance_RejectsEnPassant() {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(to, new Pawn(BLACK));
+        assertSuccessfulMove(board, gameState, 7, 4, 7, 5);
+        assertSuccessfulMove(board, gameState, 2, 3, 3, 3);
+
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+        assertIllegalEnPassant(board, gameState, from, to);
+    }
+
+    private static void assertIllegalEnPassant(
+            Board board, GameState gameState, Location from, Location to) {
+        Piece[][] before = board.getSnapshot();
+        Optional<Location> target = gameState.getEnPassantTarget();
+        assertFalse(gameState.getLegalDestinations(board, from).contains(to));
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(target, gameState.getEnPassantTarget());
+        assertRejectedMovePreservesState(board, gameState, from, to,
+                MoveResult.Status.ILLEGAL_MOVE);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
@@ -3535,6 +3561,9 @@ class GameStateTest {
         String activePlayer = gameState.getActivePlayerName();
         Status status = gameState.getStatus();
 
+        Map<PieceType, Integer> whiteCaptures = gameState.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = gameState.getPiecesCapturedByBlackPlayer();
+
         MoveResult result = gameState.makeMove(board, from, to);
 
         assertEquals(expectedStatus, result.getStatus());
@@ -3547,6 +3576,8 @@ class GameStateTest {
         assertEquals(moveHistory, gameState.getMoveHistory());
         assertEquals(activePlayer, gameState.getActivePlayerName());
         assertEquals(status, gameState.getStatus());
+        assertEquals(whiteCaptures, gameState.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, gameState.getPiecesCapturedByBlackPlayer());
     }
 
     private static LongSupplier mockTimeSource(long initialNanos) {
