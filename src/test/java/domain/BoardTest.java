@@ -1083,6 +1083,36 @@ public class BoardTest {
         assertBoardSnapshotEquals(expected, board.getSnapshot());
     }
 
+    @Test
+    void applyMove_PromotionCapturedPieceMismatch_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        Pawn pawn = new Pawn(WHITE);
+        Rook actualCapturedPiece = new Rook(BLACK);
+        Bishop incorrectCapturedPiece = new Bishop(BLACK);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, actualCapturedPiece);
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, pawn, incorrectCapturedPiece,
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.applyMove(move));
+
+        assertSame(pawn, board.getPiece(from).orElseThrow());
+        assertSame(actualCapturedPiece, board.getPiece(to).orElseThrow());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,
