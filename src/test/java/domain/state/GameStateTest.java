@@ -2555,6 +2555,52 @@ class GameStateTest {
         assertSuccessfulPromotion(BLACK, PieceType.KNIGHT);
     }
 
+    @Test
+    void makeMove_WhiteCapturePromotion_Succeeds() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        Pawn pawn = new Pawn(WHITE);
+        Rook capturedRook = new Rook(BLACK);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedRook);
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.KNIGHT);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertSame(pawn, move.getMovedPiece());
+        assertSame(capturedRook, move.getCapturedPiece().orElseThrow());
+        assertEquals(PieceType.KNIGHT, move.getPromotion().orElseThrow());
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Knight.class, promotedPiece);
+        assertEquals(WHITE, promotedPiece.getColor());
+
+        assertEquals(List.of(move), gameState.getMoveHistory());
+        assertEquals("e7xf8=N", move.toAlgebraicNotation());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(0, gameState.getHalfmoveClock());
+
+        for (PieceType type : PieceType.values()) {
+            assertEquals(type == PieceType.ROOK ? 1 : 0,
+                    gameState.getCapturedPieceCount(WHITE, type));
+
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(BLACK, type));
+        }
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
