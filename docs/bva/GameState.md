@@ -481,7 +481,3 @@ nanosecond before the deadline.
 | TC150: Promotion and mating material         | Actual quiet promotion to bishop or knight versus bare king; compare queen or rook           | Minor draws if legal replies; major remains live                                        | :white_check_mark: |
 | TC151: Terminal move at final 1 ns           | Timed capture at final 1 ns positive; next hypothetical read overdue; both colors            | Exactly two accepted move reads; both clocks frozen; no extra sample; winner empty      | :white_check_mark: |
 | TC152: Timed and untimed terminal evaluation | Untimed terminal capture or direct material evaluation; timed direct evaluation              | Untimed no reads; direct running evaluation pauses once; subsequent calls no reads      | :white_check_mark: |
-
-<!-- End Task 20 BVA. -->
-<!-- Case IDs above remain reserved. -->
-<!-- Later task sections append below. -->
