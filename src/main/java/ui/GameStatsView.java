@@ -8,6 +8,8 @@ import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.Status;
 
+import javax.swing.JButton;
+import javax.swing.Box;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -56,6 +58,9 @@ public final class GameStatsView implements GameStateListener {
 
     private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
+    private final JButton resignButton = new JButton(
+            I18n.get().t("gameStatsView.resignButton"));
+
     private final ScalingPanel historyPanel = new ScalingPanel(Color.WHITE) {
         @Override
         double computeScale(Container parent) {
@@ -157,6 +162,14 @@ public final class GameStatsView implements GameStateListener {
         moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
         moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
         historyPanel.add(moveScrollPane);
+
+        resignButton.addActionListener(event -> {
+            if (controller != null && status == Status.IN_PROGRESS) {
+                controller.resign();
+            }
+        });
+
+        historyPanel.add(resignButton);
     }
 
     /**
@@ -214,11 +227,14 @@ public final class GameStatsView implements GameStateListener {
     public void onGameStatusChanged(Status status) {
         this.status = status;
         String gameStatusString = statusText(status);
-        gameStatusLabel.setText(I18n.get().t("gameStatsView.gameStatusLabel", gameStatusString));
+        gameStatusLabel.setText(
+                I18n.get().t("gameStatsView.gameStatusLabel", gameStatusString));
+
         if (status != Status.IN_PROGRESS) {
             stopClockUpdates();
             updateClockLabels();
         }
+
     }
 
     private String statusText(Status gameStatus) {
@@ -232,6 +248,11 @@ public final class GameStatsView implements GameStateListener {
             return controller.getWinner()
                     .map(color -> i18n.t("gameState.checkmate", playerName(color)))
                     .orElseGet(() -> i18n.t("gameState.complete"));
+        }
+        if (gameStatus == Status.RESIGNATION && controller != null) {
+            return controller.getWinner()
+                    .map(color -> i18n.t("gameState.resignation", playerName(color)))
+                    .orElseGet(() -> i18n.t("gameState.resignationDraw"));
         }
         if (gameStatus == Status.STALEMATE) {
             return i18n.t("gameState.stalemate");

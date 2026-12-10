@@ -164,6 +164,10 @@ public class GameState {
         }
     }
 
+    public PieceColor getActiveColor() {
+        return activeColor;
+    }
+
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
         switch (color) {
             case WHITE:
