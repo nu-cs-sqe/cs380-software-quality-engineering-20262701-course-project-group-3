@@ -55,6 +55,27 @@
 12. [done] Team: Close the task to rename `PROGRESS` to `Status` ([Issue #43](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/43)).
 13. [in progress] Team: Integrate the first-move components and verify move selection, legal destinations, game-state and clock updates, move history, and GUI behavior ([User Story #36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36)).
 
+# Week 9 (11/30/2026-12/6/26)
+**Planning and Progress Tracking**:
+1. [done] Larry: Complete internationalization implementation with corresponding UI ([Issue #33](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/33))
+2. [done] Raymond: testable through empty-board construction, controlled piece placement/lookup, board snapshots, and BVA/unit tests; resolve code-review comments on invalid positions ([PR #47](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/47), [Issue #45](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/45)).
+3. [done] Larry: Refactor `Location` attribute naming; replace `x` and `y` with `row` and `col` respectively
+4. [done] Larry: Extend `Move` class to add accessors, validation, and method overrides for `equals`, `hashCode`, and `toString` ([Issue #37](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/37))
+4. [done] Sebastian: Implement pseudo-legal pawn destination generation ([Issue #38](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/38))
+5. [done] Raymond: Complete pseudo-legal move generation for remaining pieces (rook, bishop, queen, king) ([Issue #62](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/62), [Issue #65](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/65), [Issue #66](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/66), [Issue #67](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/67))
+6. [done] Larry: Implement `createMove` and `makeMove` helper functions in `GameState` class ([Issue #41](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/41), [Issue #52](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/52), [Issue #56](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/56))
+
+# Week 10 (12/72026-12/10/26)
+
+1. [done] Larry: Implement square click handlers, applying moves to boards, and displaying indicators legal destinations: ([Issue #69](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/69), [Issue #70](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/70))
+2. [done] Larry: Display UI for captured pieces and move history with resize capability ([Issue #71](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/71), [Issue #72](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/72))
+3. [done] Sebastian: Complete clock countdown switch logic after making move ([Issue #68](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/68))
+4. [done] Sebastian: Implement pawn promotion, en passant capture, and castling ([Issue #82](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/82), [Issue #83](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/83), [Issue #84](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/84))
+5. [done] Raymond: Implement player resignation logic ([Issue #92](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/92))
+6. [done] Raymond: Display indicators for when a player's king is checked and final result UI ([Issue #91](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/91))
+7. [done] Sebastian: Implement fifty-move rule, seventy-five-move rules, and insufficient material detection ([Issue #88](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/88), [Issue #89](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/89), [Issue #90](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/90))
+8. [in progress] Sebastian: Implement draw by agreement and rematch ([Issue #96](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/96), [Issue #97](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/97))
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
