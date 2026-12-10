@@ -530,6 +530,25 @@ public class MoveTest {
         assertEquals("e7xf8=N", move.toAlgebraicNotation());
     }
 
+    @Test
+    void toAlgebraicNotation_BlackPromotion_ReturnsCorrectNotation() {
+        Pawn pawn = new Pawn(PieceColor.BLACK);
+
+        Move quietPromotion = new Move(
+                new Location(6, 4),
+                new Location(7, 4),
+                pawn, null, PieceType.ROOK, MoveType.NORMAL);
+
+        Move capturePromotion = new Move(
+                new Location(6, 4),
+                new Location(7, 5),
+                pawn, new Knight(PieceColor.WHITE),
+                PieceType.BISHOP, MoveType.NORMAL);
+
+        assertEquals("e2-e1=R", quietPromotion.toAlgebraicNotation());
+        assertEquals("e2xf1=B", capturePromotion.toAlgebraicNotation());
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,
