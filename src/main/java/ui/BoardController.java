@@ -38,6 +38,14 @@ public class BoardController {
         }
     }
 
+    private void fireMoveMade() {
+        for (GameStateListener listener : listeners) {
+            listener.onMoveMade(gameState.getMoveHistory(),
+                                gameState.getPiecesCapturedByWhitePlayer(),
+                                gameState.getPiecesCapturedByBlackPlayer());
+        }
+    }
+
     public void handleSquareClick(Location location) {
         Status gameStatus = gameState.getStatus();
         if (gameStatus != Status.IN_PROGRESS) {
@@ -47,6 +55,7 @@ public class BoardController {
         if (selectedLocation != null && legalDestinations.contains(location)) {
             gameState.makeMove(board, selectedLocation, location);
             fireTurnChanged();
+            fireMoveMade();
 
             selectedLocation = null;
             legalDestinations.clear();

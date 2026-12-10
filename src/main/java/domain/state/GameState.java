@@ -29,8 +29,8 @@ public class GameState {
 
     private final List<Move> moveHistory = new ArrayList<>();
 
-    private final Map<PieceType, Integer> whitePlayerCapturedPieces = new HashMap<>();
-    private final Map<PieceType, Integer> blackPlayerCapturedPieces = new HashMap<>();
+    private final Map<PieceType, Integer> piecesCapturedByWhitePlayer = new HashMap<>();
+    private final Map<PieceType, Integer> piecesCapturedByBlackPlayer = new HashMap<>();
 
     public GameState(String whitePlayerName, String blackPlayerName) {
         this(whitePlayerName, blackPlayerName, new GameClock(0));
@@ -44,8 +44,8 @@ public class GameState {
                 clock, "Game clock cannot be null.");
 
         for (PieceType type : PieceType.values()) {
-            whitePlayerCapturedPieces.put(type, 0);
-            blackPlayerCapturedPieces.put(type, 0);
+            piecesCapturedByWhitePlayer.put(type, 0);
+            piecesCapturedByBlackPlayer.put(type, 0);
         }
     }
 
@@ -55,6 +55,14 @@ public class GameState {
 
     public List<Move> getMoveHistory() {
         return List.copyOf(moveHistory);
+    }
+
+    public Map<PieceType, Integer> getPiecesCapturedByWhitePlayer() {
+        return Map.copyOf(piecesCapturedByWhitePlayer);
+    }
+
+    public Map<PieceType, Integer> getPiecesCapturedByBlackPlayer() {
+        return Map.copyOf(piecesCapturedByBlackPlayer);
     }
 
     public Status getStatus() {
@@ -80,9 +88,9 @@ public class GameState {
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
         switch (color) {
             case WHITE:
-                return whitePlayerCapturedPieces.get(type);
+                return piecesCapturedByWhitePlayer.get(type);
             case BLACK:
-                return blackPlayerCapturedPieces.get(type);
+                return piecesCapturedByBlackPlayer.get(type);
             default:
                 throw new IllegalArgumentException("Invalid piece color");
         }
@@ -233,8 +241,8 @@ public class GameState {
             PieceType capturedPieceType = move.getCapturedPiece().get().getType();
 
             Map<PieceType, Integer> targetMap = (activeColor == PieceColor.WHITE)
-                    ? blackPlayerCapturedPieces
-                    : whitePlayerCapturedPieces;
+                    ? piecesCapturedByWhitePlayer
+                    : piecesCapturedByBlackPlayer;
 
             // Increment captured count for captured piece type
             targetMap.merge(capturedPieceType, 1, Integer::sum);

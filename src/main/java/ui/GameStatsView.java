@@ -4,25 +4,24 @@ package ui;
 import domain.GameClock;
 import domain.locale.I18n;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
+import domain.state.Move;
 import domain.state.Status;
 
-import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
 import java.awt.Color;
 import java.awt.Container;
 import java.awt.Font;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.util.ArrayList;
 import java.util.List;
 import java.awt.Component;
-import java.awt.FlowLayout;
-import javax.swing.JComponent;
-import javax.swing.JTextArea;
 import java.awt.BorderLayout;
 import javax.swing.Timer;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
+import java.awt.GridLayout;
+import java.util.Map;
 
 /**
  * <u>GameStatsView</u>
@@ -37,11 +36,11 @@ import javax.swing.Timer;
  * {@link #createContentPanel(Component)} to assemble the game display.
  */
 public final class GameStatsView implements GameStateListener {
-
-    private static final int BASE_SIZE = 400;
-    private static final double MIN_SCALE = 0.5;
-    private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
     private static final int HISTORY_BASE_WIDTH = 200;
+    private static final int MOVE_FONT_SIZE = 14;
+
+    private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
+    private final JScrollPane moveScrollPane;
 
     public JLabel currentPlayerLabel;
     public JLabel gameStatusLabel;
@@ -51,14 +50,24 @@ public final class GameStatsView implements GameStateListener {
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
 
-    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE);
-    private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK);
+    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
+    private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
     private final ScalingPanel historyPanel = new ScalingPanel(Color.WHITE) {
         @Override
         double computeScale(Container parent) {
             int board = boardSide(parent.getWidth(), parent.getHeight());
             double widthScale = (parent.getWidth() - board) / (double) HISTORY_BASE_WIDTH;
             return Math.max(MIN_SCALE, Math.min(super.computeScale(parent), widthScale));
+        }
+
+        @Override
+        protected void onScaleChanged(double scale) {
+            float size = Math.round(MOVE_FONT_SIZE * scale);
+            for (Component cell : moveGrid.getComponents()) {
+                cell.setFont(cell.getFont().deriveFont(size));
+            }
+            moveGrid.revalidate();
+            moveGrid.repaint();
         }
     };
     static final double HISTORY_TO_BOARD_RATIO = 0.5; // history width relative to board side
@@ -121,8 +130,22 @@ public final class GameStatsView implements GameStateListener {
         gameStatusLabel = new JLabel();
         historyPanel.addFooterLabel(currentPlayerLabel, 14);
         historyPanel.addFooterLabel(gameStatusLabel, 14);
-        JTextArea historyArea = new JTextArea();   // Placeholder for real history
-        historyPanel.addFlexible(historyArea, 14);
+
+        moveGrid.setOpaque(false);
+
+        // NORTH keeps rows at their natural height instead of stretching to fill the viewport
+        JPanel moveListWrapper = new JPanel(new BorderLayout());
+        moveListWrapper.setOpaque(false);
+        moveListWrapper.add(moveGrid, BorderLayout.NORTH);
+
+        moveScrollPane = new JScrollPane(moveListWrapper);
+        moveScrollPane.setBorder(null);
+        moveScrollPane.setOpaque(false);
+        moveScrollPane.getViewport().setOpaque(false);
+        moveScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+        moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
+        historyPanel.add(moveScrollPane);
     }
 
     /**
@@ -135,6 +158,8 @@ public final class GameStatsView implements GameStateListener {
         blackClockLabel.setText("Time: "
                 + ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK)));
     }
+
+
 
     /**
      * Returns whether the GUI clock refresh timer is running.
@@ -165,14 +190,6 @@ public final class GameStatsView implements GameStateListener {
     }
 
     /**
-     * <u>getCapturedPanel</u>
-     * <p> Returns the panel where a player's captured pieces are displayed.
-     */
-    public JPanel getCapturedPanel(PieceColor color) {
-        return color == PieceColor.WHITE ? whitePanel.captured : blackPanel.captured;
-    }
-
-    /**
      * <u>onGameStatusChanged</u>
      * <p> Updates the current status label when the game status changes
      */
@@ -195,169 +212,39 @@ public final class GameStatsView implements GameStateListener {
     }
 
     /**
-     * <u>ScalingPanel</u>
-     * <p> A panel whose fonts and padding scale with the size of its parent container.
-     *
-     * <p> Components added through {@link #addFooterLabel} or {@link #addFlexible} are
-     * registered with a base font size and rescaled whenever the parent is resized.
+     * <u>onMoveMade</u>
+     * <p> Updates history panel to show list of made moves
      */
-    private static class ScalingPanel extends JPanel {
-        private final List<JComponent> labels = new ArrayList<>();
-        private final List<Integer> baseSizes = new ArrayList<>();
-        private transient ComponentAdapter parentListener;
+    public void onMoveMade(List<Move> moveHistory,
+                           Map<PieceType, Integer> piecesCapturedByWhitePlayer,
+                           Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
+        moveGrid.removeAll();
 
-        private double lastScale = -1;
-        protected final Color textColor;
-
-        /**
-         * <u>ScalingPanel</u>
-         * <p> Creates a panel that'll organize stats vertically.
-         */
-        ScalingPanel(Color textColor) {
-            this.textColor = textColor;
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-            setOpaque(true);
-            setBackground(BACKGROUND_COLOR);
-        }
-
-        /**
-         * <u>addFooterLabel</u>
-         * <p> Used to add text to a panel (allows text to scale).
-         */
-        void addFooterLabel(JLabel label, int baseSize) {
-            style(label, baseSize, Color.WHITE);
-            add(label);
-        }
-
-        /**
-         * <u>style</u>
-         * <p> Applies the font, color, and alignment shared by all labels and registers
-         * the label for scaling.
-         */
-        protected void style(JLabel label, int baseSize, Color textcolor) {
-            label.setFont(new Font("Arial", Font.BOLD, baseSize));
-            label.setForeground(textcolor);
-            label.setAlignmentX(Component.LEFT_ALIGNMENT);
-            labels.add(label);
-            baseSizes.add(baseSize);
-        }
-
-        @Override
-        public void addNotify() {
-            super.addNotify();
-            Container parent = getParent();
-            if (parent != null) {
-                if (parentListener == null) {
-                    parentListener = new ComponentAdapter() {
-                        @Override
-                        public void componentResized(ComponentEvent e) {
-                            applyScale();
-                        }
-                    };
-                }
-                parent.addComponentListener(parentListener);
-                applyScale();
+        for (int i = 0; i < moveHistory.size(); i++) {
+            if (i % 2 == 0) {
+                moveGrid.add(moveCell((i / 2 + 1) + ".", true)); // move number, before white's move
             }
+            moveGrid.add(moveCell(moveHistory.get(i).toAlgebraicNotation(), false));
         }
 
-        @Override
-        public void removeNotify() {
-            Container parent = getParent();
-            if (parent != null && parentListener != null) {
-                parent.removeComponentListener(parentListener);
-            }
-            super.removeNotify();
-        }
+        moveGrid.revalidate();
+        moveGrid.repaint();
 
-        /**
-         * <u>applyScale</u>
-         * <p> Rescales all registered fonts and padding to match the parent's size.
-         * Does nothing if the scale changed by less than 1%.
-         */
-        private void applyScale() {
-            Container parent = getParent();
-            if (parent == null){
-                return;
-            }
+        // scroll to the newest move once layout has run
+        SwingUtilities.invokeLater(() -> {
+            var bar = moveScrollPane.getVerticalScrollBar();
+            bar.setValue(bar.getMaximum());
+        });
 
-            double scale = computeScale(parent);
-            if (Math.abs(scale - lastScale) < 0.01){
-                return;
-            }
-            lastScale = scale;
-
-            for (int i = 0; i < labels.size(); i++) {
-                JComponent c = labels.get(i);
-                c.setFont(c.getFont().deriveFont((float) Math.round(baseSizes.get(i) * scale)));
-            }
-
-            int pad = (int) Math.round(8 * scale);
-            setBorder(new EmptyBorder(pad, pad * 2, pad, pad * 2));
-        }
-
-        /**
-         * <u>computeScale</u>
-         * <p> Computes the scale factor from the parent's smaller dimension. Subclasses
-         * override this to base scaling on something else.
-         */
-        double computeScale(Container parent) {
-            int size = Math.min(parent.getWidth(), parent.getHeight());
-            return Math.max(MIN_SCALE, size / (double) BASE_SIZE);
-        }
-
-        /**
-         * <u>addFlexible</u>
-         * <p> Adds a transparent, read-only text area that fills the vertical space left
-         * below the labels. It does not scroll, so text past the bottom is clipped.
-         */
-        void addFlexible(JTextArea content, int baseSize) {
-            content.setFont(new Font("Arial", Font.PLAIN, baseSize));
-            content.setForeground(textColor);
-            content.setOpaque(false);
-            content.setEditable(false);
-            content.setFocusable(false);
-            content.setLineWrap(true);
-            content.setWrapStyleWord(true);
-            content.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            labels.add(content);
-            baseSizes.add(baseSize);
-            add(content);
-        }
+        whitePanel.renderCaptured(piecesCapturedByWhitePlayer);
+        blackPanel.renderCaptured(piecesCapturedByBlackPlayer);
     }
 
-    /**
-     * <u>PlayerPanel</u>
-     * <p> A panel whose labels and captured pieces are arranged vertically.
-     */
-    private static class PlayerPanel extends ScalingPanel {
-        final JPanel captured = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
-
-        /**
-         * <u>PlayerPanel</u>
-         * <p> Creates a player panel with a transparent captured-pieces row.
-         */
-        PlayerPanel(Color textColor) {
-            super(textColor);
-            captured.setOpaque(false);
-        }
-
-        /**
-         * <u>init</u>
-         * <p> Lays out the player's name, clock, and captured pieces on separate lines.
-         */
-        void init(JLabel nameLabel, JLabel clockLabel) {
-            style(nameLabel, 10, textColor);
-            style(clockLabel, 10, textColor);
-
-            JLabel capturedTitle = new JLabel(I18n.get().t("gameStatsView.capturedLabel"));
-            style(capturedTitle, 10, textColor);
-            captured.add(capturedTitle);
-            captured.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-            add(nameLabel);
-            add(clockLabel);
-            add(captured);
-        }
+    private JLabel moveCell(String text, boolean bold) {
+        JLabel cell = new JLabel(text);
+        cell.setForeground(Color.WHITE);
+        cell.setFont(new Font("Arial", bold ? Font.BOLD : Font.PLAIN,
+                (int) Math.round(MOVE_FONT_SIZE * historyPanel.getScale())));
+        return cell;
     }
 }
