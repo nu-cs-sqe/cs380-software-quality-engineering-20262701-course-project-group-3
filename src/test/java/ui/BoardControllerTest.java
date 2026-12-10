@@ -128,6 +128,73 @@ class BoardControllerTest {
         EasyMock.verify(chooser, listener);
     }
 
+    @Test
+    void handleSquareClick_PromotionCanceled_PreservesState() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameStateListener listener =
+                EasyMock.strictMock(GameStateListener.class);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Piece[][] before = board.getSnapshot();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.empty())
+                .once();
+
+        expectInitialNotifications(listener);
+
+        EasyMock.replay(chooser, listener);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        controller.addListener(listener);
+
+        controller.handleSquareClick(from);
+        controller.handleSquareClick(to);
+
+        assertNoMoveRecorded(board, gameState, before);
+
+        // Source selection remains available for another attempt.
+        assertEquals(List.of(to), controller.getLegalDestinations());
+
+        EasyMock.verify(chooser, listener);
+    }
+
+    private void assertNoMoveRecorded(
+            Board board, GameState gameState,
+            Piece[][] before) {
+
+        Piece[][] after = board.getSnapshot();
+
+        for (int row = 0; row < before.length; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+
+        assertTrue(gameState.getMoveHistory().isEmpty());
+        assertEquals("White", gameState.getActivePlayerName());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        for (PieceType type : PieceType.values()) {
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(WHITE, type));
+
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(BLACK, type));
+        }
+    }
+
     private Board createPromotionBoard() {
         Board board = new Board(false);
 

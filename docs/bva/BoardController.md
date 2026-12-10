@@ -9,7 +9,7 @@
 |----------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------|--------------|
 | TC01: Ordinary move        | Select ordinary pawn and legal destination                               | Chooser not invoked; one move and notification sequence                               | :white_check_mark:          |
 | TC02: Promotion selection  | Select promotable pawn and legal final square; chooser returns KNIGHT    | Chooser once; one promotion move; turn and history listeners each notified once       | :white_check_mark:          |
-| TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry  | :x:          |
+| TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry  | :white_check_mark:          |
 | TC04: Invalid selection    | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                | :x:          |
 | TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                        | :x:          |
 | TC06: Timed selection      | Advance mocked time while chooser runs; then select valid promotion      | Mover time decreases during selection; clock switches once after acceptance           | :x:          |
