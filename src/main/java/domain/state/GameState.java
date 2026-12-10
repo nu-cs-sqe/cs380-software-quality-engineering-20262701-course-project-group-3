@@ -6,6 +6,7 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Pawn;
+import domain.piece.King;
 import domain.GameClock;
 
 import java.util.List;
@@ -321,6 +322,7 @@ public class GameState {
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
 
+        updateCastlingRights(move);
         updateCountersAndEnPassant(move);
 
         activeColor = activeColor == PieceColor.WHITE
@@ -332,6 +334,14 @@ public class GameState {
         evaluatePosition(board);
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    private void updateCastlingRights(Move move) {
+        Piece piece = move.getMovedPiece();
+        if (piece instanceof King) {
+            kingsideCastlingRights.remove(piece.getColor());
+            queensideCastlingRights.remove(piece.getColor());
+        }
     }
 
     void updateCountersAndEnPassant(Move move) {

@@ -3813,6 +3813,66 @@ class GameStateTest {
         assertEquals(blackQueenside, state.hasCastlingRight(BLACK, false));
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, -1", "BLACK, 0, 1"})
+    void makeMove_KingMovesAndReturns_RevokesBothRights(PieceColor color, int row, int direction) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        startCastlingRightsTurn(board, state, color);
+
+        assertSuccessfulMove(board, state, row, 4, row + direction, 4);
+        assertRightsForColor(state, color, false, false);
+        playCastlingRightsWaitingMove(board, state, oppositeCastlingColor(color), color == BLACK);
+        assertSuccessfulMove(board, state, row + direction, 4, row, 4);
+        assertRightsForColor(state, color, false, false);
+        assertCastlingRights(new GameState("Alice", "Bob"), true, true, true, true);
+        assertRightsForColor(state, color, false, false);
+    }
+
+    private static Board createCastlingRightsBoard() {
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        board.setPiece(new Location(7, 0), new Rook(WHITE));
+        board.setPiece(new Location(7, 7), new Rook(WHITE));
+        board.setPiece(new Location(0, 0), new Rook(BLACK));
+        board.setPiece(new Location(0, 7), new Rook(BLACK));
+        board.setPiece(new Location(6, 2), new Knight(WHITE));
+        board.setPiece(new Location(1, 2), new Knight(BLACK));
+        return board;
+    }
+
+    private static PieceColor oppositeCastlingColor(PieceColor color) {
+        return color == WHITE ? BLACK : WHITE;
+    }
+
+    private static void startCastlingRightsTurn(Board board, GameState state, PieceColor color) {
+        if (color == BLACK) {
+            playCastlingRightsWaitingMove(board, state, WHITE, false);
+        }
+        assertCastlingRights(state, true, true, true, true);
+    }
+
+    private static void playCastlingRightsWaitingMove(Board board, GameState state,
+                                                       PieceColor color, boolean returning) {
+        int fromRow = color == WHITE ? 6 : 1;
+        int toRow = color == WHITE ? 4 : 3;
+        if (returning) {
+            assertSuccessfulMove(board, state, toRow, 3, fromRow, 2);
+        } else {
+            assertSuccessfulMove(board, state, fromRow, 2, toRow, 3);
+        }
+    }
+
+    private static void assertRightsForColor(GameState state, PieceColor color,
+                                             boolean kingside, boolean queenside) {
+        if (color == WHITE) {
+            assertCastlingRights(state, kingside, queenside, true, true);
+        } else {
+            assertCastlingRights(state, true, true, kingside, queenside);
+        }
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
