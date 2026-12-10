@@ -5630,4 +5630,44 @@ class GameStateTest {
         assertEquals(150, state.getHalfmoveClock());
     }
 
+
+    @ParameterizedTest
+    @CsvSource({"PAWN, 100", "PAWN, 149", "CAPTURE, 100", "CAPTURE, 149",
+        "PROMOTION, 149", "CASTLE, 149"})
+    void makeMove_PawnOrCaptureNearThreshold_ResetsEligibility(String scenario, int count) {
+        GameState state = new GameState("White", "Black");
+        Board board = new Board(true);
+        MoveCountFixtures.advanceTo(board, state, count);
+        assertTrue(state.canClaimFiftyMoveDraw());
+        PieceColor mover = count % 2 == 0 ? WHITE : BLACK;
+        int row = mover == WHITE ? 7 : 0;
+        int pawnRow = mover == WHITE ? 6 : 1;
+        int step = mover == WHITE ? -1 : 1;
+        if (scenario.equals("PAWN")) {
+            assertSuccessfulMove(board, state, pawnRow, 4, pawnRow + step, 4);
+        } else if (scenario.equals("CAPTURE")) {
+            Location[] move = MoveCountFixtures.nextQuietMove(board, state);
+            // Defensive fixture: put a capturable enemy pawn on the knight destination.
+            board.setPiece(move[1], new Pawn(mover == WHITE ? BLACK : WHITE));
+            assertEquals(MoveResult.Status.SUCCESS,
+                    state.makeMove(board, move[0], move[1]).getStatus());
+        } else if (scenario.equals("PROMOTION")) {
+            board = new Board(false);
+            board.setPiece(new Location(7, 7), new King(WHITE));
+            board.setPiece(new Location(0, 7), new King(BLACK));
+            board.setPiece(new Location(6, 0), new Pawn(BLACK));
+            assertEquals(MoveResult.Status.SUCCESS, state.makeMove(board,
+                    new Location(6, 0), new Location(7, 0), PieceType.QUEEN).getStatus());
+        } else {
+            // Defensive empty corridor; knight cycles did not consume castling rights.
+            board.setPiece(new Location(row, 5), null);
+            board.setPiece(new Location(row, 6), null);
+            assertSuccessfulMove(board, state, row, 4, row, 6);
+        }
+        assertEquals(scenario.equals("CASTLE") ? 150 : 0, state.getHalfmoveClock());
+        assertFalse(state.canClaimFiftyMoveDraw());
+        assertEquals(scenario.equals("CASTLE") ? Status.SEVENTY_FIVE_MOVE_DRAW
+                : Status.IN_PROGRESS, state.getStatus());
+    }
+
 }

@@ -529,8 +529,8 @@ selection and confirmation are covered at the end.
 
 | Test case                           | System under test                                           | Expected output                                  | Implemented? |
 | ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | ------------ |
-| TC159: Pawn or capture resets count | Pawn move or capture at H=100/149; quiet promotion at H=149 | H=0; eligibility false; no move-count draw       | :x:          |
-| TC160: Castling at threshold        | Quiet castle near threshold with rights intact              | H increments; at 150 auto draw if otherwise live | :x:          |
+| TC159: Pawn or capture resets count | Pawn move or capture at H=100/149; quiet promotion at H=149 | H=0; eligibility false; no move-count draw       | :white_check_mark:          |
+| TC160: Castling at threshold        | Quiet castle near threshold with rights intact              | H increments; at 150 auto draw if otherwise live | :white_check_mark:          |
 
 ### Method under test: `claimFiftyMoveDraw(Board)`
 
