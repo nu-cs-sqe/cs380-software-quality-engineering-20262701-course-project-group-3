@@ -2308,6 +2308,27 @@ class GameStateTest {
         assertEquals("Black", gameState.getActivePlayerName());
     }
 
+    @Test
+    void getLegalDestinations_BlockedPromotion_ReturnsEmptyList() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+
+        board.setPiece(from, new Pawn(WHITE));
+
+        board.setPiece(new Location(0, 4), new Rook(BLACK));
+        board.setPiece(new Location(0, 3), new Bishop(WHITE));
+        board.setPiece(new Location(0, 5), new Bishop(WHITE));
+
+        Piece[][] before = board.getSnapshot();
+
+        assertTrue(gameState.getLegalDestinations(board, from).isEmpty());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
 
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
