@@ -129,7 +129,7 @@ public class GameState {
                 : winnerColor;
 
         status = Status.RESIGNATION;
-        clock.pause();
+        clock.freezeAtCheckpoint();
 
         return new MoveResult(MoveResult.Status.RESIGNED, null);
     }

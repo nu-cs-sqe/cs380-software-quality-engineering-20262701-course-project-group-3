@@ -508,7 +508,7 @@ selection and confirmation are covered at the end.
 | TC171: Non-active player resigns          | Standard board, White to move; `resign(BLACK)`                                             | `RESIGNED`; winner WHITE; active player still White                                                       | ✅           |
 | TC172: Opponent cannot mate               | White king only; Black king and queen; `resign(BLACK)`                                     | `RESIGNED`; status `RESIGNATION`; no winner (draw); resigned color BLACK                                  | ✅           |
 | TC173: Resigner's material is irrelevant  | White king only; Black king and queen; `resign(WHITE)`                                     | `RESIGNED`; winner BLACK                                                                                  | ✅           |
-| TC174: Positive clock                     | Blitz clock, EasyMock source; active clock at 1 ns positive; `resign`                      | `RESIGNED`; no timeout recorded                                                                           | ✅           |
+| TC174: Positive clock                     | One-minute clock, EasyMock source; 1 ns elapsed; `resign`                                 | `RESIGNED`; no timeout recorded                                                                           | ✅           |
 | TC175: Overdue flag, other player resigns | White's clock overdue; `resign(BLACK)`                                                     | `TIMED_OUT`; status `TIMEOUT`; White flagged; resignation not recorded                                    | ✅           |
 | TC176: Repeated resignation               | `resign(WHITE)` then `resign(WHITE)` again, and then `resign(BLACK)`                       | First `RESIGNED`; later calls `ALREADY_OVER`; result unchanged                                            | ✅           |
 
@@ -565,3 +565,18 @@ ownership.
 | TC166: Safe or missing active king | Standard start or defensive board without active king               | Empty; no mutation or clock read                                                           | :white_check_mark: |
 | TC167: Active king in check        | White and Black checked positions; rejected move and legal response | Correct location; rejection preserves check; legal response clears it; no query time reads | :white_check_mark: |
 | TC168: Terminal position           | Checked board with each terminal status                             | Empty; existing status and winner retained; no time reads                                  | :white_check_mark: |
+
+## Task 24: Resignation — clock checkpoint regression
+
+**Scope:** Freeze accepted resignations at the existing timeout checkpoint without sampling time again or switching
+clock ownership. Exact deadline and overdue attempts remain timeouts. The test-only restart verifies clock ownership;
+it does not authorize restarting a terminal game through the GUI.
+
+### Method under test: `resign(Board board, PieceColor resigningColor)`
+
+| Test case                                    | System under test                                                                         | Expected output                                                                                                         | Implemented? |
+|----------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|--------------|
+| TC177: Accepted resignation at 1 ns          | Both active colors; either player resigns at 1 ns remaining; unequal prior clock balances | RESIGNED; one checkpoint; positive frozen balance; no move or turn change; subsequent terminal actions do not read time | :white_check_mark:          |
+| TC178: Clock ownership after resignation     | After accepted resignation, test-only restart at a later instant and debit 1 ns           | Original active clock reaches zero; other balance unchanged; no ownership switch                                        | :white_check_mark:          |
+| TC179: Exact or overdue resignation deadline | Both active colors; exact zero or 1 ns overdue; either player resigns                     | TIMED_OUT; correct timeout winner; no resignation recorded; frozen clocks and unchanged board/turn/history              | :white_check_mark:          |
+| TC180: Untimed and repeated resignation      | Untimed game; either resigner; repeat resignation and attempt gameplay                    | RESIGNED once; no time reads; subsequent resignation ALREADY_OVER; GAME_OVER for moves; unchanged result                | :white_check_mark:          |
