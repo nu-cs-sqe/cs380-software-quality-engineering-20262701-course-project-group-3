@@ -1141,6 +1141,31 @@ public class BoardTest {
         assertBoardSnapshotEquals(before, board.getSnapshot());
     }
 
+    @Test
+    void applyMove_PromotionMissingSource_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(new Location(4, 4), new Rook(WHITE));
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, new Pawn(WHITE), null,
+                PieceType.QUEEN, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> board.applyMove(move));
+
+        assertTrue(board.getPiece(from).isEmpty());
+        assertTrue(board.getPiece(to).isEmpty());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,
