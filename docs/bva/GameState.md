@@ -580,3 +580,20 @@ it does not authorize restarting a terminal game through the GUI.
 | TC178: Clock ownership after resignation     | After accepted resignation, test-only restart at a later instant and debit 1 ns           | Original active clock reaches zero; other balance unchanged; no ownership switch                                        | :white_check_mark:          |
 | TC179: Exact or overdue resignation deadline | Both active colors; exact zero or 1 ns overdue; either player resigns                     | TIMED_OUT; correct timeout winner; no resignation recorded; frozen clocks and unchanged board/turn/history              | :white_check_mark:          |
 | TC180: Untimed and repeated resignation      | Untimed game; either resigner; repeat resignation and attempt gameplay                    | RESIGNED once; no time reads; subsequent resignation ALREADY_OVER; GAME_OVER for moves; unchanged result                | :white_check_mark:          |
+
+## Task 25: Draw by Agreement
+
+**Scope:** Local two-player mutual consent; a distinct terminal result; exact acceptance checkpoint. No persistent offer state.
+
+### Method under test: `agreeDraw(Board board)`
+
+| Test case | System under test | Expected output | Implemented? |
+|-----------|-------------------|-----------------|--------------|
+| TC181: Untimed or paused positive clock | Both active colors; untimed or paused timed clock; prior legal moves and bookkeeping | True; DRAW_AGREEMENT, empty winner; no time sample or chess-state changes | :white_check_mark: |
+| TC182: Null board | Null board while live | Reject invalid input without clock sample or state changes | :white_check_mark: |
+| TC183: Positive acceptance boundary | Both active colors; 1 ns remaining; unequal balances | True; exactly one checkpoint; both balances frozen; no move or ownership change | :white_check_mark: |
+| TC184: Exact frozen ownership | Test-only restart after positive acceptance; advance 1 ns | Original active clock reaches zero; other balance unchanged | :white_check_mark: |
+| TC185: Expired acceptance boundary | Both active colors; 0 or -1 ns; nonflagging side can or cannot mate | False; TIMEOUT; appropriate winner or draw; no agreement or extra read | :white_check_mark: |
+| TC186: Paused expired clock | Live domain with already exhausted and stopped clock | False; TIMEOUT; no extra time read | :white_check_mark: |
+| TC187: Previously terminal | Every terminal status including agreement; actual winner fixtures where applicable | False; no read, no change to outcome, winner or chess state | :white_check_mark: |
+| TC188: Accepted agreement remains terminal | Repeat agreement, move, claim, resign, evaluate and timeout after acceptance | Original result retained; no reads or moves; legal destinations/check empty | :white_check_mark: |

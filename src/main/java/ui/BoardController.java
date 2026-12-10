@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public class BoardController {
     private final Board board;
@@ -22,6 +23,7 @@ public class BoardController {
 
     private final List<GameStateListener> listeners = new ArrayList<>();
 
+    private boolean drawConfirmationOpen;
     private Location selectedLocation;
     private List<Location> legalDestinations = new ArrayList<>();
 
@@ -85,6 +87,29 @@ public class BoardController {
             clearSelection();
             fireGameStatusChanged();
         }
+        return accepted;
+    }
+
+    /** Requests consent from the opponent of the supplied offering color. */
+    public boolean offerDraw(Predicate<PieceColor> confirmation) {
+        if (gameState.isGameOver() || drawConfirmationOpen) {
+            return false;
+        }
+        int moveCount = gameState.getMoveHistory().size();
+        drawConfirmationOpen = true;
+        boolean confirmed;
+        try {
+            confirmed = confirmation.test(gameState.getActiveColor());
+        } finally {
+            drawConfirmationOpen = false;
+        }
+        if (!confirmed || gameState.isGameOver()
+                || gameState.getMoveHistory().size() != moveCount) {
+            return false;
+        }
+        boolean accepted = gameState.agreeDraw(board);
+        clearSelection();
+        fireGameStatusChanged();
         return accepted;
     }
 
