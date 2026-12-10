@@ -344,6 +344,8 @@ public class GameState {
             queensideCastlingRights.remove(piece.getColor());
         }
         revokeRookCastlingRight(piece, move.getFrom());
+        move.getCapturedPiece().ifPresent(
+                captured -> revokeRookCastlingRight(captured, move.getTo()));
     }
 
     private void revokeRookCastlingRight(Piece piece, Location location) {

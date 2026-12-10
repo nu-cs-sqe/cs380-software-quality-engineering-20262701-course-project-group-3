@@ -3907,6 +3907,27 @@ class GameStateTest {
         assertCastlingRights(state, true, true, true, true);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, -1, 7", "WHITE, 7, -1, 0",
+                "BLACK, 0, 1, 7", "BLACK, 0, 1, 0"})
+    void makeMove_EligibleRookCaptured_RevokesMatchingRight(
+            PieceColor victim, int row, int direction, int col) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        PieceColor attacker = oppositeCastlingColor(victim);
+        int adjacentCol = col == 0 ? 1 : 6;
+        board.setPiece(new Location(row + direction, adjacentCol), new Bishop(attacker));
+        board.setPiece(new Location(row, adjacentCol), new Rook(victim));
+        startCastlingRightsTurn(board, state, attacker);
+
+        assertSuccessfulMove(board, state, row + direction, adjacentCol, row, col);
+        assertRightsForColor(state, victim, col != 7, col != 0);
+        playCastlingRightsWaitingMove(board, state, victim, attacker == BLACK);
+        assertSuccessfulMove(board, state, row, col, row + direction, adjacentCol);
+        assertSuccessfulMove(board, state, row, adjacentCol, row, col);
+        assertRightsForColor(state, victim, col != 7, col != 0);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
