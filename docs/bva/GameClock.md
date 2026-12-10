@@ -157,8 +157,8 @@ are not gameplay).
 
 | Test case                            | System under test                                                                                     | Expected output                                                                            | Implemented? |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| TC77: Freeze without clock switch    | White/Black running with unequal balances, positive checkpoint; freeze; inspect after later timestamp | No read during freeze; both balances unchanged; restart for test proves original ownership | :x:          |
-| TC78: Nonrunning and repeated freeze | Untimed, unstarted, paused, repeated freeze                                                           | No reads, no ownership change; no resume                                                   | :x:          |
+| TC77: Freeze without clock switch    | White/Black running with unequal balances, positive checkpoint; freeze; inspect after later timestamp | No read during freeze; both balances unchanged; restart for test proves original ownership | :white_check_mark:          |
+| TC78: Nonrunning and repeated freeze | Untimed, unstarted, paused, repeated freeze                                                           | No reads, no ownership change; no resume                                                   | :white_check_mark:          |
 
 <!-- End Task 21 BVA. -->
 <!-- Case IDs above remain reserved. -->

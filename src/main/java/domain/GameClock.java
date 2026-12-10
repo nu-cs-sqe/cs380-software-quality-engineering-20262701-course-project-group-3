@@ -145,6 +145,14 @@ public final class GameClock {
         }
     }
 
+    /**
+     * Stops at the most recent checkpoint without resampling or changing ownership.
+     * The caller must have accounted for elapsed time immediately before acceptance.
+     */
+    public void freezeAtCheckpoint() {
+        running = false;
+    }
+
     private void advanceActiveColor() {
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
