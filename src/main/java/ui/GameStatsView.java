@@ -65,6 +65,10 @@ public final class GameStatsView implements GameStateListener {
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
     private boolean disposed;
+    private final JButton newGameButton = new JButton();
+    private final JButton rematchButton = new JButton();
+    private Runnable newGameAction;
+    private Runnable rematchAction;
 
     private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
@@ -115,11 +119,44 @@ public final class GameStatsView implements GameStateListener {
             return;
         }
         disposed = true;
+        updateReplayButtons();
+        newGameAction = null;
+        rematchAction = null;
+        claimDrawButton.setEnabled(false);
+        offerDrawButton.setEnabled(false);
+        resignButton.setEnabled(false);
         stopClockUpdates();
         clock.pause();
         if (controller != null) {
             controller.deactivate();
         }
+    }
+
+    void configureReplayActions(Runnable newGame, Runnable rematch) {
+        newGameAction = Objects.requireNonNull(newGame);
+        rematchAction = Objects.requireNonNull(rematch);
+        updateReplayButtons();
+    }
+
+    private boolean canReplay() {
+        return !disposed && controller != null && status != Status.IN_PROGRESS
+                && newGameAction != null && rematchAction != null;
+    }
+
+    private void updateReplayButtons() {
+        boolean available = canReplay();
+        newGameButton.setEnabled(available);
+        rematchButton.setEnabled(available);
+        newGameButton.setVisible(available);
+        rematchButton.setVisible(available);
+    }
+
+    private void replay(Runnable action) {
+        if (!canReplay()) {
+            return;
+        }
+        disposeSession();
+        action.run();
     }
 
     /**
@@ -221,6 +258,17 @@ public final class GameStatsView implements GameStateListener {
         });
 
         historyPanel.add(resignButton);
+        newGameButton.setName("newGameButton");
+        newGameButton.setText(I18n.get().t("gameStatsView.newGame"));
+        newGameButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newGameButton.addActionListener(event -> replay(newGameAction));
+        historyPanel.add(newGameButton);
+        rematchButton.setName("rematchButton");
+        rematchButton.setText(I18n.get().t("gameStatsView.rematch"));
+        rematchButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        rematchButton.addActionListener(event -> replay(rematchAction));
+        historyPanel.add(rematchButton);
+        updateReplayButtons();
     }
 
     /**
@@ -280,6 +328,7 @@ public final class GameStatsView implements GameStateListener {
      */
     public void onGameStatusChanged(Status status) {
         this.status = status;
+        updateReplayButtons();
         updateClaimButton();
         updateOfferDrawButton();
         updateStatusLabel();

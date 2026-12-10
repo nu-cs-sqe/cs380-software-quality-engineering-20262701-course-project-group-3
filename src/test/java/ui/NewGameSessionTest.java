@@ -28,6 +28,12 @@ import static org.easymock.EasyMock.strictMock;
 import static org.easymock.EasyMock.verify;
 import domain.piece.King;
 import domain.piece.Pawn;
+import java.awt.Component;
+import java.awt.Container;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JPanel;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -283,5 +289,79 @@ class NewGameSessionTest {
             verify(listener, late, time);
             return null;
         });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, UNTIMED", "false, BLITZ_3_MIN", "true, RAPID_10_MIN",
+        "false, CLASSICAL_60_MIN"})
+    void replayActions_TerminalSession_NavigateOnceWithCorrectConfiguration(
+            boolean rematch, TimeControl preset) {
+        SwingTestSupport.onEventThread(() -> {
+            AtomicLong time = new AtomicLong(123L);
+            Main.Session old = Main.createSession("Alice", "Bob", preset, time::get);
+            JPanel content = old.statsView.createContentPanel(old.boardView);
+            List<String> calls = new ArrayList<>();
+            Main.Session[] replacement = new Main.Session[1];
+            old.configureReplay(() -> {
+                assertFalse(old.statsView.isClockUpdatesRunning());
+                assertFalse(old.controller.offerDraw(color -> true));
+                calls.add("close");
+            }, () -> calls.add("setup"), (white, black, control) -> {
+                assertEquals("Alice", white);
+                assertEquals("Bob", black);
+                assertEquals(preset, control);
+                calls.add("start");
+                replacement[0] = Main.createSession(white, black, control, time::get);
+            });
+            JButton newGame = button(content, "newGameButton");
+            JButton replayGame = button(content, "rematchButton");
+            old.statsView.startClockUpdates();
+            newGame.doClick(0);
+            replayGame.doClick(0);
+            assertTrue(calls.isEmpty());
+            assertTrue(old.controller.offerDraw(color -> true));
+            JButton chosen = rematch ? replayGame : newGame;
+            // Invoke listeners directly after transition to simulate already queued actions.
+            chosen.doClick(0);
+            for (JButton action : List.of(newGame, replayGame)) {
+                action.doClick(0);
+                for (var listener : action.getActionListeners()) {
+                    listener.actionPerformed(null);
+                }
+            }
+            assertEquals(List.of("close", rematch ? "start" : "setup"), calls);
+            assertEquals(Status.DRAW_AGREEMENT, old.state.getStatus());
+            assertFalse(newGame.isEnabled());
+            assertFalse(replayGame.isEnabled());
+            List<String> setupStarts = new ArrayList<>();
+            GameStartHandler startOnce = Main.onceStart((white, black, control) -> {
+                setupStarts.add(white + ":" + black + ":" + control);
+            });
+            startOnce.start("Cara", "Dan", TimeControl.CLASSICAL_60_MIN);
+            startOnce.start("Other", "Players", TimeControl.UNTIMED);
+            assertEquals(List.of("Cara:Dan:CLASSICAL_60_MIN"), setupStarts);
+            if (rematch) {
+                assertEquals(Status.IN_PROGRESS, replacement[0].state.getStatus());
+                assertInitialBoard(replacement[0].board);
+                replacement[0].statsView.disposeSession();
+            }
+            return null;
+        });
+    }
+
+    private static List<Component> components(Container root) {
+        List<Component> result = new ArrayList<>();
+        for (Component child : root.getComponents()) {
+            result.add(child);
+            if (child instanceof Container) {
+                result.addAll(components((Container) child));
+            }
+        }
+        return result;
+    }
+
+    private static JButton button(JPanel root, String name) {
+        return (JButton) components(root).stream().filter(c -> name.equals(c.getName()))
+                .findFirst().orElseThrow();
     }
 }

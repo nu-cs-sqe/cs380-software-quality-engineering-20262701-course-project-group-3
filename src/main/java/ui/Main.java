@@ -7,6 +7,7 @@ import domain.locale.I18n;
 import domain.state.GameState;
 import javax.swing.SwingUtilities;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.LongSupplier;
 
 public class Main {
@@ -21,7 +22,20 @@ public class Main {
 
     private static void showWelcome(Locale locale) {
         I18n.get().setLocale(locale);
-        new WelcomeView(Main::startGame).setVisible(true);
+        showSetup();
+    }
+
+    private static void showSetup() {
+        new WelcomeView(onceStart(Main::startGame)).setVisible(true);
+    }
+
+    static GameStartHandler onceStart(GameStartHandler start) {
+        AtomicBoolean started = new AtomicBoolean();
+        return (white, black, timeControl) -> {
+            if (started.compareAndSet(false, true)) {
+                start.start(white, black, timeControl);
+            }
+        };
     }
   
     static GameClock createStartedClock(TimeControl timeControl, LongSupplier nanoTimeSource) {
@@ -42,8 +56,14 @@ public class Main {
         final BoardController controller;
         final GameStatsView statsView;
         final BoardView boardView;
+        private final String white;
+        private final String black;
+        private final TimeControl timeControl;
 
         Session(String white, String black, TimeControl timeControl, LongSupplier nanoTimeSource) {
+            this.white = white;
+            this.black = black;
+            this.timeControl = timeControl;
             board = new Board(true);
             clock = createStartedClock(timeControl, nanoTimeSource);
             state = new GameState(white, black, clock);
@@ -52,11 +72,22 @@ public class Main {
             controller.addListener(statsView);
             boardView = new BoardView(controller);
         }
+
+        void configureReplay(Runnable closeWindow, Runnable setup, GameStartHandler start) {
+            statsView.configureReplayActions(() -> {
+                closeWindow.run();
+                setup.run();
+            }, () -> {
+                closeWindow.run();
+                start.start(white, black, timeControl);
+            });
+        }
     }
 
     private static void startGame(String player1Name, String player2Name, TimeControl timeControl) {
         Session session = createSession(player1Name, player2Name, timeControl, System::nanoTime);
         MainView mainView = new MainView(session.boardView, session.statsView, timeControl);
+        session.configureReplay(mainView::dispose, Main::showSetup, Main::startGame);
         mainView.setVisible(true);
         session.statsView.startClockUpdates();
     }
