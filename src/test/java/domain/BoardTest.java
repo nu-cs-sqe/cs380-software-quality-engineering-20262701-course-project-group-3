@@ -5,6 +5,8 @@ import domain.state.Move;
 import domain.state.MoveType;
 import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Optional;
 
@@ -1017,6 +1019,25 @@ public class BoardTest {
         Piece[][] before = board.getSnapshot();
         assertThrows(IllegalArgumentException.class, () -> board.applyMove(move));
         assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @EnumSource(PieceColor.class)
+    void applyMove_EnPassantWithOccupiedDestination_Throws(PieceColor occupantColor) {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+        board.setPiece(to, new Knight(occupantColor));
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
     }
 
     @Test

@@ -122,6 +122,10 @@ public class Board {
                 ? move.getCapturedLocation().orElseThrow(() ->
                         new IllegalArgumentException("En passant requires a captured location"))
                 : move.getTo();
+        if (enPassant && getPiece(move.getTo()).isPresent()) {
+            throw new IllegalArgumentException("En passant destination must be empty");
+        }
+
         Optional<Piece> capturedPiece = getPiece(capturedLocation);
 
         if (!capturedPiece.equals(move.getCapturedPiece())) {
