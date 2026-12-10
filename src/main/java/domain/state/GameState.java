@@ -420,6 +420,8 @@ public class GameState {
         } else if (board.hasInsufficientMatingMaterial(PieceColor.WHITE)
                 && board.hasInsufficientMatingMaterial(PieceColor.BLACK)) {
             status = Status.INSUFFICIENT_MATERIAL;
+        } else if (halfmoveClock >= 150) {
+            status = Status.SEVENTY_FIVE_MOVE_DRAW;
         } else {
             status = Status.IN_PROGRESS;
         }

@@ -521,9 +521,9 @@ selection and confirmation are covered at the end.
 
 | Test case                                | System under test                                                                                         | Expected output                                                                                                   | Implemented? |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------ |
-| TC156: Automatic draw at 150             | 149→150 quiet move, both colors using supported fixture                                                   | SUCCESS; SEVENTY_FIVE_MOVE_DRAW; no winner; claim unavailable; final turn/history/H/F/EP/rights/captures retained | :x:          |
-| TC157: Existing terminal-rule precedence | At 149 quiet mating, stalemating or material-dead move; existing counter helper seeds a defensive fixture | Checkmate wins over automatic draw; stalemate/material priority preserved                                         | :x:          |
-| TC158: Final deadline boundary           | At 149 final precommit 1 ns positive vs exact expiry or 1 ns overdue                                      | In-time terminal freezes at final sample; expired rejected as TIMEOUT; no move                                    | :x:          |
+| TC156: Automatic draw at 150             | 149→150 quiet move, both colors using supported fixture                                                   | SUCCESS; SEVENTY_FIVE_MOVE_DRAW; no winner; claim unavailable; final turn/history/H/F/EP/rights/captures retained | :white_check_mark:          |
+| TC157: Existing terminal-rule precedence | At 149 quiet mating, stalemating or material-dead move; existing counter helper seeds a defensive fixture | Checkmate wins over automatic draw; stalemate/material priority preserved                                         | :white_check_mark:          |
+| TC158: Final deadline boundary           | At 149 final precommit 1 ns positive vs exact expiry or 1 ns overdue                                      | In-time terminal freezes at final sample; expired rejected as TIMEOUT; no move                                    | :white_check_mark:          |
 
 ### Method under test: `makeMove(Board, Location, Location)` (counter resets and castling)
 
