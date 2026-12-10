@@ -34,6 +34,8 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import domain.locale.I18n;
+import java.util.Locale;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -363,5 +365,49 @@ class NewGameSessionTest {
     private static JButton button(JPanel root, String name) {
         return (JButton) components(root).stream().filter(c -> name.equals(c.getName()))
                 .findFirst().orElseThrow();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false, true, IN_PROGRESS", "true, true, CHECKMATE",
+        "false, true, STALEMATE", "true, true, COMPLETE", "false, true, TIMEOUT",
+        "true, true, RESIGNATION", "false, true, INSUFFICIENT_MATERIAL",
+        "true, true, FIFTY_MOVE_DRAW", "false, true, SEVENTY_FIVE_MOVE_DRAW",
+        "true, true, DRAW_AGREEMENT", "false, false, DRAW_AGREEMENT"})
+    void replayButtons_LocaleAndStatus_ExposeOnlyAvailableActions(
+            boolean french, boolean configured, Status status) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(french ? Locale.FRENCH : Locale.ENGLISH);
+            try {
+                Main.Session session = Main.createSession("Alice", "Bob", TimeControl.UNTIMED,
+                        () -> 123L);
+                if (configured) {
+                    session.configureReplay(() -> { }, () -> { }, (w, b, p) -> { });
+                }
+                // Rendering partition: inject status event without manufacturing domain results.
+                session.statsView.onGameStatusChanged(status);
+                JPanel content = session.statsView.createContentPanel(session.boardView);
+                boolean available = configured && status != Status.IN_PROGRESS;
+                JButton newGame = button(content, "newGameButton");
+                JButton rematch = button(content, "rematchButton");
+                assertEquals(available, newGame.isEnabled());
+                assertEquals(available, newGame.isVisible());
+                assertEquals(available, rematch.isEnabled());
+                assertEquals(available, rematch.isVisible());
+                assertEquals(french ? "Nouvelle partie" : "New Game", newGame.getText());
+                assertEquals(french ? "Rejouer" : "Rematch", rematch.getText());
+                GameStatsView disconnected = new GameStatsView("A", "B", new GameClock(0));
+                disconnected.configureReplayActions(() -> { }, () -> { });
+                disconnected.onGameStatusChanged(Status.DRAW_AGREEMENT);
+                JPanel panel = disconnected.createContentPanel(new JPanel());
+                assertFalse(button(panel, "newGameButton").isEnabled());
+                assertFalse(button(panel, "rematchButton").isEnabled());
+                disconnected.disposeSession();
+                session.statsView.disposeSession();
+            } finally {
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
     }
 }

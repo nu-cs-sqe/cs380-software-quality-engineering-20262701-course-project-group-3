@@ -16,7 +16,7 @@ Terminal-only replay; New Game returns to setup; Rematch preserves names, colors
 | TC04: Dispose running session | Live timed/untimed, repeated disposal; stale refresh/start | Stop refresh and freeze elapsed clock once; do not adjudicate abandonment | :white_check_mark: |
 | TC05: Dispose terminal session | Terminal timed/untimed, repeated disposal | No further clock sample or result mutation | :white_check_mark: |
 | TC06: Replay navigation | New Game or Rematch after terminal; repeated/queued actions | Deactivate old session before window closure; exactly one setup or start callback; duplicate setup submission ignored; rematch preserves configuration | :white_check_mark: |
-| TC07: Replay control availability | Live/terminal, configured/unconfigured, both locales | Only configured terminal session exposes enabled localized actions | :x: |
+| TC07: Replay control availability | Live/terminal, configured/unconfigured, both locales | Only configured terminal session exposes enabled localized actions | :white_check_mark: |
 | TC08: Fresh display | Dirty old game with capture/check/history; replacement | No old capture, history, turn, check, selection or clock leakage | :x: |
 | TC09: Replacement first move | All presets, real controller and views | Exactly one move; correct black ownership and history; old result unchanged | :x: |
 | TC10: Manual window navigation | Actual New Game, Rematch, setup validation, window close, EN/FR | Single visible game/setup window; correct inputs, locale, and initial display | :x: |
