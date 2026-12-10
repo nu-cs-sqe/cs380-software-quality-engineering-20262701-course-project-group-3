@@ -4178,6 +4178,28 @@ class GameStateTest {
         assertCastlingRights(state, true, true, true, true);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 7, 0", "WHITE, 7, 0, 0", "BLACK, 0, 7, 0", "BLACK, 0, 0, 0",
+                "WHITE, 7, 7, 1", "WHITE, 7, 0, 1", "BLACK, 0, 7, 1", "BLACK, 0, 0, 1",
+                "WHITE, 7, 7, 2", "WHITE, 7, 0, 2", "BLACK, 0, 7, 2", "BLACK, 0, 0, 2"})
+    void makeMove_InvalidCastlingRook_RejectsCastle(
+            PieceColor color, int row, int rookCol, int scenario) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        Piece replacement = null;
+        if (scenario == 1) {
+            replacement = new Knight(color);
+        } else if (scenario == 2) {
+            replacement = new Rook(oppositeCastlingColor(color));
+        }
+        // Defensive fixture: rights are available even though the corner rook is invalid.
+        board.setPiece(new Location(row, rookCol), replacement);
+        startCastlingRightsTurn(board, state, color);
+        Location from = new Location(row, 4);
+        assertCastleRejected(board, state, from, new Location(row, rookCol == 7 ? 6 : 2));
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
