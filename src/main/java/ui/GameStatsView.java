@@ -42,6 +42,7 @@ import java.util.Objects;
 public final class GameStatsView implements GameStateListener {
     private static final int HISTORY_BASE_WIDTH = 200;
     private static final int MOVE_FONT_SIZE = 14;
+    private static final Color PLAYER_BACKGROUND_COLOR = new Color(230, 220, 245);
 
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
     private final JScrollPane moveScrollPane;
@@ -64,8 +65,13 @@ public final class GameStatsView implements GameStateListener {
     private final JLabel whiteClockLabel;
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
+    private boolean disposed;
+    private final JButton newGameButton = new JButton();
+    private final JButton rematchButton = new JButton();
+    private Runnable newGameAction;
+    private Runnable rematchAction;
 
-    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
+    private final PlayerPanel whitePanel = new PlayerPanel(Color.BLACK, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
     private final JButton resignButton = new JButton(
             I18n.get().t("gameStatsView.resignButton"));
@@ -91,7 +97,7 @@ public final class GameStatsView implements GameStateListener {
     static final double HISTORY_TO_BOARD_RATIO = 0.5; // history width relative to board side
 
     void startClockUpdates() {
-        if (!clock.isTimed() || status != Status.IN_PROGRESS) {
+        if (disposed || !clock.isTimed() || status != Status.IN_PROGRESS) {
             return;
         }
 
@@ -106,6 +112,52 @@ public final class GameStatsView implements GameStateListener {
         if (clockRefreshTimer != null) {
             clockRefreshTimer.stop();
         }
+    }
+
+    /** Releases this session without changing its recorded game result. */
+    void disposeSession() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
+        updateReplayButtons();
+        newGameAction = null;
+        rematchAction = null;
+        claimDrawButton.setEnabled(false);
+        offerDrawButton.setEnabled(false);
+        resignButton.setEnabled(false);
+        stopClockUpdates();
+        clock.pause();
+        if (controller != null) {
+            controller.deactivate();
+        }
+    }
+
+    void configureReplayActions(Runnable newGame, Runnable rematch) {
+        newGameAction = Objects.requireNonNull(newGame);
+        rematchAction = Objects.requireNonNull(rematch);
+        updateReplayButtons();
+    }
+
+    private boolean canReplay() {
+        return !disposed && controller != null && status != Status.IN_PROGRESS
+                && newGameAction != null && rematchAction != null;
+    }
+
+    private void updateReplayButtons() {
+        boolean available = canReplay();
+        newGameButton.setEnabled(available);
+        rematchButton.setEnabled(available);
+        newGameButton.setVisible(available);
+        rematchButton.setVisible(available);
+    }
+
+    private void replay(Runnable action) {
+        if (!canReplay()) {
+            return;
+        }
+        disposeSession();
+        action.run();
     }
 
     /**
@@ -146,6 +198,10 @@ public final class GameStatsView implements GameStateListener {
         this.controller = controller;
         whitePlayerName = player1Name;
         blackPlayerName = player2Name;
+
+        // Both player panels use a light background for captured-piece contrast.
+        blackPanel.setBackground(PLAYER_BACKGROUND_COLOR);
+        whitePanel.setBackground(PLAYER_BACKGROUND_COLOR);
 
         // Black (top)
         blackClockLabel = new JLabel(I18n.get().t("gameStatsView.clockLabel",
@@ -207,6 +263,17 @@ public final class GameStatsView implements GameStateListener {
         });
 
         historyPanel.add(resignButton);
+        newGameButton.setName("newGameButton");
+        newGameButton.setText(I18n.get().t("gameStatsView.newGame"));
+        newGameButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newGameButton.addActionListener(event -> replay(newGameAction));
+        historyPanel.add(newGameButton);
+        rematchButton.setName("rematchButton");
+        rematchButton.setText(I18n.get().t("gameStatsView.rematch"));
+        rematchButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        rematchButton.addActionListener(event -> replay(rematchAction));
+        historyPanel.add(rematchButton);
+        updateReplayButtons();
     }
 
     /**
@@ -214,6 +281,9 @@ public final class GameStatsView implements GameStateListener {
      * Must be called on the Swing Event Dispatch Thread.
      */
     void refreshClocks() {
+        if (disposed) {
+            return;
+        }
         if (controller != null) {
             controller.checkTimeout();
         }
@@ -242,12 +312,14 @@ public final class GameStatsView implements GameStateListener {
      */
     public JPanel createContentPanel(Component boardView) {
         JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(ScalingPanel.BACKGROUND_COLOR);
 
         content.add(blackPanel, BorderLayout.NORTH);
 
         JPanel center = new JPanel(
                 new MainView.BoardWithHistoryLayout(boardView, historyPanel)
         );
+        center.setBackground(ScalingPanel.BACKGROUND_COLOR);
         center.add(boardView);
         center.add(historyPanel);
         content.add(center, BorderLayout.CENTER);
@@ -263,6 +335,7 @@ public final class GameStatsView implements GameStateListener {
      */
     public void onGameStatusChanged(Status status) {
         this.status = status;
+        updateReplayButtons();
         updateClaimButton();
         updateOfferDrawButton();
         updateStatusLabel();
@@ -376,6 +449,9 @@ public final class GameStatsView implements GameStateListener {
 
         // scroll to the newest move once layout has run
         SwingUtilities.invokeLater(() -> {
+            if (disposed) {
+                return;
+            }
             var bar = moveScrollPane.getVerticalScrollBar();
             bar.setValue(bar.getMaximum());
         });

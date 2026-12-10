@@ -35,7 +35,7 @@ public class LanguageSelectView extends JFrame {
 
     private void createLanguageSelectionUI() {
         JPanel languagePanel = new JPanel(new GridBagLayout());
-        languagePanel.setBackground(new Color(104, 76, 150)); // NU Purple 80
+        languagePanel.setBackground(ScalingPanel.BACKGROUND_COLOR);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);
