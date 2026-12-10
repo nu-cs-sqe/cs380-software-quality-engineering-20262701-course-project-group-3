@@ -3584,6 +3584,33 @@ class GameStateTest {
         assertBookkeeping(gameState, 1, 2, Optional.empty());
     }
 
+    @ParameterizedTest
+    @CsvSource({",", "PAWN, WHITE", "KNIGHT, BLACK"})
+    void makeMove_InvalidEnPassantCapturedPiece_RejectsCapture(
+            PieceType type, PieceColor color) {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        board.setPiece(from, new Pawn(WHITE));
+        prepareWhiteEnPassant(board, gameState, 3);
+
+        Piece replacement = null;
+        if (type == PieceType.PAWN) {
+            replacement = new Pawn(color);
+        } else if (type == PieceType.KNIGHT) {
+            replacement = new Knight(color);
+        }
+        board.setPiece(capturedLocation, replacement);
+
+        assertEquals(Optional.of(to), gameState.getEnPassantTarget());
+        assertIllegalEnPassant(board, gameState, from, to);
+        Move candidate = gameState.createMove(board, from, to);
+        assertEquals(MoveType.NORMAL, candidate.getMoveType());
+        assertTrue(candidate.getCapturedPiece().isEmpty());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
