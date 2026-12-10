@@ -4102,6 +4102,65 @@ class GameStateTest {
         assertEquals(Status.IN_PROGRESS, state.getStatus());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, -1, 4, 0", "BLACK, 0, 1, 4, 0",
+                "WHITE, 7, -1, 7, 1", "WHITE, 7, -1, 0, 1",
+                "BLACK, 0, 1, 7, 1", "BLACK, 0, 1, 0, 1",
+                "WHITE, 7, -1, 7, 2", "WHITE, 7, -1, 0, 2",
+                "BLACK, 0, 1, 7, 2", "BLACK, 0, 1, 0, 2"})
+    void makeMove_CastlingRightsRevoked_RejectsCastle(
+            PieceColor color, int row, int direction, int col, int scenario) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        PieceColor opponent = oppositeCastlingColor(color);
+        if (scenario == 2) {
+            int adjacentCol = col == 0 ? 1 : 6;
+            int attackerRow = row + 2 * direction;
+            board.setPiece(new Location(attackerRow, col), new Rook(opponent));
+            board.setPiece(new Location(row, adjacentCol), new Rook(color));
+            startCastlingRightsTurn(board, state, opponent);
+            assertSuccessfulMove(board, state, attackerRow, col, row, col);
+            playCastlingRightsWaitingMove(board, state, color, opponent == BLACK);
+            assertSuccessfulMove(board, state, row, col, attackerRow, col);
+            assertSuccessfulMove(board, state, row, adjacentCol, row, col);
+            playCastlingRightsWaitingMove(board, state, opponent, false);
+        } else {
+            startCastlingRightsTurn(board, state, color);
+            assertSuccessfulMove(board, state, row, col, row + direction, col);
+            playCastlingRightsWaitingMove(board, state, opponent, color == BLACK);
+            assertSuccessfulMove(board, state, row + direction, col, row, col);
+            playCastlingRightsWaitingMove(board, state, opponent, color == WHITE);
+        }
+        Location from = new Location(row, 4);
+        boolean kingside = scenario != 0 && col != 7;
+        boolean queenside = scenario != 0 && col != 0;
+        assertRightsForColor(state, color, kingside, queenside);
+        assertFalse(board.isKingAttacked(color));
+        if (!kingside) {
+            assertCastleRejected(board, state, from, new Location(row, 6));
+        } else {
+            assertTrue(state.getLegalDestinations(board, from).contains(new Location(row, 6)));
+        }
+        if (!queenside) {
+            assertCastleRejected(board, state, from, new Location(row, 2));
+        } else {
+            assertTrue(state.getLegalDestinations(board, from).contains(new Location(row, 2)));
+        }
+        assertRightsForColor(state, color, kingside, queenside);
+    }
+
+    private static void assertCastleRejected(Board board, GameState state, Location from, Location to) {
+        boolean whiteKing = state.hasCastlingRight(WHITE, true);
+        boolean whiteQueen = state.hasCastlingRight(WHITE, false);
+        boolean blackKing = state.hasCastlingRight(BLACK, true);
+        boolean blackQueen = state.hasCastlingRight(BLACK, false);
+        assertFalse(state.getPseudoLegalDestinations(board, board.getPiece(from).orElseThrow(), from)
+                .contains(to));
+        assertFalse(state.getLegalDestinations(board, from).contains(to));
+        assertRejectedMovePreservesState(board, state, from, to, MoveResult.Status.ILLEGAL_MOVE);
+        assertCastlingRights(state, whiteKing, whiteQueen, blackKing, blackQueen);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
