@@ -7,6 +7,7 @@ import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Pawn;
 import domain.piece.King;
+import domain.piece.Rook;
 import domain.GameClock;
 
 import java.util.List;
@@ -342,6 +343,23 @@ public class GameState {
             kingsideCastlingRights.remove(piece.getColor());
             queensideCastlingRights.remove(piece.getColor());
         }
+        revokeRookCastlingRight(piece, move.getFrom());
+    }
+
+    private void revokeRookCastlingRight(Piece piece, Location location) {
+        if (!(piece instanceof Rook) || location.getRow() != castlingHomeRow(piece.getColor())) {
+            return;
+        }
+
+        if (location.getCol() == 7) {
+            kingsideCastlingRights.remove(piece.getColor());
+        } else if (location.getCol() == 0) {
+            queensideCastlingRights.remove(piece.getColor());
+        }
+    }
+
+    private int castlingHomeRow(PieceColor color) {
+        return color == PieceColor.WHITE ? 7 : 0;
     }
 
     void updateCountersAndEnPassant(Move move) {

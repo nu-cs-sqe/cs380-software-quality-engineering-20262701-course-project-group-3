@@ -313,7 +313,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 |---|---|---|---|
 | TC92: Initial and fresh-game rights | Create GameState using both constructors | All four rights initially true | :white_check_mark: |
 | TC93: King moves and returns | For each color, move king off its home square and return via successful moves | Both rights for mover permanently false; opposite color retains both; a newly constructed GameState restores all four rights independently | :white_check_mark: |
-| TC94: Eligible rook moves and returns | Each of four original corner rooks moves and later returns without king moving | Only that rook side for its color permanently false; other three unchanged | :x: |
+| TC94: Eligible rook moves and returns | Each of four original corner rooks moves and later returns without king moving | Only that rook side for its color permanently false; other three unchanged | :white_check_mark: |
 | TC95: Non-original rook move | Move same-color rook from a non-home square, including same home rank off the corner or corner file on wrong rank; keep original rooks | All four rights remain available | :x: |
 | TC96: Unrelated ordinary move | Move a non-king, non-rook without capturing an eligible rook; include a non-rook leaving a home corner in a defensive fixture | Rights unchanged | :x: |
 | TC97: Eligible rook captured | Capture each of four eligible corner rooks with a non-king, non-rook; use legal move sequence | Only captured side right lost; returning another or promoted rook to that corner does not restore it | :x: |
