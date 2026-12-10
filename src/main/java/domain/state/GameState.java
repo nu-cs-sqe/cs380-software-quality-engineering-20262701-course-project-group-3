@@ -122,6 +122,9 @@ public class GameState {
 
     void setStatus(Status status) {
         this.status = status;
+        if (isGameOver()) {
+            clock.pause();
+        }
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
@@ -349,6 +352,13 @@ public class GameState {
     }
 
     public void evaluatePosition(Board board) {
+        updatePositionStatus(board);
+        if (isGameOver()) {
+            clock.pause();
+        }
+    }
+
+    private void updatePositionStatus(Board board) {
         // Check whether the active player's king is attacked
         boolean inCheck = board.isKingAttacked(activeColor);
 
@@ -433,7 +443,7 @@ public class GameState {
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
-        evaluatePosition(board);
+        updatePositionStatus(board);
 
         clock.finishMove(isGameOver());
 

@@ -4920,6 +4920,32 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"CHECKMATE", "STALEMATE"})
+    void evaluatePosition_LiveTerminalPosition_FreezesClock(Status terminal) {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(false);
+        board.setPiece(new Location(0, 0), new King(WHITE));
+        board.setPiece(new Location(2, 2), new King(BLACK));
+        board.setPiece(terminal == Status.CHECKMATE ? new Location(1, 1) : new Location(1, 2),
+                new Queen(BLACK));
+        clock.start();
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(7_250_000_123L);
+        EasyMock.replay(source);
+        state.evaluatePosition(board);
+        EasyMock.verify(source);
+        assertEquals(terminal, state.getStatus());
+        assertEquals(terminal == Status.CHECKMATE ? Optional.of(BLACK) : Optional.empty(),
+                state.getWinner());
+        assertRemaining(clock, 53L, 60L);
+        assertFalse(state.checkTimeout(board));
+        assertTrue(state.getMoveHistory().isEmpty());
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
@@ -4991,6 +5017,7 @@ class GameStateTest {
         assertEquals(status, gameState.getStatus());
         assertEquals("Alice", gameState.getActivePlayerName());
         assertTrue(gameState.getMoveHistory().isEmpty());
+        setTime(timeSource, 5_000_000_000L);
         assertRemaining(clock, 178L, 180L);
     }
 
