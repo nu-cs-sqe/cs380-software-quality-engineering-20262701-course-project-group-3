@@ -2454,6 +2454,40 @@ class GameStateTest {
         assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
+    @Test
+    void makeMove_WhitePromotionToQueen_Succeeds() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(from, pawn);
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.QUEEN);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertSame(pawn, move.getMovedPiece());
+        assertEquals(PieceType.QUEEN, move.getPromotion().orElseThrow());
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+        assertTrue(move.getCapturedPiece().isEmpty());
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Queen.class, promotedPiece);
+        assertEquals(WHITE, promotedPiece.getColor());
+
+        assertEquals(List.of(move), gameState.getMoveHistory());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,

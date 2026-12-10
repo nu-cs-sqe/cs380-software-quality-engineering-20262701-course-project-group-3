@@ -218,8 +218,14 @@ public class GameState {
             status = Status.IN_PROGRESS;
         }
     }
-  
+
     public MoveResult makeMove(Board board, Location from, Location to) {
+        return makeMove(board, from, to, null);
+    }
+
+    public MoveResult makeMove(
+            Board board, Location from, Location to,
+            PieceType promotion) {
         if (status == Status.COMPLETE
                 || status == Status.CHECKMATE
                 || status == Status.STALEMATE) {
@@ -241,7 +247,7 @@ public class GameState {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 
-        Move move = createMove(board, from, to);
+        Move move = createMove(board, from, to, promotion);
 
         List<Move> candidates = List.of(move);
         if (!filterLegal(board, activeColor, candidates).contains(move)) {
