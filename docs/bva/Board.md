@@ -183,15 +183,15 @@
 
 **Proposed scope, pending approval:** conservative material-only impossibility test for legal orthodox positions, not full position reachability. True proves no mate under the supported material rules; false means not proven impossible. Inspect actual pieces and bishop square parity, including promoted pieces. Opposing material can enable cooperative mate. Do not terminate an in-progress game automatically (Task 20).
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC37: Bare king | Candidate side only king; opponent bare king or any nonking material; both colors | true; board unchanged | :white_check_mark: |
-| TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens) | true | :white_check_mark: |
-| TC39: Single knight with help | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each | false | :white_check_mark: |
-| TC40: Two knights | Candidate K+NN versus K | false; inability to force mate does not imply impossibility | :white_check_mark: |
-| TC41: Single bishop without help | Candidate K+B; opponent K, rook or queen only | true | :white_check_mark: |
-| TC42: Bishops on one complex | One or more candidate bishops; opposing same-complex bishops, optionally R/Q; no pawns or knights | true; includes promoted bishops | :white_check_mark: |
-| TC43: Opposite bishop complexes | Candidate bishop pair on different complexes, or opposing bishop on other complex | false | :white_check_mark: |
-| TC44: Bishop with pawn or knight | Candidate bishop; any pawn or knight on either side, excluding candidate major/pawn shortcut when isolating bishop branch | false | :white_check_mark: |
-| TC45: Major or pawn | Candidate owns rook, queen or pawn; parameterize each and both colors | false | :white_check_mark: |
-| TC46: Mixed minor pieces | Candidate bishop and knight versus K | false | :white_check_mark: |
+| Test case                        | System under test                                                                                                         | Expected output                                             | Implemented?         |
+|----------------------------------|---------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|----------------------|
+| TC37: Bare king                  | Candidate side only king; opponent bare king or any nonking material; both colors                                         | true; board unchanged                                       | :white_check_mark:   |
+| TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens)                                                         | true                                                        | :white_check_mark:   |
+| TC39: Single knight with help    | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each                                               | false                                                       | :white_check_mark:   |
+| TC40: Two knights                | Candidate K+NN versus K                                                                                                   | false; inability to force mate does not imply impossibility | :white_check_mark:   |
+| TC41: Single bishop without help | Candidate K+B; opponent K, rook or queen only                                                                             | true                                                        | :white_check_mark:   |
+| TC42: Bishops on one complex     | One or more candidate bishops; opposing same-complex bishops, optionally R/Q; no pawns or knights                         | true; includes promoted bishops                             | :white_check_mark:   |
+| TC43: Opposite bishop complexes  | Candidate bishop pair on different complexes, or opposing bishop on other complex                                         | false                                                       | :white_check_mark:   |
+| TC44: Bishop with pawn or knight | Candidate bishop; any pawn or knight on either side, excluding candidate major/pawn shortcut when isolating bishop branch | false                                                       | :white_check_mark:   |
+| TC45: Major or pawn              | Candidate owns rook, queen or pawn; parameterize each and both colors                                                     | false                                                       | :white_check_mark:   |
+| TC46: Mixed minor pieces         | Candidate bishop and knight versus K                                                                                      | false                                                       | :white_check_mark:   |
