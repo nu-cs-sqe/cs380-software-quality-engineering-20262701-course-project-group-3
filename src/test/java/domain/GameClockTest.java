@@ -970,6 +970,44 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, false", "1, false", "1, true"})
+    void finishMove_NonRunningClock_DoesNotSampleOrResume(int minutes, boolean paused) {
+        long start = 7_000_000_000L;
+        long resume = start + 20_000_000_000L;
+        LongSupplier source;
+        if (minutes == 0) {
+            source = strictTimeSource();
+        } else if (paused) {
+            source = strictTimeSource(start, start + 2_000_000_000L,
+                    resume, resume + 3_000_000_000L);
+        } else {
+            source = strictTimeSource(resume, resume + 3_000_000_000L);
+        }
+        GameClock clock = new GameClock(minutes, source);
+        if (paused) {
+            clock.start();
+            clock.pause();
+        }
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(false);
+
+        if (minutes == 0) {
+            clock.start();
+            assertFalse(clock.checkpoint());
+            clock.finishMove(true);
+            assertRemaining(clock, -1L, -1L);
+        } else {
+            long white = paused ? 58L : 60L;
+            assertRemaining(clock, white, 60L);
+            assertFalse(clock.checkpoint());
+            clock.start();
+            assertRemaining(clock, white, 57L);
+        }
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {
