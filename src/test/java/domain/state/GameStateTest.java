@@ -2601,6 +2601,61 @@ class GameStateTest {
         }
     }
 
+    @Test
+    void makeMove_BlackCapturePromotion_Succeeds() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(6, 4);
+        Location to = new Location(7, 3);
+
+        Pawn pawn = new Pawn(BLACK);
+        Knight capturedKnight = new Knight(WHITE);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedKnight);
+
+        assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+
+        int previousFullmoveNumber = gameState.getFullmoveNumber();
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.BISHOP);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertSame(pawn, move.getMovedPiece());
+        assertSame(capturedKnight, move.getCapturedPiece().orElseThrow());
+        assertEquals(PieceType.BISHOP, move.getPromotion().orElseThrow());
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Bishop.class, promotedPiece);
+        assertEquals(BLACK, promotedPiece.getColor());
+
+        assertEquals(2, gameState.getMoveHistory().size());
+        assertEquals(move, gameState.getMoveHistory().get(1));
+        assertEquals("e2xd1=B", move.toAlgebraicNotation());
+
+        assertEquals("White", gameState.getActivePlayerName());
+        assertEquals(0, gameState.getHalfmoveClock());
+
+        assertEquals(previousFullmoveNumber + 1,
+                gameState.getFullmoveNumber());
+
+        for (PieceType type : PieceType.values()) {
+            assertEquals(type == PieceType.KNIGHT ? 1 : 0,
+                    gameState.getCapturedPieceCount(BLACK, type));
+
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(WHITE, type));
+        }
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
