@@ -3099,6 +3099,87 @@ class GameStateTest {
         assertTrue(board.getPiece(from).isEmpty());
     }
 
+    @Test
+    void makeMove_SuccessfulPromotion_SwitchesClockExactlyOnce() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = createPromotionBoard();
+
+        GameState gameState = new GameState("White", "Black", clock);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(from, new Pawn(WHITE));
+
+        clock.start();
+
+        assertRemaining(clock, 180L, 180L);
+
+        EasyMock.reset(timeSource);
+
+        EasyMock.expect(timeSource.getAsLong())
+                .andAnswer(() -> {
+                    // Promotion must already be applied.
+                    assertTrue(board.getPiece(from).isEmpty());
+
+                    Piece promotedPiece =
+                            board.getPiece(to).orElseThrow();
+
+                    assertInstanceOf(Queen.class, promotedPiece);
+                    assertEquals(WHITE, promotedPiece.getColor());
+
+                    // Promotion must already be recorded.
+                    List<Move> history = gameState.getMoveHistory();
+
+                    assertEquals(1, history.size());
+
+                    Move recordedMove = history.get(0);
+
+                    assertEquals(from, recordedMove.getFrom());
+                    assertEquals(to, recordedMove.getTo());
+
+                    assertEquals(PieceType.QUEEN,
+                            recordedMove.getPromotion().orElseThrow());
+
+                    assertEquals(PieceType.PAWN,
+                            recordedMove.getMovedPiece().getType());
+
+                    // Active player must already be updated.
+                    assertEquals("Black",
+                            gameState.getActivePlayerName());
+
+                    assertBookkeeping(
+                            gameState, 0, 1, Optional.empty());
+
+                    return 2_000_000_000L;
+                })
+                .once();
+
+        EasyMock.replay(timeSource);
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.QUEEN);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        EasyMock.verify(timeSource);
+
+        assertEquals(result.getMove().orElseThrow(),
+                gameState.getMoveHistory().get(0));
+
+        assertEquals("Black", gameState.getActivePlayerName());
+
+        setTime(timeSource, 2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 178L, 177L);
+    }
+
     private Board createPromotionEndgameBoard() {
         Board board = new Board(false);
 
