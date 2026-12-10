@@ -6,5 +6,6 @@ public enum Status {
     STALEMATE,
     COMPLETE,
     TIMEOUT,
-    RESIGNATION;
+    RESIGNATION,
+    INSUFFICIENT_MATERIAL;
 }

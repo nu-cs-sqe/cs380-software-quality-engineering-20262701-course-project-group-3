@@ -89,6 +89,8 @@ class BoardControllerTest {
     @Test
     void handleSquareClick_PromotionSelected_AppliesSelectedPiece() {
         Board board = createPromotionBoard();
+        // Preserve a live position after the knight underpromotion.
+        board.setPiece(new Location(3, 6), new Rook(BLACK));
         GameState gameState = new GameState("White", "Black");
 
         PromotionChooser chooser =
@@ -279,6 +281,8 @@ class BoardControllerTest {
     @Test
     void handleSquareClick_TimedPromotion_ClockRunsDuringSelection() {
         Board board = createPromotionBoard();
+        // Preserve a live position after the knight underpromotion.
+        board.setPiece(new Location(3, 6), new Rook(BLACK));
 
         LongSupplier timeSource =
                 EasyMock.mock(LongSupplier.class);
@@ -1097,5 +1101,56 @@ class BoardControllerTest {
         assertCastleControllerSnapshot(before, controller);
         assertFalse(controller.checkTimeout());
         EasyMock.verify(source, chooser, listener);
+    }
+
+    @Test
+    void handleSquareClick_MaterialDraw_NotifiesAfterFinalCapture() {
+        Board board = new Board(false);
+        Location from = new Location(1, 6);
+        Location to = new Location(0, 7);
+        King king = new King(WHITE);
+        Rook rook = new Rook(BLACK);
+        board.setPiece(from, king);
+        board.setPiece(to, rook);
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        GameState state = new GameState("White", "Black");
+        Move move = new Move(from, to, king, rook, null, MoveType.NORMAL);
+        Map<PieceType, Integer> captures = new HashMap<>(state.getPiecesCapturedByWhitePlayer());
+        captures.put(PieceType.ROOK, 1);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        GameStateListener late = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        listener.onTurnChanged("Black");
+        EasyMock.expectLastCall().once();
+        listener.onMoveMade(List.of(move), captures, state.getPiecesCapturedByBlackPlayer());
+        EasyMock.expectLastCall().once();
+        listener.onGameStatusChanged(Status.INSUFFICIENT_MATERIAL);
+        EasyMock.expectLastCall().once();
+        late.onTurnChanged("Black");
+        EasyMock.expectLastCall().once();
+        late.onGameStatusChanged(Status.INSUFFICIENT_MATERIAL);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(listener, late);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+        assertTrue(controller.isCaptureDestination(to));
+        controller.handleSquareClick(to);
+        assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+        assertEquals(Optional.empty(), controller.getWinner());
+        assertEquals(Optional.of(move), controller.getLastMove());
+        assertEquals(List.of(move), state.getMoveHistory());
+        assertEquals(captures, state.getPiecesCapturedByWhitePlayer());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        Piece[][] before = controller.getBoardSnapshot();
+        controller.handleSquareClick(new Location(0, 0));
+        controller.handleSquareClick(new Location(1, 0));
+        assertFalse(controller.checkTimeout());
+        assertCastleControllerSnapshot(before, controller);
+        assertEquals(Optional.of(move), controller.getLastMove());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        controller.addListener(late);
+        EasyMock.verify(listener, late);
     }
 }
