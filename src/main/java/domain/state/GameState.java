@@ -80,7 +80,13 @@ public class GameState {
     }
 
     public Optional<PieceColor> getWinner() {
-        return Optional.ofNullable(timeoutWinner);
+        if (status == Status.CHECKMATE) {
+            return Optional.of(opposingColor());
+        }
+        if (status == Status.TIMEOUT) {
+            return Optional.ofNullable(timeoutWinner);
+        }
+        return Optional.empty();
     }
 
     /** Returns true only when this call terminates the game by timeout. */
@@ -365,9 +371,7 @@ public class GameState {
     public MoveResult makeMove(
             Board board, Location from, Location to,
             PieceType promotion) {
-        if (status == Status.COMPLETE
-                || status == Status.CHECKMATE
-                || status == Status.STALEMATE) {
+        if (isGameOver()) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 

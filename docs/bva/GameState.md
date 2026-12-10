@@ -369,7 +369,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC125: Black flags | White completes move after 2 s; Black reaches zero; poll | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control | :white_check_mark: |
 | TC126: Timeout draw | Nonflagging side bare king / single minor without help / same-complex bishops; both colors | TIMEOUT; no winner; frozen clocks | :white_check_mark: |
 | TC127: Supported material win | Nonflagging side two knights or single minor with supporting opposing material | TIMEOUT; nonflagging side winner; no automatic draw before flag | :white_check_mark: |
-| TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source | No transition, read or result change | :x: |
+| TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source | No transition, read or result change | :white_check_mark: |
 | TC129: Expired entry precedence | At exact deadline or overdue attempt legal move, empty source, wrong color, illegal destination or bad promotion | GAME_OVER with no move; timeout recorded before validation; state atomic | :x: |
 | TC130: Final deadline rejection | Entry 1 ns positive; final precommit exactly zero or 1 ns overdue | GAME_OVER; no board/history/counter/rights changes; no switch | :x: |
 | TC131: Accepted final positive | Entry positive, final 1 ns positive; next source value beyond former deadline | SUCCESS; exactly two reads before commit; one move; opponent active and charged only afterward | :x: |

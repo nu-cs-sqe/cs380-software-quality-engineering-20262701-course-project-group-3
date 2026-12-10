@@ -4642,6 +4642,53 @@ class GameStateTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"TIMEOUT, WHITE", "TIMEOUT, BLACK", "CHECKMATE, WHITE", "CHECKMATE, BLACK",
+        "STALEMATE, WHITE", "STALEMATE, BLACK", "COMPLETE, WHITE", "COMPLETE, BLACK"})
+    void checkTimeout_TerminalGame_IsIdempotentAndRejectsFurtherMoves(
+            Status terminal, PieceColor active) {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+        if (active == BLACK) {
+            assertSuccessfulMove(board, state, 6, 4, 4, 4);
+        }
+        if (terminal == Status.TIMEOUT) {
+            setTime(source, 60_000_000_123L);
+            assertTrue(state.checkTimeout(board));
+        } else {
+            // Simulate an already established terminal result; freezing other
+            // terminal paths is tested separately in the lifecycle stage.
+            state.setStatus(terminal);
+        }
+        Optional<PieceColor> expected = terminal == Status.TIMEOUT || terminal == Status.CHECKMATE
+                ? Optional.of(active == WHITE ? BLACK : WHITE) : Optional.empty();
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        String activePlayer = state.getActivePlayerName();
+        EasyMock.reset(source);
+        EasyMock.replay(source);
+
+        assertTrue(state.isGameOver());
+        assertEquals(expected, state.getWinner());
+        assertFalse(state.checkTimeout(board));
+        assertFalse(state.checkTimeout(board));
+        int row = active == WHITE ? 6 : 1;
+        int destination = active == WHITE ? 5 : 2;
+        MoveResult result = state.makeMove(board, new Location(row, 0),
+                new Location(destination, 0));
+        assertEquals(MoveResult.Status.GAME_OVER, result.getStatus());
+        assertTrue(result.getMove().isEmpty());
+        assertEquals(terminal, state.getStatus());
+        assertEquals(expected, state.getWinner());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(activePlayer, state.getActivePlayerName());
+        assertBoardUnchanged(before, board.getSnapshot());
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
