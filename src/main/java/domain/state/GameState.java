@@ -29,7 +29,10 @@ public class GameState {
 
     private final List<Move> moveHistory = new ArrayList<>();
 
+    // Tracks White pieces that have been captured
     private final Map<PieceType, Integer> whitePlayerCapturedPieces = new HashMap<>();
+
+    // Tracks Black pieces that have been captured
     private final Map<PieceType, Integer> blackPlayerCapturedPieces = new HashMap<>();
 
     public GameState(String whitePlayerName, String blackPlayerName) {
@@ -55,6 +58,14 @@ public class GameState {
 
     public List<Move> getMoveHistory() {
         return List.copyOf(moveHistory);
+    }
+
+    public Map<PieceType, Integer> getWhitePlayerCapturedPieces() {
+        return Map.copyOf(whitePlayerCapturedPieces);
+    }
+
+    public Map<PieceType, Integer> getBlackPlayerCapturedPieces() {
+        return Map.copyOf(blackPlayerCapturedPieces);
     }
 
     public Status getStatus() {

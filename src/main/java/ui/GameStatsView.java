@@ -4,6 +4,7 @@ package ui;
 import domain.GameClock;
 import domain.locale.I18n;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.Status;
 
@@ -28,6 +29,7 @@ import javax.swing.JScrollPane;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
+import java.util.Map;
 
 /**
  * <u>GameStatsView</u>
@@ -221,7 +223,9 @@ public final class GameStatsView implements GameStateListener {
      * <u>onMoveMade</u>
      * <p> Updates history panel to show list of made moves
      */
-    public void onMoveMade(List<Move> moveHistory) {
+    public void onMoveMade(List<Move> moveHistory,
+                           Map<PieceType, Integer> whitePlayerCapturedPieces,
+                           Map<PieceType, Integer> blackPlayerCapturedPieces) {
         moveGrid.removeAll();
 
         for (int i = 0; i < moveHistory.size(); i++) {

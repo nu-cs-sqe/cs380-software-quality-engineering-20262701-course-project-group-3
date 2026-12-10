@@ -2,7 +2,6 @@ package ui;
 
 import domain.piece.PieceType;
 import domain.state.Move;
-import domain.state.MoveResult;
 import domain.state.Status;
 
 import java.util.List;
@@ -15,6 +14,8 @@ public interface GameStateListener {
     default void onGameStatusChanged(Status status) {
     }
 
-    default void onMoveMade(List<Move> moveHistory) {
+    default void onMoveMade(List<Move> moveHistory,
+                            Map<PieceType, Integer> whitePlayerCapturedPieces,
+                            Map<PieceType, Integer> blackPlayerCapturedPieces) {
     }
 }
