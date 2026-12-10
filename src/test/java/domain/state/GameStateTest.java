@@ -3180,6 +3180,63 @@ class GameStateTest {
         assertRemaining(clock, 178L, 177L);
     }
 
+    @Test
+    void makeMove_RejectedPromotion_DoesNotSwitchClock() {
+        LongSupplier timeSource = mockTimeSource(0L);
+
+        GameClock clock = new GameClock(3, timeSource);
+        Board board = createPromotionBoard();
+
+        GameState gameState = new GameState("White", "Black", clock);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(from, new Pawn(WHITE));
+
+        clock.start();
+
+        setTime(timeSource, 2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        // No time-source reads are permitted during rejected moves.
+        EasyMock.reset(timeSource);
+        EasyMock.replay(timeSource);
+
+        // Missing choice through the original API.
+        assertRejectedPromotionPreservesState(
+                board, gameState, MoveResult.Status.ILLEGAL_MOVE,
+                () -> gameState.makeMove(board, from, to));
+
+        // Missing choice through the overloaded API.
+        assertIllegalPromotion(
+                board, gameState, from, to, null);
+
+        // Invalid promotion targets.
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.KING);
+
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.PAWN);
+
+        EasyMock.verify(timeSource);
+
+        assertEquals("White", gameState.getActivePlayerName());
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        // Verify that rejection did not change the remaining time
+        // at the same timestamp.
+        setTime(timeSource, 2_000_000_000L);
+
+        assertRemaining(clock, 178L, 180L);
+
+        // Verify that White's clock is still running.
+        setTime(timeSource, 5_000_000_000L);
+
+        assertRemaining(clock, 175L, 180L);
+    }
+
     private Board createPromotionEndgameBoard() {
         Board board = new Board(false);
 
