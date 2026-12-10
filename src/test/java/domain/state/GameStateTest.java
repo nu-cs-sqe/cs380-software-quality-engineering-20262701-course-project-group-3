@@ -5518,4 +5518,28 @@ class GameStateTest {
         assertBookkeeping(state, 0, mover == BLACK ? 2 : 1, Optional.empty());
         assertEquals(mover == BLACK ? 2 : 1, state.getMoveHistory().size());
     }
+
+    @ParameterizedTest
+    @CsvSource({"0, false", "98, false", "99, false", "100, true", "101, true",
+        "148, true", "149, true"})
+    void canClaimFiftyMoveDraw_CompletedHalfmoves_ReportsEligibility(int count, boolean eligible) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        MoveCountFixtures.advanceTo(board, state, count);
+        clock.start();
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        assertEquals(eligible, state.canClaimFiftyMoveDraw());
+        assertEquals(eligible, state.canClaimFiftyMoveDraw());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(count, state.getHalfmoveClock());
+        EasyMock.verify(source);
+    }
+
 }

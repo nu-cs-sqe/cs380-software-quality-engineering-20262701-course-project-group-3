@@ -513,9 +513,9 @@ selection and confirmation are covered at the end.
 
 | Test case                               | System under test                              | Expected output                             | Implemented? |
 | --------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ------------ |
-| TC153: Eligibility around 100 halfmoves | 98→99→100→101 quiet legal moves                | False at 98/99; true at 100/101; still live | :x:          |
-| TC154: Eligibility at 149 halfmoves     | 148→149 quiet moves                            | Still live and eligible at 149              | :x:          |
-| TC155: Pure eligibility query           | Pure eligibility query with strict time source | No time reads or state changes              | :x:          |
+| TC153: Eligibility around 100 halfmoves | 98→99→100→101 quiet legal moves                | False at 98/99; true at 100/101; still live | :white_check_mark:          |
+| TC154: Eligibility at 149 halfmoves     | 148→149 quiet moves                            | Still live and eligible at 149              | :white_check_mark:          |
+| TC155: Pure eligibility query           | Pure eligibility query with strict time source | No time reads or state changes              | :white_check_mark:          |
 
 ### Method under test: `makeMove(Board, Location, Location)`
 

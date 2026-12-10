@@ -141,6 +141,10 @@ public class GameState {
         return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
     }
 
+    public boolean canClaimFiftyMoveDraw() {
+        return !isGameOver() && halfmoveClock >= 100;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }
