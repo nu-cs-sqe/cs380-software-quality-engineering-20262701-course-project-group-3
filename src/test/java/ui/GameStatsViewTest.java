@@ -5,6 +5,11 @@ import domain.Board;
 import domain.GameClock;
 import domain.TimeControl;
 import domain.piece.PieceColor;
+import domain.piece.King;
+import domain.piece.Queen;
+import domain.state.Status;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import domain.Location;
 import domain.state.MoveResult;
 import domain.locale.I18n;
@@ -546,6 +551,72 @@ class GameStatsViewTest {
             clock.pause();
             GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
             assertClockLabels(view, "00:53", "01:00");
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"en, false, false", "fr, false, true", "en, true, true", "fr, true, false"})
+    void refreshClocks_IntegratedDeadline_DisplaysResultAndStopsTimer(
+            String language, boolean draw, boolean blackFlags) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(Locale.forLanguageTag(language));
+            LongSupplier source = mockTimeSource(0L);
+            GameClock clock = new GameClock(1, source);
+            GameState state = new GameState("Alex", "Taylor", clock);
+            Board board = new Board(!draw);
+            if (draw) {
+                board.setPiece(new Location(7, 4), new King(PieceColor.WHITE));
+                board.setPiece(new Location(0, 4), new King(PieceColor.BLACK));
+            }
+            BoardController controller = new BoardController(board, state);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock, controller);
+            controller.addListener(view);
+            try {
+                if (blackFlags) {
+                    controller.handleSquareClick(new Location(draw ? 7 : 6, 4));
+                    controller.handleSquareClick(new Location(draw ? 6 : 4, 4));
+                    assertEquals(1, state.getMoveHistory().size());
+                }
+                clock.start();
+                view.startClockUpdates();
+                assertTrue(view.isClockUpdatesRunning());
+                setTime(source, 59_999_999_999L);
+                view.refreshClocks();
+                assertEquals(Status.IN_PROGRESS, state.getStatus());
+                assertTrue(view.isClockUpdatesRunning());
+                String prefix = language.equals("fr") ? "Temps : " : "Time: ";
+                String activeLabel = blackFlags ? "blackClockLabel" : "whiteClockLabel";
+                String otherLabel = blackFlags ? "whiteClockLabel" : "blackClockLabel";
+                assertEquals(prefix + "00:01", namedLabel(view, activeLabel));
+                assertEquals(prefix + "01:00", namedLabel(view, otherLabel));
+                setTime(source, 60_000_000_000L);
+                view.refreshClocks();
+                assertEquals(Status.TIMEOUT, state.getStatus());
+                String winner = blackFlags ? "Alex" : "Taylor";
+                String expected = language.equals("fr")
+                        ? "État de la partie : Temps écoulé : " + (draw ? "partie nulle" : winner + " gagne")
+                        : "Game Status: Timeout: " + (draw ? "draw" : winner + " wins");
+                assertEquals(expected, view.gameStatusLabel.getText());
+                assertEquals(prefix + "00:00", namedLabel(view, activeLabel));
+                assertEquals(prefix + "01:00", namedLabel(view, otherLabel));
+                assertFalse(view.isClockUpdatesRunning());
+                view.startClockUpdates();
+                assertFalse(view.isClockUpdatesRunning());
+                setTime(source, 90_000_000_000L);
+                view.refreshClocks();
+                assertEquals(prefix + "00:00", namedLabel(view, activeLabel));
+                assertEquals(prefix + "01:00", namedLabel(view, otherLabel));
+                assertEquals(expected, view.gameStatusLabel.getText());
+                assertEquals(blackFlags ? 1 : 0, state.getMoveHistory().size());
+                if (blackFlags) {
+                    assertTrue(hasLabelContaining(view, state.getMoveHistory().get(0).toAlgebraicNotation()));
+                }
+            } finally {
+                view.stopClockUpdates();
+                I18n.get().setLocale(previous);
+            }
+            return null;
         });
     }
 }

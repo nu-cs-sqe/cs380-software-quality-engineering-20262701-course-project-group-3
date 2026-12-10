@@ -2,6 +2,7 @@ package ui;
 
 import domain.Location;
 import domain.piece.Piece;
+import domain.state.Status;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -15,7 +16,7 @@ import java.awt.event.MouseEvent;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
 
-public final class BoardView extends JPanel {
+public final class BoardView extends JPanel implements GameStateListener {
     private static final int BOARD_SIZE = 8;
     private static final int PREFERRED_TILE_SIZE = 50; // initial window size
     private static final Color LIGHT_SQUARE_COLOR = new Color(240, 217, 181);
@@ -38,6 +39,12 @@ public final class BoardView extends JPanel {
         setPreferredSize(new Dimension(preferredSide, preferredSide));
         this.boardController = boardController;
         addMouseListener(new BoardMouseListener());
+        boardController.addListener(this);
+    }
+
+    @Override
+    public void onGameStatusChanged(Status status) {
+        repaint();
     }
 
     private int tileSize() {
