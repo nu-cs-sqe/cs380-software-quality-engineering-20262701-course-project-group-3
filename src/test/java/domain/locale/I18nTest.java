@@ -112,4 +112,19 @@ public class I18nTest {
             i18n.setLocale(previous);
         }
     }
+
+    @Test
+    void t_InsufficientMaterial_LocalizesBothLanguages() {
+        I18n i18n = I18n.get();
+        Locale previous = i18n.getLocale();
+        try {
+            i18n.setLocale(Locale.ENGLISH);
+            assertEquals("Insufficient material: draw", i18n.t("gameState.insufficientMaterial"));
+            i18n.setLocale(Locale.FRENCH);
+            assertEquals("Matériel insuffisant : partie nulle",
+                    i18n.t("gameState.insufficientMaterial"));
+        } finally {
+            i18n.setLocale(previous);
+        }
+    }
 }
