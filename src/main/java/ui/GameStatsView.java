@@ -30,6 +30,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Map;
+import java.util.HashMap;
 import javax.swing.ImageIcon;
 import javax.swing.SwingConstants;
 
@@ -68,8 +69,8 @@ public final class GameStatsView implements GameStateListener {
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
 
-    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE);
-    private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK);
+    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
+    private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
     private final ScalingPanel historyPanel = new ScalingPanel(Color.WHITE) {
         @Override
         double computeScale(Container parent) {
@@ -164,6 +165,9 @@ public final class GameStatsView implements GameStateListener {
         moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
         moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
         historyPanel.add(moveScrollPane);
+
+        whitePanel.onRescale = () -> renderCaptured(whitePanel);
+        blackPanel.onRescale = () -> renderCaptured(blackPanel);
     }
 
     /**
@@ -181,24 +185,24 @@ public final class GameStatsView implements GameStateListener {
      * Rebuilds a player's captured-pieces row. The pieces a player has captured
      * are the opponent's color, so capturedColor is the color of the sprites to draw.
      */
-    private void renderCaptured(PlayerPanel panel, Map<PieceType, Integer> captured,
-                                PieceColor capturedColor) {
+    private void renderCaptured(PlayerPanel panel) {
         JPanel row = panel.captured;
         row.removeAll();
         row.add(panel.capturedTitle);
 
+        int size = Math.max(8, (int) Math.round(CAPTURED_ICON_SIZE * panel.getScale()));
+
         for (PieceType type : CAPTURED_DISPLAY_ORDER) {
-            int count = captured.getOrDefault(type, 0);
+            int count = panel.capturedCounts.getOrDefault(type, 0);
             if (count <= 0) {
                 continue;
             }
 
             JLabel icon = new JLabel(new ImageIcon(
-                    SpriteCache.getScaled(capturedColor, type, CAPTURED_ICON_SIZE)));
-
+                    SpriteCache.getScaled(panel.capturedColor, type, size)));
             if (count > 1) {
                 icon.setText("x" + count);
-                icon.setFont(panel.capturedTitle.getFont());
+                icon.setFont(panel.capturedTitle.getFont()); // already rescaled by ScalingPanel
                 icon.setForeground(panel.textColor);
                 icon.setHorizontalTextPosition(SwingConstants.RIGHT);
                 icon.setIconTextGap(2);
@@ -293,8 +297,10 @@ public final class GameStatsView implements GameStateListener {
             bar.setValue(bar.getMaximum());
         });
 
-        renderCaptured(whitePanel, piecesCapturedByWhitePlayer, PieceColor.BLACK);
-        renderCaptured(blackPanel, piecesCapturedByBlackPlayer, PieceColor.WHITE);
+        whitePanel.capturedCounts = new HashMap<>(piecesCapturedByWhitePlayer);
+        blackPanel.capturedCounts = new HashMap<>(piecesCapturedByBlackPlayer);
+        renderCaptured(whitePanel);
+        renderCaptured(blackPanel);
     }
 
     private JLabel moveCell(String text, boolean bold) {
@@ -451,21 +457,24 @@ public final class GameStatsView implements GameStateListener {
      */
     private static class PlayerPanel extends ScalingPanel {
         final JPanel captured = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        final PieceColor capturedColor; // color of the sprites shown here (the opponent's pieces)
         JLabel capturedTitle;
+        Map<PieceType, Integer> capturedCounts = new HashMap<>();
+        Runnable onRescale;
 
-        /**
-         * <u>PlayerPanel</u>
-         * <p> Creates a player panel with a transparent captured-pieces row.
-         */
-        PlayerPanel(Color textColor) {
+        PlayerPanel(Color textColor, PieceColor capturedColor) {
             super(textColor);
+            this.capturedColor = capturedColor;
             captured.setOpaque(false);
         }
 
-        /**
-         * <u>init</u>
-         * <p> Lays out the player's name, clock, and captured pieces on separate lines.
-         */
+        @Override
+        protected void onScaleChanged(double scale) {
+            if (onRescale != null) {
+                onRescale.run();
+            }
+        }
+
         void init(JLabel nameLabel, JLabel clockLabel) {
             style(nameLabel, 10, textColor);
             style(clockLabel, 10, textColor);
