@@ -1113,6 +1113,34 @@ public class BoardTest {
         assertBoardSnapshotEquals(before, board.getSnapshot());
     }
 
+    @Test
+    void applyMove_PromotionMovedPieceMismatch_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn actualPawn = new Pawn(BLACK);
+        Pawn incorrectPawn = new Pawn(WHITE);
+
+        board.setPiece(from, actualPawn);
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, incorrectPawn, null,
+                PieceType.QUEEN, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.applyMove(move));
+
+        assertSame(actualPawn, board.getPiece(from).orElseThrow());
+        assertTrue(board.getPiece(to).isEmpty());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,
