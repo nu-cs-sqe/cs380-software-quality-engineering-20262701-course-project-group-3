@@ -14,8 +14,8 @@ normal, en passant, promotion capture and captured promoted piece; live/terminal
 
 | Test case                         | System under test                                                                  | Expected output                                                              | Implemented? |
 |-----------------------------------|------------------------------------------------------------------------------------|------------------------------------------------------------------------------|--------------|
-| TC01: Captured counts and sprites | Initial empty row; missing/zero counts; one and multiple of each type; both colors | Title retained; correct cached sprite; xN only for N>1; Q/R/B/N/P order      | :x:          |
-| TC02: Rebuild and resize          | Change counts; resize parent to small and large dimensions                         | No stale or duplicate icons; correct types, quantities and scaled dimensions | :x:          |
+| TC01: Captured counts and sprites | Initial empty row; missing/zero counts; one and multiple of each type; both colors | Title retained; correct cached sprite; xN only for N>1; Q/R/B/N/P order      | :white_check_mark:          |
+| TC02: Rebuild and resize          | Change counts; resize parent to small and large dimensions                         | No stale or duplicate icons; correct types, quantities and scaled dimensions | :white_check_mark:          |
 
 ### Methods under test: `GameStatsView.onMoveMade(...)`, `BoardController.handleSquareClick(Location)`
 
