@@ -3557,6 +3557,33 @@ class GameStateTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"KNIGHT, 5", "BISHOP, 2"})
+    void makeMove_NonPawnMovesToEnPassantTarget_AppliesNormalMove(
+            PieceType type, int fromCol) {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, fromCol);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Piece piece = type == PieceType.KNIGHT ? new Knight(WHITE) : new Bishop(WHITE);
+        board.setPiece(from, piece);
+        prepareWhiteEnPassant(board, gameState, 3);
+        Piece pawn = board.getPiece(capturedLocation).orElseThrow();
+
+        assertEquals(1L, gameState.getLegalDestinations(board, from)
+                .stream().filter(to::equals).count());
+        MoveResult result = gameState.makeMove(board, from, to);
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        Move move = result.getMove().orElseThrow();
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+        assertTrue(move.getCapturedPiece().isEmpty());
+        assertSame(piece, board.getPiece(to).orElseThrow());
+        assertSame(pawn, board.getPiece(capturedLocation).orElseThrow());
+        assertEquals(0, gameState.getCapturedPieceCount(WHITE, PieceType.PAWN));
+        assertBookkeeping(gameState, 1, 2, Optional.empty());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
