@@ -4224,6 +4224,51 @@ class GameStateTest {
         assertCastlingRights(state, true, true, true, true);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 4", "WHITE, 7, 6, 5", "WHITE, 7, 6, 6",
+        "WHITE, 7, 2, 4", "WHITE, 7, 2, 3", "WHITE, 7, 2, 2",
+        "BLACK, 0, 6, 4", "BLACK, 0, 6, 5", "BLACK, 0, 6, 6",
+        "BLACK, 0, 2, 4", "BLACK, 0, 2, 3", "BLACK, 0, 2, 2"})
+    void makeMove_KingPathAttacked_RejectsCastle(
+            PieceColor color, int row, int destinationCol, int attackedCol) {
+        GameState state = new GameState("Alice", "Bob");
+        Board board = createCastleSafetyBoard(state, color, row, destinationCol);
+        PieceColor opponent = oppositeCastlingColor(color);
+        board.setPiece(new Location(3, attackedCol), new Rook(opponent));
+        Location from = new Location(row, 4);
+        Location to = new Location(row, destinationCol);
+        int transitCol = (4 + destinationCol) / 2;
+
+        for (int col : new int[]{4, transitCol, destinationCol}) {
+            assertEquals(col == attackedCol,
+                    board.isSquareAttacked(new Location(row, col), opponent));
+        }
+        assertTrue(state.getPseudoLegalDestinations(board,
+                board.getPiece(from).orElseThrow(), from).contains(to));
+        Move candidate = state.createCandidates(board, from, to).get(0);
+        assertEquals(attackedCol == destinationCol,
+                state.leavesKingAttacked(board, color, candidate));
+        assertTrue(state.filterLegal(board, color, List.of(candidate)).isEmpty());
+        assertFalse(state.getLegalDestinations(board, from).contains(to));
+        assertRejectedMovePreservesState(board, state, from, to, MoveResult.Status.ILLEGAL_MOVE);
+        assertCastlingRights(state, true, true, true, true);
+        state.evaluatePosition(board);
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+    }
+
+    private static Board createCastleSafetyBoard(GameState state, PieceColor color,
+                                                 int row, int destinationCol) {
+        Board board = new Board(false);
+        board.setPiece(new Location(row, 4), new King(color));
+        board.setPiece(new Location(7 - row, 4), new King(oppositeCastlingColor(color)));
+        board.setPiece(new Location(row, destinationCol == 6 ? 7 : 0), new Rook(color));
+        if (color == BLACK) {
+            board.setPiece(new Location(6, 1), new Knight(WHITE));
+            assertSuccessfulMove(board, state, 6, 1, 4, 0);
+        }
+        return board;
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());

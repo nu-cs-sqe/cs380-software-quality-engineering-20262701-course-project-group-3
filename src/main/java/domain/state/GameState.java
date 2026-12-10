@@ -133,13 +133,29 @@ public class GameState {
         return simulatedBoard.isKingAttacked(mover);
     }
 
+    private boolean isLegalCandidate(Board board, PieceColor mover, Move move) {
+        if (move.getMoveType() == MoveType.CASTLE) {
+            if (board.isKingAttacked(mover)) {
+                return false;
+            }
+            Location transit = new Location(move.getFrom().getRow(),
+                    (move.getFrom().getCol() + move.getTo().getCol()) / 2);
+            Move transitMove = new Move(move.getFrom(), transit, move.getMovedPiece(),
+                    null, null, MoveType.NORMAL);
+            if (leavesKingAttacked(board, mover, transitMove)) {
+                return false;
+            }
+        }
+        return !leavesKingAttacked(board, mover, move);
+    }
+
     public List<Move> filterLegal(
             Board board, PieceColor mover, List<Move> candidates) {
 
         List<Move> legalMoves = new ArrayList<>();
 
         for (Move move : candidates) {
-            if (!leavesKingAttacked(board, mover, move)) {
+            if (isLegalCandidate(board, mover, move)) {
                 legalMoves.add(move);
             }
         }
@@ -291,7 +307,7 @@ public class GameState {
                     for (Move candidate :
                             createCandidates(board, from, to)) {
 
-                        if (!leavesKingAttacked(board, color, candidate)) {
+                        if (isLegalCandidate(board, color, candidate)) {
                             return true;
                         }
                     }
