@@ -10,6 +10,7 @@ import domain.state.Status;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JButton;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Container;
@@ -46,6 +47,7 @@ public final class GameStatsView implements GameStateListener {
     public JLabel currentPlayerLabel;
     public JLabel gameStatusLabel;
 
+    private final JButton claimDrawButton = new JButton();
     private final GameClock clock;
     private final BoardController controller;
     private final String whitePlayerName;
@@ -145,6 +147,14 @@ public final class GameStatsView implements GameStateListener {
         gameStatusLabel = new JLabel();
         historyPanel.addFooterLabel(currentPlayerLabel, 14);
         historyPanel.addFooterLabel(gameStatusLabel, 14);
+        claimDrawButton.setText(I18n.get().t("gameStatsView.claimDraw"));
+        claimDrawButton.setName("claimDrawButton");
+        claimDrawButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        if (controller != null) {
+            claimDrawButton.addActionListener(event -> controller.claimFiftyMoveDraw());
+        }
+        historyPanel.add(claimDrawButton);
+        updateClaimButton();
 
         moveGrid.setOpaque(false);
 
@@ -225,6 +235,7 @@ public final class GameStatsView implements GameStateListener {
      */
     public void onGameStatusChanged(Status status) {
         this.status = status;
+        updateClaimButton();
         String gameStatusString = statusText(status);
         gameStatusLabel.setText(
                 I18n.get().t("gameStatsView.gameStatusLabel", gameStatusString));
@@ -259,8 +270,18 @@ public final class GameStatsView implements GameStateListener {
         if (gameStatus == Status.INSUFFICIENT_MATERIAL) {
             return i18n.t("gameState.insufficientMaterial");
         }
+        if (gameStatus == Status.FIFTY_MOVE_DRAW) {
+            return i18n.t("gameState.fiftyMoveDraw");
+        }
+        if (gameStatus == Status.SEVENTY_FIVE_MOVE_DRAW) {
+            return i18n.t("gameState.seventyFiveMoveDraw");
+        }
         return gameStatus == Status.IN_PROGRESS
                 ? i18n.t("gameState.inProgress") : i18n.t("gameState.complete");
+    }
+
+    private void updateClaimButton() {
+        claimDrawButton.setEnabled(controller != null && controller.canClaimFiftyMoveDraw());
     }
 
     private String playerName(PieceColor color) {
@@ -273,6 +294,7 @@ public final class GameStatsView implements GameStateListener {
      */
     @Override
     public void onTurnChanged(String activePlayerName) {
+        updateClaimButton();
         currentPlayerLabel.setText(I18n.get()
                 .t("gameStatsView.currentPlayerLabel", activePlayerName));
     }

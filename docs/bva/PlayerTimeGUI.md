@@ -122,9 +122,9 @@ are separate.
 
 | Test case                      | System under test                                         | Expected output                                                                      | Implemented? |
 | ------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------ |
-| TC50: Claim button eligibility | Initial/99, 100/101, reset by pawn, 150 or other terminal | Disabled, enabled, disabled, disabled respectively; controller-less constructor safe | :x:          |
-| TC51: Claim button deadline    | Click enabled button before deadline vs at deadline       | Draw vs timeout; history/captures unchanged; clock timer stops; no fake move         | :x:          |
-| TC52: Localized draw results   | English/French fifty and seventy-five results             | Distinct localized reason, no winner; final labels frozen                            | :x:          |
+| TC50: Claim button eligibility | Initial/99, 100/101, reset by pawn, 150 or other terminal | Disabled, enabled, disabled, disabled respectively; controller-less constructor safe | :white_check_mark:          |
+| TC51: Claim button deadline    | Click enabled button before deadline vs at deadline       | Draw vs timeout; history/captures unchanged; clock timer stops; no fake move         | :white_check_mark:          |
+| TC52: Localized draw results   | English/French fifty and seventy-five results             | Distinct localized reason, no winner; final labels frozen                            | :white_check_mark:          |
 
 <!-- End Task 21 BVA. -->
 <!-- Case IDs above remain reserved. -->
