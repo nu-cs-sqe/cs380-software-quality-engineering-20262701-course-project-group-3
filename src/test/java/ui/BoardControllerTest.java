@@ -419,6 +419,90 @@ class BoardControllerTest {
         assertTrue(controller.getSelectedLocation().isEmpty());
     }
 
+    @Test
+    void getLastMove_PromotionCanceled_RetainsLastSuccessfulMove() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location whiteFrom = new Location(1, 4);
+        Location whiteTo = new Location(0, 4);
+
+        Location blackFrom = new Location(6, 2);
+        Location blackTo = new Location(7, 2);
+
+        board.setPiece(blackFrom, new Pawn(BLACK));
+
+        PromotionChooser chooser =
+                EasyMock.strictMock(PromotionChooser.class);
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.of(PieceType.KNIGHT))
+                .once();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.empty())
+                .once();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andReturn(Optional.of(PieceType.ROOK))
+                .once();
+
+        EasyMock.replay(chooser);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        // White successfully promotes.
+        controller.handleSquareClick(whiteFrom);
+        controller.handleSquareClick(whiteTo);
+
+        Move firstMove = controller.getLastMove().orElseThrow();
+
+        assertEquals(whiteFrom, firstMove.getFrom());
+        assertEquals(whiteTo, firstMove.getTo());
+
+        assertTrue(controller.getSelectedLocation().isEmpty());
+
+        // Black selects a pawn.
+        controller.handleSquareClick(blackFrom);
+
+        assertEquals(Optional.of(blackFrom),
+                controller.getSelectedLocation());
+
+        assertEquals(Optional.of(firstMove),
+                controller.getLastMove());
+
+        // Black cancels promotion.
+        controller.handleSquareClick(blackTo);
+
+        assertEquals(Optional.of(firstMove),
+                controller.getLastMove());
+
+        assertEquals(Optional.of(blackFrom),
+                controller.getSelectedLocation());
+
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertEquals("Black", gameState.getActivePlayerName());
+
+        // Black retries successfully.
+        controller.handleSquareClick(blackTo);
+
+        Move secondMove = controller.getLastMove().orElseThrow();
+
+        assertEquals(blackFrom, secondMove.getFrom());
+        assertEquals(blackTo, secondMove.getTo());
+
+        assertEquals(PieceType.ROOK,
+                secondMove.getPromotion().orElseThrow());
+
+        assertEquals(List.of(firstMove, secondMove),
+                gameState.getMoveHistory());
+
+        assertTrue(controller.getSelectedLocation().isEmpty());
+
+        EasyMock.verify(chooser);
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
