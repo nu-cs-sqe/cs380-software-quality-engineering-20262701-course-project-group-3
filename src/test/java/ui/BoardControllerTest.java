@@ -342,6 +342,71 @@ class BoardControllerTest {
         EasyMock.verify(timeSource, chooser);
     }
 
+    @Test
+    void handleSquareClick_TimedCancellation_ClockContinuesRunning() {
+        Board board = createPromotionBoard();
+
+        LongSupplier timeSource =
+                EasyMock.mock(LongSupplier.class);
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameClock clock = new GameClock(3, timeSource);
+        GameState gameState = new GameState("White", "Black", clock);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Piece[][] before = board.getSnapshot();
+
+        // Clock start.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(0L).once();
+
+        // Clock queried during selection.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(2_000_000_000L).once();
+
+        // Clock queried after cancellation.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(5_000_000_000L).once();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andAnswer(() -> {
+                    assertNoMoveRecorded(board, gameState, before);
+
+                    assertEquals(178L,
+                            clock.getRemainingSeconds(WHITE));
+
+                    assertEquals(180L,
+                            clock.getRemainingSeconds(BLACK));
+
+                    return Optional.empty();
+                })
+                .once();
+
+        EasyMock.replay(timeSource, chooser);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        clock.start();
+
+        controller.handleSquareClick(from);
+        controller.handleSquareClick(to);
+
+        assertNoMoveRecorded(board, gameState, before);
+
+        assertEquals(List.of(to),
+                controller.getLegalDestinations());
+
+        assertEquals(175L, clock.getRemainingSeconds(WHITE));
+        assertEquals(180L, clock.getRemainingSeconds(BLACK));
+
+        EasyMock.verify(timeSource, chooser);
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
