@@ -318,7 +318,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC96: Unrelated ordinary move | Move a non-king, non-rook without capturing an eligible rook; include a non-rook leaving a home corner in a defensive fixture | Rights unchanged | :white_check_mark: |
 | TC97: Eligible rook captured | Capture each of four eligible corner rooks with a non-king, non-rook; use legal move sequence | Only captured side right lost; returning another or promoted rook to that corner does not restore it | :white_check_mark: |
 | TC98: Ineligible capture | Capture non-rook on corner or rook away from its own home corner (wrong rank or file); isolate captured color | No unrelated right revoked | :white_check_mark: |
-| TC99: Both players lose a right in one move | Original corner rook captures opponent original corner rook on same file; kings safe | Exactly the two corresponding rights revoked; opposite sides retained | :x: |
+| TC99: Both players lose a right in one move | Original corner rook captures opponent original corner rook on same file; kings safe | Exactly the two corresponding rights revoked; opposite sides retained | :white_check_mark: |
 
 ### Methods under test: `createMove(...)`, `createCandidates(...)`, `getLegalDestinations(...)`, `makeMove(...)`, `hasLegalMove(...)`, `evaluatePosition(...)`
 
