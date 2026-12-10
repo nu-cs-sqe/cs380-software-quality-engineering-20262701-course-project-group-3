@@ -26,6 +26,8 @@ import static org.easymock.EasyMock.expect;
 import static org.easymock.EasyMock.replay;
 import static org.easymock.EasyMock.strictMock;
 import static org.easymock.EasyMock.verify;
+import domain.piece.King;
+import domain.piece.Pawn;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -206,6 +208,79 @@ class NewGameSessionTest {
             } finally {
                 view.stopClockUpdates();
             }
+            return null;
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DIRECT", "DRAW", "PROMOTION", "VIEW", "EXPIRED"})
+    void deactivate_StaleControllerActions_AreIgnored(String scenario) {
+        SwingTestSupport.onEventThread(() -> {
+            LongSupplier time = strictMock(LongSupplier.class);
+            boolean timed = scenario.equals("EXPIRED");
+            if (timed) {
+                expect(time.getAsLong()).andReturn(123L).times(2);
+                expect(time.getAsLong()).andReturn(123L + 180 * SECOND);
+            }
+            replay(time);
+            Board board = new Board(!scenario.equals("PROMOTION"));
+            if (scenario.equals("PROMOTION")) {
+                board.setPiece(square("e1"), new King(PieceColor.WHITE));
+                board.setPiece(square("e8"), new King(PieceColor.BLACK));
+                board.setPiece(square("a7"), new Pawn(PieceColor.WHITE));
+            }
+            GameClock clock = new GameClock(timed ? 3 : 0, time);
+            GameState state = new GameState("Alice", "Bob", clock);
+            BoardController[] holder = new BoardController[1];
+            BoardController controller = new BoardController(board, state, () -> {
+                holder[0].deactivate();
+                return Optional.of(PieceType.QUEEN);
+            });
+            holder[0] = controller;
+            GameStatsView view = new GameStatsView("Alice", "Bob", clock, controller);
+            GameStateListener listener = strictMock(GameStateListener.class);
+            listener.onTurnChanged("Alice");
+            listener.onGameStatusChanged(Status.IN_PROGRESS);
+            replay(listener);
+            controller.addListener(listener);
+            clock.start();
+            controller.handleSquareClick(square(scenario.equals("PROMOTION") ? "a7" : "e2"));
+            assertFalse(controller.getLegalDestinations().isEmpty());
+            Piece[][] initial = board.getSnapshot();
+            if (timed) {
+                clock.pause(); // Paused at exact expiry, but no adjudication yet.
+            }
+            if (scenario.equals("DRAW")) {
+                assertFalse(controller.offerDraw(color -> {
+                    controller.deactivate();
+                    return true;
+                }));
+            } else if (scenario.equals("PROMOTION")) {
+                controller.handleSquareClick(square("a8"));
+            } else if (scenario.equals("VIEW")) {
+                view.disposeSession();
+            } else {
+                controller.deactivate();
+            }
+            controller.handleSquareClick(square("e2"));
+            controller.handleSquareClick(square("e4"));
+            controller.resign();
+            assertFalse(controller.claimFiftyMoveDraw());
+            assertFalse(controller.canClaimFiftyMoveDraw());
+            assertFalse(controller.checkTimeout());
+            assertFalse(controller.offerDraw(color -> {
+                throw new AssertionError("Inactive controller opened a draw dialog");
+            }));
+            GameStateListener late = strictMock(GameStateListener.class);
+            replay(late);
+            controller.addListener(late);
+            controller.deactivate();
+            assertTrue(controller.getSelectedLocation().isEmpty());
+            assertTrue(controller.getLegalDestinations().isEmpty());
+            assertTrue(state.getMoveHistory().isEmpty());
+            assertEquals(Status.IN_PROGRESS, state.getStatus());
+            assertTrue(Arrays.deepEquals(initial, board.getSnapshot()));
+            verify(listener, late, time);
             return null;
         });
     }

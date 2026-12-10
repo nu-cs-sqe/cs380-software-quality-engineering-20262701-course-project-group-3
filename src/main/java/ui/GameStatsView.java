@@ -117,6 +117,9 @@ public final class GameStatsView implements GameStateListener {
         disposed = true;
         stopClockUpdates();
         clock.pause();
+        if (controller != null) {
+            controller.deactivate();
+        }
     }
 
     /**

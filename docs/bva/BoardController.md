@@ -132,6 +132,6 @@ ownership.
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC35: Deactivated controller | Live selected piece; untimed or paused exact expiry; deactivate repeatedly; attempt moves, resign, claim, offer, timeout and add listener | No mutation, new callback, or clock sample; selection cleared | :x: |
-| TC36: Stale draw consent | Deactivation during confirmation, then accept | No agreement or event | :x: |
-| TC37: Stale promotion choice | Deactivation during promotion chooser, then choose piece | No move, capture or event | :x: |
+| TC35: Deactivated controller | Live selected piece; untimed or paused exact expiry; deactivate repeatedly; attempt moves, resign, claim, offer, timeout and add listener | No mutation, new callback, or clock sample; selection cleared | :white_check_mark: |
+| TC36: Stale draw consent | Deactivation during confirmation, then accept | No agreement or event | :white_check_mark: |
+| TC37: Stale promotion choice | Deactivation during promotion chooser, then choose piece | No move, capture or event | :white_check_mark: |

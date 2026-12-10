@@ -23,6 +23,7 @@ public class BoardController {
 
     private final List<GameStateListener> listeners = new ArrayList<>();
 
+    private boolean active = true;
     private boolean drawConfirmationOpen;
     private Location selectedLocation;
     private List<Location> legalDestinations = new ArrayList<>();
@@ -42,12 +43,22 @@ public class BoardController {
     }
 
     public void addListener(GameStateListener listener) {
+        if (!active) {
+            return;
+        }
         listeners.add(listener);
 
         // sync state changes for each added listener
         // fine for now because each listener should only be added once when the game initialized
         listener.onTurnChanged(gameState.getActivePlayerName());
         listener.onGameStatusChanged(gameState.getStatus());
+    }
+
+    /** Permanently retires this controller and releases its session listeners. */
+    void deactivate() {
+        active = false;
+        clearSelection();
+        listeners.clear();
     }
 
     private void fireTurnChanged() {
@@ -66,7 +77,7 @@ public class BoardController {
 
     /** Polls the domain clock and publishes a new timeout result exactly once. */
     public boolean checkTimeout() {
-        if (!gameState.checkTimeout(board)) {
+        if (!active || !gameState.checkTimeout(board)) {
             return false;
         }
         clearSelection();
@@ -75,11 +86,11 @@ public class BoardController {
     }
 
     public boolean canClaimFiftyMoveDraw() {
-        return gameState.canClaimFiftyMoveDraw();
+        return active && gameState.canClaimFiftyMoveDraw();
     }
 
     public boolean claimFiftyMoveDraw() {
-        if (gameState.isGameOver()) {
+        if (!active || gameState.isGameOver()) {
             return false;
         }
         boolean accepted = gameState.claimFiftyMoveDraw(board);
@@ -92,7 +103,7 @@ public class BoardController {
 
     /** Requests consent from the opponent of the supplied offering color. */
     public boolean offerDraw(Predicate<PieceColor> confirmation) {
-        if (gameState.isGameOver() || drawConfirmationOpen) {
+        if (!active || gameState.isGameOver() || drawConfirmationOpen) {
             return false;
         }
         int moveCount = gameState.getMoveHistory().size();
@@ -103,7 +114,7 @@ public class BoardController {
         } finally {
             drawConfirmationOpen = false;
         }
-        if (!confirmed || gameState.isGameOver()
+        if (!active || !confirmed || gameState.isGameOver()
                 || gameState.getMoveHistory().size() != moveCount) {
             return false;
         }
@@ -133,7 +144,7 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        if (checkTimeout() || gameState.isGameOver()) {
+        if (!active || checkTimeout() || gameState.isGameOver()) {
             return;
         }
 
@@ -152,7 +163,7 @@ public class BoardController {
                 Optional<PieceType> choice =
                         promotionChooser.choosePromotion();
 
-                if (checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
+                if (!active || checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
                     return;
                 }
 
@@ -220,6 +231,9 @@ public class BoardController {
     }
 
     public void resign() {
+        if (!active) {
+            return;
+        }
         gameState.resign(board, gameState.getActiveColor());
 
         clearSelection();
