@@ -2279,6 +2279,36 @@ class GameStateTest {
         assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
+    @Test
+    void getLegalDestinations_BlackPromotion_ReturnsUniqueDestinations() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(6, 4);
+        Location forward = new Location(7, 4);
+        Location capture = new Location(7, 3);
+
+        board.setPiece(from, new Pawn(BLACK));
+        board.setPiece(capture, new Rook(WHITE));
+
+        assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+        assertEquals("Black", gameState.getActivePlayerName());
+
+        Piece[][] before = board.getSnapshot();
+
+        assertPromotionCandidates(gameState, board, from, forward);
+        assertPromotionCandidates(gameState, board, from, capture);
+
+        assertEquals(
+                List.of(forward, capture),
+                gameState.getLegalDestinations(board, from));
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertEquals("Black", gameState.getActivePlayerName());
+    }
+
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

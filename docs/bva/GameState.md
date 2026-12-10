@@ -225,15 +225,16 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 ### Method under test: `createCandidates(Board, Location, Location)`, `getLegalDestinations(Board, Location)`, `hasLegalMove(Board, PieceColor)`, `leavesKingAttacked(...)`
 
-| Test case                                  | System under test                                                           | Expected output                                                                                | Implemented? |
-|--------------------------------------------|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|--------------|
-| TC47: White forward/capture destinations   | White pawn e7, enemy rook f8, d8 empty, e8 empty, kings safe                | Four promotion candidates per legal destination; exactly e8 and f8, each once; board unchanged | :white_check_mark:          |
-| TC49: Blocked/friendly destination         | White pawn e7, e8 occupied, friendly d8/f8                                  | No promotion destinations                                                                      | :x:          |
-| TC50: Edge destination                     | White a7 or Black h2, forward square empty, enemy on only adjacent diagonal | Only in-bounds forward and capture destinations, once each                                     | :x:          |
-| TC51: Pinned promotion capture             | White king e1, pawn e7; Black king a8, rook e8, knight f8; e7xf8=N          | leavesKingAttacked true; f8 excluded; board unchanged                                          | :x:          |
-| TC52: Promotion blocks check               | White king h8, pawn e7; Black king a1, rook a8; e7-e8=Q                     | leavesKingAttacked false; e8 included; board unchanged                                         | :x:          |
-| TC53: Only legal move is promotion         | White king a1, pawn h7; Black king c2, bishop b3                            | hasLegalMove(board, WHITE) true; evaluatePosition remains IN_PROGRESS                          | :x:          |
-| TC54: Wrong player or empty source         | Query opposing pawn or empty square                                         | No destinations; no mutation                                                                   | :x:          |
+| Test case                                  | System under test                                                            | Expected output                                                                                | Implemented?       |
+|--------------------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|--------------------|
+| TC47: White forward/capture destinations   | White pawn e7, enemy rook f8, d8 empty, e8 empty, kings safe                 | Four promotion candidates per legal destination; exactly e8 and f8, each once; board unchanged | :white_check_mark: |
+| TC48: Black forward/capture destinations   | Black to move, pawn e2, enemy rook d1, e1 empty, f1 empty                    | Four promotion candidates per legal destination; exactly e1 and d1, each once; board unchanged | :white_check_mark:                |
+| TC49: Blocked/friendly destination         | White pawn e7, e8 occupied, friendly d8/f8                                   | No promotion destinations                                                                      | :x:                |
+| TC50: Edge destination                     | White a7 or Black h2, forward square empty, enemy on only adjacent diagonal  | Only in-bounds forward and capture destinations, once each                                     | :x:                |
+| TC51: Pinned promotion capture             | White king e1, pawn e7; Black king a8, rook e8, knight f8; e7xf8=N           | leavesKingAttacked true; f8 excluded; board unchanged                                          | :x:                |
+| TC52: Promotion blocks check               | White king h8, pawn e7; Black king a1, rook a8; e7-e8=Q                      | leavesKingAttacked false; e8 included; board unchanged                                         | :x:                |
+| TC53: Only legal move is promotion         | White king a1, pawn h7; Black king c2, bishop b3                             | hasLegalMove(board, WHITE) true; evaluatePosition remains IN_PROGRESS                          | :x:                |
+| TC54: Wrong player or empty source         | Query opposing pawn or empty square                                          | No destinations; no mutation                                                                   | :x:                |
 
 ### Method under test: `makeMove(Board board, Location from, Location to)` and `makeMove(Board board, Location from, Location to, PieceType promotion)`
 
