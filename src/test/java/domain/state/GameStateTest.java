@@ -4269,6 +4269,29 @@ class GameStateTest {
         return board;
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 7", "WHITE, 7, 2, 0", "WHITE, 7, 2, 1",
+        "BLACK, 0, 6, 7", "BLACK, 0, 2, 0", "BLACK, 0, 2, 1"})
+    void makeMove_OutsideKingPathAttacked_AllowsCastle(
+            PieceColor color, int row, int destinationCol, int attackedCol) {
+        GameState state = new GameState("Alice", "Bob");
+        Board board = createCastleSafetyBoard(state, color, row, destinationCol);
+        PieceColor opponent = oppositeCastlingColor(color);
+        board.setPiece(new Location(3, attackedCol), new Rook(opponent));
+        Location from = new Location(row, 4);
+        Location to = new Location(row, destinationCol);
+        assertTrue(board.isSquareAttacked(new Location(row, attackedCol), opponent));
+        for (int col : new int[]{4, (4 + destinationCol) / 2, destinationCol}) {
+            assertFalse(board.isSquareAttacked(new Location(row, col), opponent));
+        }
+        assertTrue(state.getLegalDestinations(board, from).contains(to));
+        int historySize = state.getMoveHistory().size();
+        assertSuccessfulMove(board, state, row, 4, row, destinationCol);
+        assertEquals(historySize + 1, state.getMoveHistory().size());
+        assertEquals(MoveType.CASTLE, state.getMoveHistory().get(historySize).getMoveType());
+        assertFalse(board.isKingAttacked(color));
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
