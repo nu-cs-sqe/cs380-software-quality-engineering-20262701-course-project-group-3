@@ -186,9 +186,9 @@
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC37: Bare king | Candidate side only king; opponent bare king or any nonking material; both colors | true; board unchanged | :x: |
-| TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens) | true | :x: |
-| TC39: Single knight with help | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each | false | :x: |
-| TC40: Two knights | Candidate K+NN versus K | false; inability to force mate does not imply impossibility | :x: |
+| TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens) | true | :white_check_mark: |
+| TC39: Single knight with help | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each | false | :white_check_mark: |
+| TC40: Two knights | Candidate K+NN versus K | false; inability to force mate does not imply impossibility | :white_check_mark: |
 | TC41: Single bishop without help | Candidate K+B; opponent K, rook or queen only | true | :x: |
 | TC42: Bishops on one complex | One or more candidate bishops; opposing same-complex bishops, optionally R/Q; no pawns or knights | true; includes promoted bishops | :x: |
 | TC43: Opposite bishop complexes | Candidate bishop pair on different complexes, or opposing bishop on other complex | false | :x: |

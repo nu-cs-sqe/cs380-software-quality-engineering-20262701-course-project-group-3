@@ -94,7 +94,13 @@ public class Board {
      * A false result does not prove that a legal mating continuation exists.
      */
     public boolean hasInsufficientMatingMaterial(PieceColor color) {
-        return nonKingMaterial(color).isEmpty();
+        List<PieceType> own = nonKingMaterial(color);
+        if (own.isEmpty()) {
+            return true;
+        }
+        List<PieceType> opponent = nonKingMaterial(color == WHITE ? BLACK : WHITE);
+        return own.size() == 1 && own.contains(PieceType.KNIGHT)
+                && opponent.stream().allMatch(type -> type == PieceType.QUEEN);
     }
 
     private List<PieceType> nonKingMaterial(PieceColor color) {
