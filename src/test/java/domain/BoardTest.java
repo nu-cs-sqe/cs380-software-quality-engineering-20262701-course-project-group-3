@@ -956,21 +956,39 @@ public class BoardTest {
     }
 
     @Test
-    void applyMove_EnPassantMove() {
+    void applyMove_WhiteEnPassant_CapturesAdjacentPawn() {
+        assertEnPassantCapture(WHITE, BLACK,
+                new Location(3, 4), new Location(2, 3), new Location(3, 3));
+    }
+
+    private void assertEnPassantCapture(
+            PieceColor movingColor, PieceColor capturedColor,
+            Location from, Location to, Location capturedLocation) {
         Board board = new Board(false);
-        Location pawnStart = new Location(4, 4);
-        Location pawnEnd = new Location(5, 5);
-        Location capturedLocation = new Location(4, 5);
+        Pawn movingPawn = new Pawn(movingColor);
+        Pawn capturedPawn = new Pawn(capturedColor);
+        Location unrelated = new Location(4, 7);
+        Pawn unrelatedPawn = new Pawn(capturedColor);
 
-        Pawn whitePawn = new Pawn(WHITE);
-        Pawn blackPawn = new Pawn(BLACK);
-        board.setPiece(pawnStart, whitePawn);
-        board.setPiece(capturedLocation, blackPawn);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+        board.setPiece(unrelated, unrelatedPawn);
 
-        Move move = new Move(pawnStart, pawnEnd, whitePawn, blackPawn, null,
+        Board expected = board.copy();
+        expected.setPiece(from, null);
+        expected.setPiece(capturedLocation, null);
+        expected.setPiece(to, movingPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
                 MoveType.EN_PASSANT, null, capturedLocation);
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+        assertTrue(board.getPiece(capturedLocation).isEmpty());
+        assertSame(movingPawn, board.getPiece(to).orElseThrow());
+        assertSame(unrelatedPawn, board.getPiece(unrelated).orElseThrow());
+        assertBoardSnapshotEquals(expected.getSnapshot(), board.getSnapshot());
     }
 
     @Test

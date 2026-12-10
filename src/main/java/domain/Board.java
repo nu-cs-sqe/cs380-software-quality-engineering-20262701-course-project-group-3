@@ -108,10 +108,6 @@ public class Board {
             throw new UnsupportedOperationException(
                     "Castling is not supported yet");
         }
-        if (move.getMoveType() == MoveType.EN_PASSANT) {
-            throw new UnsupportedOperationException(
-                    "En passant is not supported yet");
-        }
 
         Piece movedPiece = getPiece(move.getFrom())
                 .orElseThrow(() ->
@@ -121,7 +117,10 @@ public class Board {
             throw new IllegalArgumentException("Moved pieces do not match");
         }
 
-        Optional<Piece> capturedPiece = getPiece(move.getTo());
+        boolean enPassant = move.getMoveType() == MoveType.EN_PASSANT;
+        Location capturedLocation = enPassant
+                ? move.getCapturedLocation().orElseThrow() : move.getTo();
+        Optional<Piece> capturedPiece = getPiece(capturedLocation);
 
         if (!capturedPiece.equals(move.getCapturedPiece())) {
             throw new IllegalArgumentException("Captured pieces do not match");
@@ -131,6 +130,9 @@ public class Board {
                 ? move.getResultingPiece() : movedPiece;
 
         setPiece(move.getFrom(), null);
+        if (enPassant) {
+            setPiece(capturedLocation, null);
+        }
         setPiece(move.getTo(), resultingPiece);
     }
 
