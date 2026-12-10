@@ -3960,6 +3960,48 @@ class GameStateTest {
         assertCastlingRights(state, col != 7, col != 0, col != 7, col != 0);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, KING, 7, 4, 7, 6, CASTLE", "WHITE, KING, 7, 4, 7, 2, CASTLE",
+                "BLACK, KING, 0, 4, 0, 6, CASTLE", "BLACK, KING, 0, 4, 0, 2, CASTLE",
+                "WHITE, ROOK, 7, 4, 7, 6, NORMAL", "BLACK, ROOK, 0, 4, 0, 2, NORMAL",
+                "WHITE, KING, 7, 4, 7, 5, NORMAL", "BLACK, KING, 0, 4, 0, 3, NORMAL",
+                "WHITE, KING, 6, 4, 6, 6, NORMAL", "BLACK, KING, 1, 4, 0, 2, NORMAL",
+                "WHITE, KING, 7, 3, 7, 2, NORMAL", "BLACK, KING, 0, 5, 0, 6, NORMAL",
+                "WHITE, KING, 7, 4, 6, 6, NORMAL", "BLACK, KING, 0, 4, 1, 2, NORMAL",
+                "WHITE, KING, 7, 4, 7, 0, NORMAL", "BLACK, KING, 0, 4, 0, 7, NORMAL"})
+    void createCandidates_CastlingGeometry_CreatesCorrectMove(
+            PieceColor color, PieceType type, int fromRow, int fromCol,
+            int toRow, int toCol, MoveType expectedType) {
+        Board board = new Board(false);
+        GameState state = new GameState("Alice", "Bob");
+        Location from = new Location(fromRow, fromCol);
+        Location to = new Location(toRow, toCol);
+        Piece piece = type == PieceType.KING ? new King(color) : new Rook(color);
+        board.setPiece(from, piece);
+        if (expectedType == MoveType.CASTLE) {
+            board.setPiece(new Location(toRow, toCol == 6 ? 7 : 0), new Rook(color));
+        }
+        Piece[][] before = board.getSnapshot();
+        List<Move> candidates = state.createCandidates(board, from, to);
+        assertEquals(1, candidates.size());
+        Move move = candidates.get(0);
+        assertEquals(expectedType, move.getMoveType());
+        assertEquals(from, move.getFrom());
+        assertEquals(to, move.getTo());
+        assertSame(piece, move.getMovedPiece());
+        assertTrue(move.getCapturedPiece().isEmpty());
+        assertTrue(move.getPromotion().isEmpty());
+        assertTrue(move.getCapturedLocation().isEmpty());
+        if (expectedType == MoveType.CASTLE) {
+            assertEquals(new RookMovement(new Location(toRow, toCol == 6 ? 7 : 0),
+                    new Location(toRow, toCol == 6 ? 5 : 3)), move.getRookMovement().orElseThrow());
+        } else {
+            assertTrue(move.getRookMovement().isEmpty());
+        }
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());

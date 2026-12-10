@@ -159,6 +159,11 @@ public class GameState {
                 .orElseThrow(() ->
                         new IllegalArgumentException("No piece at " + from));
 
+        if (isCastlingGeometry(movedPiece, from, to)) {
+            return new Move(from, to, movedPiece, null, promotion, MoveType.CASTLE,
+                    castlingRookMovement(to));
+        }
+
         if (isEnPassantCapture(board, movedPiece, from, to)) {
             Location capturedLocation = new Location(from.getRow(), to.getCol());
             Piece capturedPawn = board.getPiece(capturedLocation).orElseThrow();
@@ -171,6 +176,24 @@ public class GameState {
         return new Move(
                 from, to, movedPiece, capturedPiece,
                 promotion, MoveType.NORMAL);
+    }
+
+    private boolean isCastlingGeometry(Piece piece, Location from, Location to) {
+        return isCastlingKingAtHome(piece, from)
+                && to.getRow() == from.getRow()
+                && (to.getCol() == 6 || to.getCol() == 2);
+    }
+
+    private boolean isCastlingKingAtHome(Piece piece, Location from) {
+        return piece instanceof King && from.getRow() == castlingHomeRow(piece.getColor())
+                && from.getCol() == 4;
+    }
+
+    private RookMovement castlingRookMovement(Location kingDestination) {
+        int row = kingDestination.getRow();
+        boolean kingside = kingDestination.getCol() == 6;
+        return new RookMovement(new Location(row, kingside ? 7 : 0),
+                new Location(row, kingside ? 5 : 3));
     }
 
     private boolean isEnPassantCapture(
