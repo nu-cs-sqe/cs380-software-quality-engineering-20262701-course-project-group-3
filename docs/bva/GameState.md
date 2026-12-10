@@ -589,8 +589,8 @@ it does not authorize restarting a terminal game through the GUI.
 
 | Test case | System under test | Expected output | Implemented? |
 |-----------|-------------------|-----------------|--------------|
-| TC181: Untimed or paused positive clock | Both active colors; untimed or paused timed clock; prior legal moves and bookkeeping | True; DRAW_AGREEMENT, empty winner; no time sample or chess-state changes | :x: |
-| TC182: Null board | Null board while live | Reject invalid input without clock sample or state changes | :x: |
+| TC181: Untimed or paused positive clock | Both active colors; untimed or paused timed clock; prior legal moves and bookkeeping | True; DRAW_AGREEMENT, empty winner; no time sample or chess-state changes | :white_check_mark: |
+| TC182: Null board | Null board while live | Reject invalid input without clock sample or state changes | :white_check_mark: |
 | TC183: Positive acceptance boundary | Both active colors; 1 ns remaining; unequal balances | True; exactly one checkpoint; both balances frozen; no move or ownership change | :x: |
 | TC184: Exact frozen ownership | Test-only restart after positive acceptance; advance 1 ns | Original active clock reaches zero; other balance unchanged | :x: |
 | TC185: Expired acceptance boundary | Both active colors; 0 or -1 ns; nonflagging side can or cannot mate | False; TIMEOUT; appropriate winner or draw; no agreement or extra read | :x: |

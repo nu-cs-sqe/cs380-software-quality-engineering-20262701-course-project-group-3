@@ -163,6 +163,17 @@ public class GameState {
         return true;
     }
 
+    /** Completes a mutually accepted draw unless the game has already ended or expired. */
+    public boolean agreeDraw(Board board) {
+        Objects.requireNonNull(board, "Board cannot be null.");
+        if (isGameOver() || checkTimeout(board)) {
+            return false;
+        }
+        status = Status.DRAW_AGREEMENT;
+        clock.freezeAtCheckpoint();
+        return true;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }
