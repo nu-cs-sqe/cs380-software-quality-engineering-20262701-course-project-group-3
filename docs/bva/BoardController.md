@@ -39,7 +39,7 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC13: Legal castling selection and execution | Select eligible king and click c- or g-file on home rank; parameterize both colors and sides | Destination present, not a capture; one move/turn notification after synchronization; no chooser call; snapshot moves both pieces; last move king endpoints and correct notation; selection cleared; capture maps unchanged | :x: |
+| TC13: Legal castling selection and execution | Select eligible king and click c- or g-file on home rank; parameterize both colors and sides | Destination present, not a capture; one move/turn notification after synchronization; no chooser call; snapshot moves both pieces; last move king endpoints and correct notation; selection cleared; capture maps unchanged | :white_check_mark: |
 | TC14: Illegal castling selection | Select king with blocked or attacked castle path and click prohibited destination | Destination absent; no successful move or turn notification; no chooser call; board, history, rights and active player unchanged | :x: |
 
 ### Manual GUI verification (Task 15 integration)

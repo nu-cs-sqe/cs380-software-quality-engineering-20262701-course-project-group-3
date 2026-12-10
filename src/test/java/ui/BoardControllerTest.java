@@ -8,11 +8,13 @@ import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.Pawn;
 import domain.piece.Piece;
+import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Rook;
 import domain.state.GameState;
 import domain.state.Move;
 import domain.state.MoveType;
+import domain.state.RookMovement;
 import domain.state.Status;
 
 import java.util.ArrayList;
@@ -24,6 +26,8 @@ import java.util.function.LongSupplier;
 
 import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static domain.piece.PieceColor.WHITE;
 import static domain.piece.PieceColor.BLACK;
@@ -700,6 +704,90 @@ class BoardControllerTest {
         assertEquals(history, gameState.getMoveHistory());
         assertEquals(Optional.of(target), gameState.getEnPassantTarget());
         assertEquals("White", gameState.getActivePlayerName());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6", "WHITE, 7, 2", "BLACK, 0, 6", "BLACK, 0, 2"})
+    void handleSquareClick_ValidCastling_MovesKingAndRook(
+            PieceColor color, int row, int destinationCol) {
+        GameState state = new GameState("White", "Black");
+        Board board = createControllerCastleBoard(state, color, row, destinationCol);
+        Location from = new Location(row, 4);
+        Location to = new Location(row, destinationCol);
+        Location rookFrom = new Location(row, destinationCol == 6 ? 7 : 0);
+        Location rookTo = new Location(row, (4 + destinationCol) / 2);
+        Piece king = board.getPiece(from).orElseThrow();
+        Piece rook = board.getPiece(rookFrom).orElseThrow();
+        Move expected = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(rookFrom, rookTo));
+        List<Move> history = new ArrayList<>(state.getMoveHistory());
+        history.add(expected);
+        Map<PieceType, Integer> whiteCaptures = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = state.getPiecesCapturedByBlackPlayer();
+        Piece[][] expectedBoard = board.getSnapshot();
+        PromotionChooser chooser = EasyMock.mock(PromotionChooser.class);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectCastleInitialNotifications(listener, state);
+        listener.onTurnChanged(color == WHITE ? "Black" : "White");
+        EasyMock.expectLastCall().once();
+        listener.onMoveMade(history, whiteCaptures, blackCaptures);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(chooser, listener);
+        BoardController controller = new BoardController(board, state, chooser);
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+        assertEquals(Optional.of(from), controller.getSelectedLocation());
+        assertTrue(controller.getLegalDestinations().contains(to));
+        assertFalse(controller.isCaptureDestination(to));
+        assertEquals(history.size() - 1, state.getMoveHistory().size());
+        controller.handleSquareClick(to);
+
+        expectedBoard[row][4] = null;
+        expectedBoard[row][rookFrom.getCol()] = null;
+        expectedBoard[row][destinationCol] = king;
+        expectedBoard[row][rookTo.getCol()] = rook;
+        assertCastleControllerSnapshot(expectedBoard, controller);
+        assertSame(king, board.getPiece(to).orElseThrow());
+        assertSame(rook, board.getPiece(rookTo).orElseThrow());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(whiteCaptures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, state.getPiecesCapturedByBlackPlayer());
+        assertEquals(Optional.of(expected), controller.getLastMove());
+        assertEquals(from, controller.getLastMove().orElseThrow().getFrom());
+        assertEquals(to, controller.getLastMove().orElseThrow().getTo());
+        assertEquals(destinationCol == 6 ? "O-O" : "O-O-O",
+                controller.getLastMove().orElseThrow().toAlgebraicNotation());
+        assertEquals(color == WHITE ? "Black" : "White", state.getActivePlayerName());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        EasyMock.verify(chooser, listener);
+    }
+
+    private static Board createControllerCastleBoard(GameState state, PieceColor color,
+                                                     int row, int destinationCol) {
+        Board board = new Board(false);
+        board.setPiece(new Location(row, 4), new King(color));
+        board.setPiece(new Location(7 - row, 4), new King(color == WHITE ? BLACK : WHITE));
+        board.setPiece(new Location(row, destinationCol == 6 ? 7 : 0), new Rook(color));
+        if (color == BLACK) {
+            board.setPiece(new Location(6, 1), new Knight(WHITE));
+            assertTrue(state.makeMove(board, new Location(6, 1), new Location(4, 0)).isSuccess());
+        }
+        return board;
+    }
+
+    private static void expectCastleInitialNotifications(GameStateListener listener, GameState state) {
+        listener.onTurnChanged(state.getActivePlayerName());
+        EasyMock.expectLastCall().once();
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        EasyMock.expectLastCall().once();
+    }
+
+    private static void assertCastleControllerSnapshot(Piece[][] expected, BoardController controller) {
+        Piece[][] actual = controller.getBoardSnapshot();
+        for (int row = 0; row < expected.length; row++) {
+            assertArrayEquals(expected[row], actual[row]);
+        }
     }
 
     private void assertNoMoveRecorded(
