@@ -2931,6 +2931,36 @@ class GameStateTest {
         assertEquals(List.of(move), gameState.getMoveHistory());
     }
 
+    @Test
+    void makeMove_BishopPromotionResultsInStalemate() {
+        Board board = createPromotionEndgameBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 2);
+        Location to = new Location(0, 2);
+
+        assertFalse(board.isKingAttacked(BLACK));
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.BISHOP);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertEquals(PieceType.BISHOP, move.getPromotion().orElseThrow());
+        assertEquals(new Bishop(WHITE), board.getPiece(to).orElseThrow());
+        assertTrue(board.getPiece(from).isEmpty());
+
+        assertFalse(board.isKingAttacked(BLACK));
+        assertFalse(gameState.hasLegalMove(board, BLACK));
+
+        assertEquals(Status.STALEMATE, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(List.of(move), gameState.getMoveHistory());
+    }
+
     private Board createPromotionEndgameBoard() {
         Board board = new Board(false);
 

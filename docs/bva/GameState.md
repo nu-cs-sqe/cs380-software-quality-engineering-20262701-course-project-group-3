@@ -260,7 +260,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 ### Method under test: `evaluatePosition(Board)` (via `makeMove`)
 
-| Test case                      | System under test                                         | Expected output                                                   | Implemented? |
-|--------------------------------|-----------------------------------------------------------|-------------------------------------------------------------------|--------------|
-| TC72: Promotion checkmate      | White king b6, pawn c7, knight d7; Black king a8; c7-c8=Q | SUCCESS; CHECKMATE; selected queen attacks Black king             | :white_check_mark:          |
-| TC73: Underpromotion stalemate | Same initial position as TC72; c7-c8=B                    | SUCCESS; STALEMATE; Black king not attacked; no Black legal moves | :x:          |
+| Test case                      | System under test                                         | Expected output                                                   | Implemented?        |
+|--------------------------------|-----------------------------------------------------------|-------------------------------------------------------------------|---------------------|
+| TC72: Promotion checkmate      | White king b6, pawn c7, knight d7; Black king a8; c7-c8=Q | SUCCESS; CHECKMATE; selected queen attacks Black king             | :white_check_mark:  |
+| TC73: Underpromotion stalemate | Same initial position as TC72; c7-c8=B                    | SUCCESS; STALEMATE; Black king not attacked; no Black legal moves | :white_check_mark:  |
