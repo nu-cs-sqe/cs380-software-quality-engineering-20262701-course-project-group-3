@@ -552,3 +552,15 @@ positive, exact-zero and overdue deadlines; live versus terminal.
 | TC163: Ineligible positive claim    | Ineligible live claim at H=99 before expiry                                         | False; still live and running; no mutation except checkpoint debit                                  | :white_check_mark: |
 | TC164: Untimed claim                | Eligible untimed claim at H=100/101/149; prior capture retained                     | Accepted; no reads, no move/history/turn/counter changes                                            | :white_check_mark: |
 | TC165: Terminal claim immutability  | Claim after any terminal status; repeat accepted claim                              | False; no read or result change; no further gameplay                                                | :white_check_mark: |
+
+## Task 23: Check and Game Result Display
+
+**Scope:** Nonterminal check indication and localized terminal results. Check does not change game status or clock ownership.
+
+### Method under test: `getCheckedKingLocation(Board board)`
+
+| Test case                          | System under test                                                   | Expected output                                                                            | Implemented? |
+| ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
+| TC166: Safe or missing active king | Standard start or defensive board without active king               | Empty; no mutation or clock read                                                           | :x:          |
+| TC167: Active king in check        | White and Black checked positions; rejected move and legal response | Correct location; rejection preserves check; legal response clears it; no query time reads | :x:          |
+| TC168: Terminal position           | Checked board with each terminal status                             | Empty; existing status and winner retained; no time reads                                  | :x:          |
