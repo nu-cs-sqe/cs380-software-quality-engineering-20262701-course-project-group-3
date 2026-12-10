@@ -2195,6 +2195,31 @@ class GameStateTest {
         assertEquals(0, actualLegalDestinations.size());
     }
 
+    @Test
+    void createMove_PromotionChoice_RetainsSelectedPiece() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn pawn = new Pawn(WHITE);
+        board.setPiece(from, pawn);
+
+        Move move = gameState.createMove(
+                board, from, to, PieceType.KNIGHT);
+
+        assertEquals(from, move.getFrom());
+        assertEquals(to, move.getTo());
+        assertSame(pawn, move.getMovedPiece());
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+        assertEquals(PieceType.KNIGHT, move.getPromotion().orElseThrow());
+        assertTrue(move.getCapturedPiece().isEmpty());
+
+        assertSame(pawn, board.getPiece(from).orElseThrow());
+        assertTrue(board.getPiece(to).isEmpty());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

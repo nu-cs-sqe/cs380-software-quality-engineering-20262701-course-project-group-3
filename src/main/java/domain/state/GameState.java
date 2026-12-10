@@ -134,16 +134,27 @@ public class GameState {
     }
 
     Move createMove(Board board, Location from, Location to) {
+        return createMove(board, from, to, null);
+    }
+
+    Move createMove(
+            Board board, Location from, Location to,
+            PieceType promotion) {
+
         if (from == null || to == null) {
-            throw new IllegalArgumentException("Invalid from and/or to Locations");
+            throw new IllegalArgumentException(
+                    "Invalid from and/or to Locations");
         }
 
         Piece movedPiece = board.getPiece(from)
-                .orElseThrow(() -> new IllegalArgumentException("No piece at " + from));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("No piece at " + from));
 
         Piece capturedPiece = board.getPiece(to).orElse(null);
 
-        return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
+        return new Move(
+                from, to, movedPiece, capturedPiece,
+                promotion, MoveType.NORMAL);
     }
 
     public boolean hasLegalMove(Board board, PieceColor color) {
