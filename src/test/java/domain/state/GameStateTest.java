@@ -2488,6 +2488,65 @@ class GameStateTest {
         assertEquals("Black", gameState.getActivePlayerName());
     }
 
+    @Test
+    void makeMove_WhiteUnderpromotion_Succeeds() {
+        assertSuccessfulPromotion(WHITE, PieceType.ROOK);
+        assertSuccessfulPromotion(WHITE, PieceType.BISHOP);
+        assertSuccessfulPromotion(WHITE, PieceType.KNIGHT);
+    }
+
+    private void assertSuccessfulPromotion(
+            PieceColor color, PieceType promotion) {
+
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        int fromRow = color == WHITE ? 1 : 6;
+        int toRow = color == WHITE ? 0 : 7;
+
+        Location from = new Location(fromRow, 4);
+        Location to = new Location(toRow, 4);
+
+        Pawn pawn = new Pawn(color);
+        board.setPiece(from, pawn);
+
+        if (color == BLACK) {
+            assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+        }
+
+        int previousHistorySize = gameState.getMoveHistory().size();
+        int previousFullmoveNumber = gameState.getFullmoveNumber();
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, promotion);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertSame(pawn, move.getMovedPiece());
+        assertEquals(promotion, move.getPromotion().orElseThrow());
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertEquals(promotion, promotedPiece.getType());
+        assertEquals(color, promotedPiece.getColor());
+
+        assertEquals(previousHistorySize + 1,
+                gameState.getMoveHistory().size());
+
+        assertEquals(move,
+                gameState.getMoveHistory().get(previousHistorySize));
+
+        assertEquals(color == WHITE ? "Black" : "White",
+                gameState.getActivePlayerName());
+
+        assertEquals(previousFullmoveNumber + (color == BLACK ? 1 : 0),
+                gameState.getFullmoveNumber());
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
