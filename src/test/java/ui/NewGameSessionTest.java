@@ -36,6 +36,7 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import domain.locale.I18n;
 import java.util.Locale;
+import javax.swing.JLabel;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -409,5 +410,65 @@ class NewGameSessionTest {
             }
             return null;
         });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false", "true"})
+    void createSession_ReplayAfterDirtyGame_ShowsFreshDisplay(boolean french) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(french ? Locale.FRENCH : Locale.ENGLISH);
+            AtomicLong time = new AtomicLong(123L);
+            try {
+                Main.Session old = Main.createSession("Alice", "Bob", TimeControl.BLITZ_3_MIN,
+                        time::get);
+                JPanel oldContent = old.statsView.createContentPanel(old.boardView);
+                play(old.controller, "d2d4 e7e5 d4e5 f8b4");
+                assertTrue(old.controller.getCheckedKingLocation().isPresent());
+                assertTrue(old.controller.getLastMove().isPresent());
+                old.controller.handleSquareClick(square("c2"));
+                assertTrue(old.controller.getSelectedLocation().isPresent());
+                assertTrue(components(oldContent).stream().filter(c -> c instanceof PlayerPanel)
+                        .map(c -> (PlayerPanel) c).anyMatch(p -> p.captured.getComponentCount() > 1));
+                assertTrue(old.controller.offerDraw(color -> true));
+                old.statsView.disposeSession();
+                time.addAndGet(5 * SECOND);
+                Main.Session fresh = Main.createSession("Alice", "Bob", TimeControl.BLITZ_3_MIN,
+                        time::get);
+                JPanel content = fresh.statsView.createContentPanel(fresh.boardView);
+                assertTrue(fresh.controller.getSelectedLocation().isEmpty());
+                assertTrue(fresh.controller.getLegalDestinations().isEmpty());
+                assertTrue(fresh.controller.getCheckedKingLocation().isEmpty());
+                assertTrue(fresh.controller.getLastMove().isEmpty());
+                assertEquals(I18n.get().t("gameStatsView.currentPlayerLabel", "Alice"),
+                        fresh.statsView.currentPlayerLabel.getText());
+                assertEquals(I18n.get().t("gameStatsView.gameStatusLabel",
+                        I18n.get().t("gameState.inProgress")), fresh.statsView.gameStatusLabel.getText());
+                assertEquals(I18n.get().t("gameStatsView.clockLabel", "03:00"),
+                        label(content, "whiteClockLabel"));
+                assertEquals(I18n.get().t("gameStatsView.clockLabel", "03:00"),
+                        label(content, "blackClockLabel"));
+                assertEquals(2L, components(content).stream().filter(c -> c instanceof PlayerPanel)
+                        .map(c -> (PlayerPanel) c).filter(p -> p.captured.getComponentCount() == 1)
+                        .count());
+                for (var move : old.state.getMoveHistory()) {
+                    assertFalse(components(content).stream().filter(c -> c instanceof JLabel)
+                            .map(c -> ((JLabel) c).getText())
+                            .anyMatch(move.toAlgebraicNotation()::equals));
+                }
+                assertFalse(button(content, "claimDrawButton").isEnabled());
+                assertTrue(button(content, "offerDrawButton").isEnabled());
+                assertFalse(button(content, "newGameButton").isEnabled());
+                fresh.statsView.disposeSession();
+            } finally {
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
+    }
+
+    private static String label(JPanel root, String name) {
+        return ((JLabel) components(root).stream().filter(c -> name.equals(c.getName()))
+                .findFirst().orElseThrow()).getText();
     }
 }
