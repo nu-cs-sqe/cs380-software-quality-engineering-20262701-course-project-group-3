@@ -149,7 +149,7 @@
 
 ### Methods under test: `toAlgebraicNotation()`, `equals()`, `hashCode()`
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC52: Castling notation | Construct valid CASTLE metadata for all four color/side combinations | Kingside O-O; queenside O-O-O; notation independent of color | :white_check_mark: |
-| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark: |
+| Test case                                  | System under test                                                                                                                                         | Expected output                                                                                      | Implemented?        |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------|
+| TC52: Castling notation                    | Construct valid CASTLE metadata for all four color/side combinations                                                                                      | Kingside O-O; queenside O-O-O; notation independent of color                                         | :white_check_mark:  |
+| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark:  |
