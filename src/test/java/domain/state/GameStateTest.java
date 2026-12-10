@@ -3453,6 +3453,18 @@ class GameStateTest {
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 
+    @Test
+    void makeMove_ValidBlackEnPassant_CapturesAdjacentPawn() {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        board.setPiece(new Location(4, 3), new Pawn(BLACK));
+        board.setPiece(new Location(6, 4), new Pawn(WHITE));
+        assertSuccessfulMove(board, gameState, 6, 4, 4, 4);
+
+        assertSuccessfulEnPassant(board, gameState, BLACK,
+                new Location(4, 3), new Location(5, 4), "d4xe3");
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
