@@ -121,9 +121,9 @@
 |------------------------------------------------|------------------------------------------|-------------------------------------|--------------|
 | TC39: White adjacent nonfinal rank with choice | White pawn e6-e7=Q (row 1)               | IllegalArgumentException            | :white_check_mark:          |
 | TC40: Black adjacent nonfinal rank with choice | Black pawn e3-e2=Q (row 6)               | IllegalArgumentException            | :white_check_mark:          |
-| TC41: White opposite back rank                 | White pawn e2-e1=Q (row 7)               | IllegalArgumentException            | :x:          |
-| TC42: Black opposite back rank                 | Black pawn e7-e8=Q (row 0)               | IllegalArgumentException            | :x:          |
-| TC43: White final rank without choice          | White pawn e7-e8, promotion null         | IllegalArgumentException            | :x:          |
+| TC41: White opposite back rank                 | White pawn e2-e1=Q (row 7)               | IllegalArgumentException            | :white_check_mark:          |
+| TC42: Black opposite back rank                 | Black pawn e7-e8=Q (row 0)               | IllegalArgumentException            | :white_check_mark:          |
+| TC43: White final rank without choice          | White pawn e7-e8, promotion null         | IllegalArgumentException            | :white_check_mark:          |
 | TC44: Black final rank without choice          | Black pawn e2-e1, promotion null         | IllegalArgumentException            | :x:          |
 | TC45: Adjacent ranks without choice            | White e6-e7; Black e3-e2; null promotion | Both ordinary Move objects accepted | :x:          |
 | TC46: Non-pawn on final rank                   | White rook e7-e8, promotion null         | Accepted; promotion remains empty   | :x:          |

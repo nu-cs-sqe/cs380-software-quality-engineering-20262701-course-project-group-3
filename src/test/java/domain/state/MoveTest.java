@@ -601,6 +601,19 @@ public class MoveTest {
                         PieceType.QUEEN, MoveType.NORMAL));
     }
 
+    @Test
+    void constructor_WhiteFinalRankWithoutPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        null, MoveType.NORMAL));
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,

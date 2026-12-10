@@ -63,6 +63,11 @@ public final class Move {
             Piece movedPiece, Location to, PieceType promotion) {
 
         if (promotion == null) {
+            if (requiresPromotion(movedPiece, to)) {
+                throw new IllegalArgumentException(
+                        "Pawn must promote on its final rank");
+            }
+
             return;
         }
 
