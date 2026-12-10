@@ -42,7 +42,7 @@ public class Main {
         BoardController controller = new BoardController(board, gameState);
 
         GameStatsView statsView = new GameStatsView(
-                player1Name, player2Name, clock);
+                player1Name, player2Name, clock, controller);
 
         controller.addListener(statsView);
 

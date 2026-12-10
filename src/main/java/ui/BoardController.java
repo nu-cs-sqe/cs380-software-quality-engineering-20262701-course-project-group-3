@@ -4,14 +4,21 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
-import domain.state.Status;
+import domain.piece.Pawn;
+import domain.piece.PieceType;
+import domain.piece.PieceColor;
+import domain.state.Move;
+import domain.state.MoveResult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public class BoardController {
     private final Board board;
     private final GameState gameState;
+    private final PromotionChooser promotionChooser;
 
     private final List<GameStateListener> listeners = new ArrayList<>();
 
@@ -19,8 +26,17 @@ public class BoardController {
     private List<Location> legalDestinations = new ArrayList<>();
 
     public BoardController(Board board, GameState gameState) {
+        this(board, gameState, new PromotionDialogView());
+    }
+
+    public BoardController(
+            Board board, GameState gameState,
+            PromotionChooser promotionChooser) {
+
         this.board = board;
         this.gameState = gameState;
+        this.promotionChooser =
+                Objects.requireNonNull(promotionChooser);
     }
 
     public void addListener(GameStateListener listener) {
@@ -46,25 +62,108 @@ public class BoardController {
         }
     }
 
+    /** Polls the domain clock and publishes a new timeout result exactly once. */
+    public boolean checkTimeout() {
+        if (!gameState.checkTimeout(board)) {
+            return false;
+        }
+        clearSelection();
+        fireGameStatusChanged();
+        return true;
+    }
+
+    public Optional<PieceColor> getWinner() {
+        return gameState.getWinner();
+    }
+
+    private void clearSelection() {
+        selectedLocation = null;
+        legalDestinations.clear();
+    }
+
+    private void fireGameStatusChanged() {
+        for (GameStateListener listener : listeners) {
+            listener.onGameStatusChanged(gameState.getStatus());
+        }
+    }
+
     public void handleSquareClick(Location location) {
-        Status gameStatus = gameState.getStatus();
-        if (gameStatus != Status.IN_PROGRESS) {
+        if (checkTimeout() || gameState.isGameOver()) {
             return;
         }
 
-        if (selectedLocation != null && legalDestinations.contains(location)) {
-            gameState.makeMove(board, selectedLocation, location);
+        if (selectedLocation != null
+                && legalDestinations.contains(location)) {
+
+            // A modal chooser may dispatch a timeout callback that clears selection.
+            Location from = selectedLocation;
+            Piece piece = board.getPiece(from).orElse(null);
+
+            PieceType promotion = null;
+
+            if (piece != null
+                    && Move.requiresPromotion(piece, location)) {
+
+                Optional<PieceType> choice =
+                        promotionChooser.choosePromotion();
+
+                if (checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
+                    return;
+                }
+
+                promotion = choice.get();
+            }
+
+            MoveResult result = gameState.makeMove(
+                    board, from, location, promotion);
+
+            if (!result.isSuccess()) {
+                if (gameState.isGameOver()) {
+                    clearSelection();
+                    fireGameStatusChanged();
+                }
+                return;
+            }
+
             fireTurnChanged();
             fireMoveMade();
 
-            selectedLocation = null;
-            legalDestinations.clear();
+            clearSelection();
+            if (gameState.isGameOver()) {
+                fireGameStatusChanged();
+            }
 
             return;
         }
 
         selectedLocation = location;
-        legalDestinations = gameState.getLegalDestinations(board, location);
+        legalDestinations =
+                gameState.getLegalDestinations(board, location);
+    }
+
+    public boolean isCaptureDestination(Location location) {
+        if (selectedLocation == null || !legalDestinations.contains(location)) {
+            return false;
+        }
+
+        // A legal pawn move to an empty square on another file is en passant.
+        return board.getPiece(location).isPresent()
+                || (board.getPiece(selectedLocation).orElse(null) instanceof Pawn
+                && selectedLocation.getCol() != location.getCol());
+    }
+
+    public Optional<Move> getLastMove() {
+        List<Move> history = gameState.getMoveHistory();
+
+        if (history.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(history.get(history.size() - 1));
+    }
+
+    public Optional<Location> getSelectedLocation() {
+        return Optional.ofNullable(selectedLocation);
     }
 
     public List<Location> getLegalDestinations() {

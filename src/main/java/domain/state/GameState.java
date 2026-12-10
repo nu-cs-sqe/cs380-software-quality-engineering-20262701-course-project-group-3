@@ -6,6 +6,8 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Pawn;
+import domain.piece.King;
+import domain.piece.Rook;
 import domain.GameClock;
 
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.Objects;
+import java.util.EnumSet;
 
 public class GameState {
     private final String whitePlayerName;
@@ -21,9 +24,12 @@ public class GameState {
     private PieceColor activeColor = PieceColor.WHITE;
 
     private Status status = Status.IN_PROGRESS;
+    private PieceColor timeoutWinner;
     private int halfmoveClock = 0;
     private int fullmoveNumber = 1;
     private Location enPassantTarget;
+    private final EnumSet<PieceColor> kingsideCastlingRights = EnumSet.allOf(PieceColor.class);
+    private final EnumSet<PieceColor> queensideCastlingRights = EnumSet.allOf(PieceColor.class);
 
     private final GameClock clock;
 
@@ -69,6 +75,35 @@ public class GameState {
         return status;
     }
 
+    public boolean isGameOver() {
+        return status != Status.IN_PROGRESS;
+    }
+
+    public Optional<PieceColor> getWinner() {
+        if (status == Status.CHECKMATE) {
+            return Optional.of(opposingColor());
+        }
+        if (status == Status.TIMEOUT) {
+            return Optional.ofNullable(timeoutWinner);
+        }
+        return Optional.empty();
+    }
+
+    /** Returns true only when this call terminates the game by timeout. */
+    public boolean checkTimeout(Board board) {
+        if (isGameOver() || !clock.checkpoint()) {
+            return false;
+        }
+        PieceColor opponent = opposingColor();
+        timeoutWinner = board.hasInsufficientMatingMaterial(opponent) ? null : opponent;
+        status = Status.TIMEOUT;
+        return true;
+    }
+
+    private PieceColor opposingColor() {
+        return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }
@@ -81,8 +116,15 @@ public class GameState {
         return Optional.ofNullable(enPassantTarget);
     }
 
+    boolean hasCastlingRight(PieceColor color, boolean kingside) {
+        return (kingside ? kingsideCastlingRights : queensideCastlingRights).contains(color);
+    }
+
     void setStatus(Status status) {
         this.status = status;
+        if (isGameOver()) {
+            clock.pause();
+        }
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
@@ -99,6 +141,11 @@ public class GameState {
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
         Board simulatedBoard = board.copy();
 
+        if (move.getMoveType() == MoveType.CASTLE) {
+            simulatedBoard.applyMove(move);
+            return simulatedBoard.isKingAttacked(mover);
+        }
+
         // Remove the piece from its original position
         simulatedBoard.setPiece(move.getFrom(), null);
 
@@ -113,10 +160,26 @@ public class GameState {
         }
 
         // Place the moved piece at its destination
-        simulatedBoard.setPiece(move.getTo(), move.getMovedPiece());
+        simulatedBoard.setPiece(move.getTo(), move.getResultingPiece());
 
         // Check whether the mover's king is attacked
         return simulatedBoard.isKingAttacked(mover);
+    }
+
+    private boolean isLegalCandidate(Board board, PieceColor mover, Move move) {
+        if (move.getMoveType() == MoveType.CASTLE) {
+            if (board.isKingAttacked(mover)) {
+                return false;
+            }
+            Location transit = new Location(move.getFrom().getRow(),
+                    (move.getFrom().getCol() + move.getTo().getCol()) / 2);
+            Move transitMove = new Move(move.getFrom(), transit, move.getMovedPiece(),
+                    null, null, MoveType.NORMAL);
+            if (leavesKingAttacked(board, mover, transitMove)) {
+                return false;
+            }
+        }
+        return !leavesKingAttacked(board, mover, move);
     }
 
     public List<Move> filterLegal(
@@ -125,7 +188,7 @@ public class GameState {
         List<Move> legalMoves = new ArrayList<>();
 
         for (Move move : candidates) {
-            if (!leavesKingAttacked(board, mover, move)) {
+            if (isLegalCandidate(board, mover, move)) {
                 legalMoves.add(move);
             }
         }
@@ -134,16 +197,128 @@ public class GameState {
     }
 
     Move createMove(Board board, Location from, Location to) {
+        return createMove(board, from, to, null);
+    }
+
+    Move createMove(
+            Board board, Location from, Location to,
+            PieceType promotion) {
+
         if (from == null || to == null) {
-            throw new IllegalArgumentException("Invalid from and/or to Locations");
+            throw new IllegalArgumentException(
+                    "Invalid from and/or to Locations");
         }
 
         Piece movedPiece = board.getPiece(from)
-                .orElseThrow(() -> new IllegalArgumentException("No piece at " + from));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("No piece at " + from));
+
+        if (isCastlingGeometry(movedPiece, from, to)) {
+            return new Move(from, to, movedPiece, null, promotion, MoveType.CASTLE,
+                    castlingRookMovement(to));
+        }
+
+        if (isEnPassantCapture(board, movedPiece, from, to)) {
+            Location capturedLocation = new Location(from.getRow(), to.getCol());
+            Piece capturedPawn = board.getPiece(capturedLocation).orElseThrow();
+            return new Move(from, to, movedPiece, capturedPawn, promotion,
+                    MoveType.EN_PASSANT, null, capturedLocation);
+        }
 
         Piece capturedPiece = board.getPiece(to).orElse(null);
 
-        return new Move(from, to, movedPiece, capturedPiece, null, MoveType.NORMAL);
+        return new Move(
+                from, to, movedPiece, capturedPiece,
+                promotion, MoveType.NORMAL);
+    }
+
+    private boolean isCastlingGeometry(Piece piece, Location from, Location to) {
+        return isCastlingKingAtHome(piece, from)
+                && to.getRow() == from.getRow()
+                && (to.getCol() == 6 || to.getCol() == 2);
+    }
+
+    private boolean isCastlingKingAtHome(Piece piece, Location from) {
+        return piece instanceof King && from.getRow() == castlingHomeRow(piece.getColor())
+                && from.getCol() == 4;
+    }
+
+    private RookMovement castlingRookMovement(Location kingDestination) {
+        int row = kingDestination.getRow();
+        boolean kingside = kingDestination.getCol() == 6;
+        return new RookMovement(new Location(row, kingside ? 7 : 0),
+                new Location(row, kingside ? 5 : 3));
+    }
+
+    private boolean isEnPassantCapture(
+            Board board, Piece piece, Location from, Location to) {
+        if (!(piece instanceof Pawn) || !to.equals(enPassantTarget)
+                || board.getPiece(to).isPresent()) {
+            return false;
+        }
+
+        int direction = piece.getColor() == PieceColor.WHITE ? -1 : 1;
+        if (to.getRow() - from.getRow() != direction
+                || Math.abs(to.getCol() - from.getCol()) != 1) {
+            return false;
+        }
+
+        Location capturedLocation = new Location(from.getRow(), to.getCol());
+        Piece capturedPiece = board.getPiece(capturedLocation).orElse(null);
+        return capturedPiece instanceof Pawn && capturedPiece.getColor() != piece.getColor();
+    }
+
+    List<Location> getPseudoLegalDestinations(
+            Board board, Piece piece, Location from) {
+        List<Location> destinations = new ArrayList<>(
+                piece.getPseudoLegalDestinations(board, from));
+        if (enPassantTarget != null && isEnPassantCapture(board, piece, from, enPassantTarget)) {
+            destinations.add(enPassantTarget);
+        }
+        if (isCastlingKingAtHome(piece, from)) {
+            addCastlingDestination(board, piece, from, true, destinations);
+            addCastlingDestination(board, piece, from, false, destinations);
+        }
+        return destinations;
+    }
+
+    private void addCastlingDestination(Board board, Piece king, Location from,
+                                        boolean kingside, List<Location> destinations) {
+        if (!hasCastlingRight(king.getColor(), kingside)) {
+            return;
+        }
+
+        Location to = new Location(from.getRow(), kingside ? 6 : 2);
+        RookMovement rookMovement = castlingRookMovement(to);
+        Piece rook = board.getPiece(rookMovement.getFrom()).orElse(null);
+        if (!(rook instanceof Rook) || rook.getColor() != king.getColor()) {
+            return;
+        }
+
+        int firstCol = kingside ? 5 : 1;
+        int lastCol = kingside ? 6 : 3;
+        for (int col = firstCol; col <= lastCol; col++) {
+            if (board.getPiece(new Location(from.getRow(), col)).isPresent()) {
+                return;
+            }
+        }
+        destinations.add(to);
+    }
+
+    List<Move> createCandidates(
+            Board board, Location from, Location to) {
+
+        Piece piece = board.getPiece(from).orElseThrow();
+
+        if (!Move.requiresPromotion(piece, to)) {
+            return List.of(createMove(board, from, to));
+        }
+
+        return List.of(
+                createMove(board, from, to, PieceType.QUEEN),
+                createMove(board, from, to, PieceType.ROOK),
+                createMove(board, from, to, PieceType.BISHOP),
+                createMove(board, from, to, PieceType.KNIGHT));
     }
 
     public boolean hasLegalMove(Board board, PieceColor color) {
@@ -154,41 +329,39 @@ public class GameState {
                 Location from = new Location(row, col);
                 Piece piece = pieces[row][col];
 
-                // Skip empty squares and pieces belonging to the other player
                 if (piece == null || piece.getColor() != color) {
                     continue;
                 }
 
-                // Generate pseudo-legal destinations for this piece
                 List<Location> destinations =
-                        piece.getPseudoLegalDestinations(board, from);
+                        getPseudoLegalDestinations(board, piece, from);
 
                 for (Location to : destinations) {
-                    // Create a candidate move
-                    Piece capturedPiece = board.getPiece(to).orElse(null);
+                    for (Move candidate :
+                            createCandidates(board, from, to)) {
 
-                    Move candidate = new Move(
-                            from,
-                            to,
-                            piece,
-                            capturedPiece,
-                            null,
-                            MoveType.NORMAL
-                    );
-
-                    // Return immediately when a legal move is found
-                    if (!leavesKingAttacked(board, color, candidate)) {
-                        return true;
+                        if (isLegalCandidate(board, color, candidate)) {
+                            return true;
+                        }
                     }
                 }
             }
         }
 
-        // No legal moves were found
         return false;
     }
 
     public void evaluatePosition(Board board) {
+        if (isGameOver()) {
+            return;
+        }
+        updatePositionStatus(board);
+        if (isGameOver()) {
+            clock.pause();
+        }
+    }
+
+    private void updatePositionStatus(Board board) {
         // Check whether the active player's king is attacked
         boolean inCheck = board.isKingAttacked(activeColor);
 
@@ -203,11 +376,15 @@ public class GameState {
             status = Status.IN_PROGRESS;
         }
     }
-  
+
     public MoveResult makeMove(Board board, Location from, Location to) {
-        if (status == Status.COMPLETE
-                || status == Status.CHECKMATE
-                || status == Status.STALEMATE) {
+        return makeMove(board, from, to, null);
+    }
+
+    public MoveResult makeMove(
+            Board board, Location from, Location to,
+            PieceType promotion) {
+        if (isGameOver() || checkTimeout(board)) {
             return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 
@@ -220,17 +397,31 @@ public class GameState {
             return new MoveResult(MoveResult.Status.NOT_YOUR_PIECE, null);
         }
 
-        List<Location> legalDestinations = movedPiece.get().getPseudoLegalDestinations(board, from);
+        List<Location> legalDestinations =
+                getPseudoLegalDestinations(board, movedPiece.get(), from);
 
         if (!legalDestinations.contains(to)) {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 
-        Move move = createMove(board, from, to);
+        boolean requiresPromotion =
+                Move.requiresPromotion(movedPiece.get(), to);
+
+        if (requiresPromotion == (promotion == null)
+                || promotion == PieceType.KING
+                || promotion == PieceType.PAWN) {
+            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        }
+
+        Move move = createMove(board, from, to, promotion);
 
         List<Move> candidates = List.of(move);
         if (!filterLegal(board, activeColor, candidates).contains(move)) {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        }
+
+        if (checkTimeout(board)) {
+            return new MoveResult(MoveResult.Status.GAME_OVER, null);
         }
 
         board.applyMove(move);
@@ -248,17 +439,45 @@ public class GameState {
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
 
+        updateCastlingRights(move);
         updateCountersAndEnPassant(move);
 
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;
 
-        clock.switchTurn();
+        updatePositionStatus(board);
 
-        evaluatePosition(board);
+        clock.finishMove(isGameOver());
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    private void updateCastlingRights(Move move) {
+        Piece piece = move.getMovedPiece();
+        if (piece instanceof King) {
+            kingsideCastlingRights.remove(piece.getColor());
+            queensideCastlingRights.remove(piece.getColor());
+        }
+        revokeRookCastlingRight(piece, move.getFrom());
+        move.getCapturedPiece().ifPresent(
+                captured -> revokeRookCastlingRight(captured, move.getTo()));
+    }
+
+    private void revokeRookCastlingRight(Piece piece, Location location) {
+        if (!(piece instanceof Rook) || location.getRow() != castlingHomeRow(piece.getColor())) {
+            return;
+        }
+
+        if (location.getCol() == 7) {
+            kingsideCastlingRights.remove(piece.getColor());
+        } else if (location.getCol() == 0) {
+            queensideCastlingRights.remove(piece.getColor());
+        }
+    }
+
+    private int castlingHomeRow(PieceColor color) {
+        return color == PieceColor.WHITE ? 7 : 0;
     }
 
     void updateCountersAndEnPassant(Move move) {
@@ -287,10 +506,12 @@ public class GameState {
         }
     }
 
-    public List<Location> getLegalDestinations(Board board, Location from) {
+    public List<Location> getLegalDestinations(
+            Board board, Location from) {
+
         ArrayList<Location> legalDestinations = new ArrayList<>();
 
-        if (board.getPiece(from).isEmpty()) {
+        if (isGameOver() || board.getPiece(from).isEmpty()) {
             return legalDestinations;
         }
 
@@ -300,17 +521,22 @@ public class GameState {
             return legalDestinations;
         }
 
-        List<Location> pseudoLegalDestinations = piece.getPseudoLegalDestinations(board, from);
+        List<Location> pseudoLegalDestinations =
+                getPseudoLegalDestinations(board, piece, from);
+
         List<Move> candidates = new ArrayList<>();
 
         for (Location to : pseudoLegalDestinations) {
-            Move move = createMove(board, from, to);
-            candidates.add(move);
+            candidates.addAll(createCandidates(board, from, to));
         }
 
-        List<Move> filteredMoves = filterLegal(board, activeColor, candidates);
+        List<Move> filteredMoves =
+                filterLegal(board, activeColor, candidates);
+
         for (Move move : filteredMoves) {
-            legalDestinations.add(move.getTo());
+            if (!legalDestinations.contains(move.getTo())) {
+                legalDestinations.add(move.getTo());
+            }
         }
 
         return legalDestinations;

@@ -6,6 +6,12 @@ import domain.piece.King;
 import domain.piece.Pawn;
 import domain.piece.Piece;
 import domain.piece.PieceType;
+import domain.piece.PieceColor;
+
+import domain.piece.Queen;
+import domain.piece.Rook;
+import domain.piece.Bishop;
+import domain.piece.Knight;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -49,19 +55,33 @@ public final class Move {
         this.rookMovement = rookMovement;
         this.capturedLocation = capturedLocation;
 
-        validatePromotion(movedPiece, promotion);
+        validatePromotion(movedPiece, to, promotion);
         validateSpecialMove(moveType, movedPiece, capturedPiece, promotion);
     }
 
-    private static void validatePromotion(Piece movedPiece, PieceType promotion) {
+    private static void validatePromotion(
+            Piece movedPiece, Location to, PieceType promotion) {
+
         if (promotion == null) {
+            if (requiresPromotion(movedPiece, to)) {
+                throw new IllegalArgumentException(
+                        "Pawn must promote on its final rank");
+            }
+
             return;
         }
+
         if (!(movedPiece instanceof Pawn)) {
             throw new IllegalArgumentException("Only pawns can promote");
         }
+
         if (promotion == PieceType.KING || promotion == PieceType.PAWN) {
             throw new IllegalArgumentException("Invalid promotion piece");
+        }
+
+        if (!requiresPromotion(movedPiece, to)) {
+            throw new IllegalArgumentException(
+                    "Promotion requires the final rank");
         }
     }
 
@@ -108,6 +128,34 @@ public final class Move {
 
     public Piece getMovedPiece() {
         return movedPiece;
+    }
+
+    public Piece getResultingPiece() {
+        if (promotion == null) {
+            return movedPiece;
+        }
+
+        switch (promotion) {
+            case QUEEN:
+                return new Queen(movedPiece.getColor());
+            case ROOK:
+                return new Rook(movedPiece.getColor());
+            case BISHOP:
+                return new Bishop(movedPiece.getColor());
+            case KNIGHT:
+                return new Knight(movedPiece.getColor());
+            default:
+                throw new IllegalArgumentException(
+                        "Invalid promotion piece");
+        }
+    }
+
+    public static boolean requiresPromotion(
+            Piece piece, Location to) {
+
+        return piece instanceof Pawn
+                && to.getRow() ==
+                (piece.getColor() == PieceColor.WHITE ? 0 : 7);
     }
 
     public MoveType getMoveType() {

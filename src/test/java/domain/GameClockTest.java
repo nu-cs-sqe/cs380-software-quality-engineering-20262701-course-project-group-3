@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -828,6 +830,191 @@ public class GameClockTest {
     void constructor_NullTimeSource_ThrowsNullPointerException() {
         assertThrows(NullPointerException.class,
                 () -> new GameClock(3, null));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 59999999999, false", "WHITE, 60000000000, true",
+        "WHITE, 60000000001, true", "WHITE, 90000000000, true",
+        "BLACK, 59999999999, false", "BLACK, 60000000000, true",
+        "BLACK, 60000000001, true", "BLACK, 90000000000, true"})
+    void checkpoint_ActiveDeadline_StopsOnlyAtZero(PieceColor active,
+                                                  long elapsed, boolean expired) {
+        long start = 7_000_000_000L;
+        long sample = start + elapsed;
+        LongSupplier source = expired
+                ? strictTimeSource(start, sample)
+                : strictTimeSource(start, sample, sample, sample + 1L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+
+        assertEquals(expired, clock.checkpoint());
+        long remaining = expired ? 0L : 1L;
+        assertRemaining(clock, active == PieceColor.WHITE ? remaining : 60L,
+                active == PieceColor.BLACK ? remaining : 60L);
+        if (expired) {
+            assertTrue(clock.checkpoint());
+        } else {
+            assertEquals(0L, clock.getRemainingSeconds(active));
+        }
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, WHITE, false, 0, -1, false", "1, WHITE, false, 0, 60, false",
+        "1, BLACK, false, 0, 60, false", "1, WHITE, true, 2000000000, 58, false",
+        "1, BLACK, true, 2000000000, 58, false", "1, WHITE, true, 60000000000, 0, true",
+        "1, BLACK, true, 60000000000, 0, true"})
+    void checkpoint_InactiveClock_UsesStoredTimeWithoutSampling(int minutes,
+            PieceColor active, boolean paused, long elapsed, long remaining, boolean expired) {
+        long start = 7_000_000_000L;
+        LongSupplier source = paused
+                ? strictTimeSource(start, start + elapsed) : strictTimeSource();
+        GameClock clock = new GameClock(minutes, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        if (paused) {
+            clock.start();
+            clock.pause();
+        }
+        long other = minutes == 0 ? -1L : 60L;
+
+        assertEquals(expired, clock.checkpoint());
+        assertEquals(expired, clock.checkpoint());
+        assertRemaining(clock, active == PieceColor.WHITE ? remaining : other,
+                active == PieceColor.BLACK ? remaining : other);
+        EasyMock.verify(source);
+    }
+
+    @Test
+    void checkpoint_LargeDurationAndNanoTimeWrap_PreservesElapsedTime() {
+        long start = Long.MAX_VALUE - 499_999_999L;
+        long sample = Long.MIN_VALUE + 500_000_000L;
+        LongSupplier source = strictTimeSource(start, sample, sample);
+        GameClock clock = new GameClock(Integer.MAX_VALUE, source);
+        long seconds = Integer.MAX_VALUE * 60L;
+        clock.start();
+
+        assertFalse(clock.checkpoint());
+        assertRemaining(clock, seconds - 1L, seconds);
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void finishMove_InTimeCheckpoint_UsesAcceptedTimestamp(PieceColor active) {
+        long start = 7_000_000_000L;
+        long accepted = start + 59_999_999_999L;
+        LongSupplier source = strictTimeSource(start, accepted, accepted + 3_000_000_000L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(false);
+
+        assertRemaining(clock, active == PieceColor.WHITE ? 1L : 57L,
+                active == PieceColor.BLACK ? 1L : 57L);
+        EasyMock.verify(source);
+    }
+
+    @Test
+    void finishMove_RepeatedFractionalCheckpoints_PreserveExactDebits() {
+        long start = 7_000_000_000L;
+        LongSupplier source = strictTimeSource(start, start + 400_000_000L,
+                start + 900_000_000L, start + 900_000_000L,
+                start + 1_400_000_000L, start + 1_500_000_000L,
+                start + 1_500_000_000L, start + 2_400_000_000L,
+                start + 2_500_000_000L);
+        GameClock clock = new GameClock(1, source);
+        clock.start();
+        assertFalse(clock.checkpoint());
+        assertFalse(clock.checkpoint());
+        assertRemaining(clock, 60L, 60L);
+        clock.finishMove(false);
+        assertFalse(clock.checkpoint());
+        clock.finishMove(false);
+        assertFalse(clock.checkpoint());
+
+        assertRemaining(clock, 59L, 60L);
+        assertEquals(59L, clock.getRemainingSeconds(PieceColor.WHITE));
+        assertEquals(58L, clock.getRemainingSeconds(PieceColor.WHITE));
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void finishMove_TerminalCheckpoint_FreezesBothClocks(PieceColor active) {
+        long start = 7_000_000_000L;
+        LongSupplier source = strictTimeSource(start, start + 7_250_000_000L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(true);
+
+        assertRemaining(clock, active == PieceColor.WHITE ? 53L : 60L,
+                active == PieceColor.BLACK ? 53L : 60L);
+        assertFalse(clock.checkpoint());
+        clock.pause();
+        assertRemaining(clock, active == PieceColor.WHITE ? 53L : 60L,
+                active == PieceColor.BLACK ? 53L : 60L);
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, false", "1, false", "1, true"})
+    void finishMove_NonRunningClock_DoesNotSampleOrResume(int minutes, boolean paused) {
+        long start = 7_000_000_000L;
+        long resume = start + 20_000_000_000L;
+        LongSupplier source;
+        if (minutes == 0) {
+            source = strictTimeSource();
+        } else if (paused) {
+            source = strictTimeSource(start, start + 2_000_000_000L,
+                    resume, resume + 3_000_000_000L);
+        } else {
+            source = strictTimeSource(resume, resume + 3_000_000_000L);
+        }
+        GameClock clock = new GameClock(minutes, source);
+        if (paused) {
+            clock.start();
+            clock.pause();
+        }
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(false);
+
+        if (minutes == 0) {
+            clock.start();
+            assertFalse(clock.checkpoint());
+            clock.finishMove(true);
+            assertRemaining(clock, -1L, -1L);
+        } else {
+            long white = paused ? 58L : 60L;
+            assertRemaining(clock, white, 60L);
+            assertFalse(clock.checkpoint());
+            clock.start();
+            assertRemaining(clock, white, 57L);
+        }
+        EasyMock.verify(source);
+    }
+
+    private LongSupplier strictTimeSource(long... timestamps) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        for (long timestamp : timestamps) {
+            EasyMock.expect(source.getAsLong()).andReturn(timestamp);
+        }
+        EasyMock.replay(source);
+        return source;
     }
 
     private LongSupplier mockTimeSource(long initialNanos) {

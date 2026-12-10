@@ -4,5 +4,6 @@ public enum Status {
     IN_PROGRESS,
     CHECKMATE,
     STALEMATE,
-    COMPLETE;
+    COMPLETE,
+    TIMEOUT;
 }

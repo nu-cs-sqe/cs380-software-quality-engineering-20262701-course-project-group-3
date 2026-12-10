@@ -95,6 +95,28 @@ public final class GameClock {
         running = false;
     }
 
+    /**
+     * Accounts for elapsed time at one instant and stops an expired active clock.
+     * Returns true if the active timed player has no time remaining.
+     */
+    public boolean checkpoint() {
+        if (!isTimed()) {
+            return false;
+        }
+
+        if (running) {
+            long now = nanoTimeSource.getAsLong();
+            commitElapsedTime(now);
+            startedAtNanos = now;
+        }
+
+        if (getRemainingNanos(activeColor).signum() == 0) {
+            running = false;
+            return true;
+        }
+        return false;
+    }
+
     public void switchTurn() {
         if (!isTimed()) {
             return;
@@ -106,6 +128,24 @@ public final class GameClock {
             startedAtNanos = now;
         }
 
+        advanceActiveColor();
+    }
+
+    /**
+     * Completes an accepted move without resampling the clock. The caller must
+     * have obtained a non-expired checkpoint immediately before committing the move.
+     */
+    public void finishMove(boolean terminal) {
+        if (!isTimed()) {
+            return;
+        }
+        advanceActiveColor();
+        if (terminal) {
+            running = false;
+        }
+    }
+
+    private void advanceActiveColor() {
         activeColor = activeColor == PieceColor.WHITE
                 ? PieceColor.BLACK
                 : PieceColor.WHITE;

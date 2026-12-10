@@ -1,7 +1,7 @@
 # BVA Analysis for Move
 # Author: Sebastian Pacheco
 
-**Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible states. Actual move execution, castling, en passant, and promotion mechanics will be implemented in later features.
+**Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible states. See the Task 16 section below for promotion-rank validation and resulting-piece semantics. Actual board execution is covered in Board.md; castling and en passant execution remain separate features.
 
 ### Method under test: `MoveType.values()`
 
@@ -106,3 +106,50 @@
 |------------------------|---------------------------------------------------------|----------------------------------|--------------------|
 | TC37: Identical fields | Construct two normal moves with identical fields        | Hash Codes asserted as equal     | :white_check_mark: |
 | TC38: Identical fields | Construct two moves, differing in From and To locations | Hash Codes asserted as not equal | :white_check_mark: |
+
+# Sebastian Pacheco
+
+**Task:** Task 16: Pawn Promotion (#82)
+
+**Scope:** Promotion metadata, rank boundaries, resulting piece, and notation. Existing TC09, TC10, TC11, TC17 and TC19 cover disallowed mover/target/special-move combinations.
+
+**Equivalence partitions:** White/Black; final rank (0/7), adjacent nonfinal rank (1/6), opposite back rank (7/0); choice in {QUEEN, ROOK, BISHOP, KNIGHT}, null, PAWN, KING; pawn/non-pawn; quiet/capture. The Move constructor checks promotion invariants, not general movement geometry.
+
+### Method under test: `Move(...)`
+
+| Test case                                      | System under test                        | Expected output                     | Implemented?       |
+|------------------------------------------------|------------------------------------------|-------------------------------------|--------------------|
+| TC39: White adjacent nonfinal rank with choice | White pawn e6-e7=Q (row 1)               | IllegalArgumentException            | :white_check_mark: |
+| TC40: Black adjacent nonfinal rank with choice | Black pawn e3-e2=Q (row 6)               | IllegalArgumentException            | :white_check_mark: |
+| TC41: White opposite back rank                 | White pawn e2-e1=Q (row 7)               | IllegalArgumentException            | :white_check_mark: |
+| TC42: Black opposite back rank                 | Black pawn e7-e8=Q (row 0)               | IllegalArgumentException            | :white_check_mark: |
+| TC43: White final rank without choice          | White pawn e7-e8, promotion null         | IllegalArgumentException            | :white_check_mark: |
+| TC44: Black final rank without choice          | Black pawn e2-e1, promotion null         | IllegalArgumentException            | :white_check_mark: |
+| TC45: Adjacent ranks without choice            | White e6-e7; Black e3-e2; null promotion | Both ordinary Move objects accepted | :white_check_mark: |
+| TC46: Non-pawn on final rank                   | White rook e7-e8, promotion null         | Accepted; promotion remains empty   | :white_check_mark: |
+
+### Method under test: `getResultingPiece()` (proposed)
+
+| Test case                          | System under test                                      | Expected output                                                               | Implemented?        |
+|------------------------------------|--------------------------------------------------------|-------------------------------------------------------------------------------|---------------------|
+| TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :white_check_mark:  |
+| TC48: Promotion piece construction | Valid promotion for each of four types and both colors | Correct concrete class and original color; getMovedPiece() still returns pawn | :white_check_mark:  |
+
+### Method under test: `toAlgebraicNotation()`
+
+| Test case                              | System under test                  | Expected output     | Implemented?        |
+|----------------------------------------|------------------------------------|---------------------|---------------------|
+| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark:  |
+| TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark:  |
+| TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark:  |
+
+## Task 18: Castling (#84)
+
+**BVA / equivalence partitions:** Kingside versus queenside notation for both colors; equal and unequal rook metadata. Existing constructor validation for king, capture and promotion remains unchanged; Board validates required rook metadata and geometry on application.
+
+### Methods under test: `toAlgebraicNotation()`, `equals()`, `hashCode()`
+
+| Test case                                  | System under test                                                                                                                                         | Expected output                                                                                      | Implemented?        |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------|
+| TC52: Castling notation                    | Construct valid CASTLE metadata for all four color/side combinations                                                                                      | Kingside O-O; queenside O-O-O; notation independent of color                                         | :white_check_mark:  |
+| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark:  |
