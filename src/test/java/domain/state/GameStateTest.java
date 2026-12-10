@@ -5127,4 +5127,20 @@ class GameStateTest {
         assertEquals(Optional.of(BLACK), gameState.getResignedColor());
         assertTrue(gameState.isGameOver());
     }
+
+    @Test
+    void resignTC143_NonActivePlayerResigns_ActivePlayerWins() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.RESIGNED, result.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(WHITE), gameState.getWinner());
+        assertEquals(Optional.of(BLACK), gameState.getResignedColor());
+
+        // Resigning does not change whose turn it is.
+        assertEquals("Alice", gameState.getActivePlayerName());
+    }
 }
