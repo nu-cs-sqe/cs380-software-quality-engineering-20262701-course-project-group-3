@@ -1,13 +1,16 @@
 # BVA Analysis for Move
+
 # Author: Sebastian Pacheco, Larry Ling
 
-**Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible states. See the Task 16 section below for promotion-rank validation and resulting-piece semantics. Actual board execution is covered in Board.md; castling and en passant execution remain separate features.
+**Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible
+states. See the Task 16 section below for promotion-rank validation and resulting-piece semantics. Actual board
+execution is covered in Board.md; castling and en passant execution remain separate features.
 
 ### Method under test: `MoveType.values()`
 
-|                              | System under test           | Expected output                             | Implemented?        |
-|------------------------------|-----------------------------|---------------------------------------------|---------------------|
-| TC01: Supported move types   | Call: `MoveType.values()`   | Contains `NORMAL`, `CASTLE`, `EN_PASSANT`   | :white_check_mark:  |
+|                            | System under test         | Expected output                           | Implemented?       |
+|----------------------------|---------------------------|-------------------------------------------|--------------------|
+| TC01: Supported move types | Call: `MoveType.values()` | Contains `NORMAL`, `CASTLE`, `EN_PASSANT` | :white_check_mark: |
 
 ### Method under test: `Move(...)` and `getMoveType()`
 
@@ -26,13 +29,13 @@
 
 ### Method under test: `getPromotion()`
 
-|                       | System under test                                   | Expected output                                 | Implemented?       |
-|-----------------------|-----------------------------------------------------|-------------------------------------------------|--------------------|
-| TC07: No promotion    | Normal move without promotion; call `promotion()`   | Returns `Optional.empty()`                      | :white_check_mark: |
-| TC08: Valid promotion | Pawn move promoting to Queen; call `promotion()`    | Returns `Optional` containing `PieceType.QUEEN` | :white_check_mark: |
-
+|                       | System under test                                 | Expected output                                 | Implemented?       |
+|-----------------------|---------------------------------------------------|-------------------------------------------------|--------------------|
+| TC07: No promotion    | Normal move without promotion; call `promotion()` | Returns `Optional.empty()`                      | :white_check_mark: |
+| TC08: Valid promotion | Pawn move promoting to Queen; call `promotion()`  | Returns `Optional` containing `PieceType.QUEEN` | :white_check_mark: |
 
 ### Method under test: `Move(...)`
+
 |                                      | System under test                                         | Expected output                   | Implemented?       |
 |--------------------------------------|-----------------------------------------------------------|-----------------------------------|--------------------|
 | TC09: Invalid piece promotion        | Construct a King move with promotion to Queen             | Throws `IllegalArgumentException` | :white_check_mark: |
@@ -52,28 +55,27 @@
 
 ### Method under test: `getRookMovement()`
 
-|                               | System under test                                              | Expected output                        | Implemented?       |
-|-------------------------------|----------------------------------------------------------------|----------------------------------------|--------------------|
-| TC20: Castling Rook movement  | Construct a castling move; call `getRookMovement()`            | Returns the Rook's from/to locations   | :white_check_mark: |
+|                              | System under test                                   | Expected output                      | Implemented?       |
+|------------------------------|-----------------------------------------------------|--------------------------------------|--------------------|
+| TC20: Castling Rook movement | Construct a castling move; call `getRookMovement()` | Returns the Rook's from/to locations | :white_check_mark: |
 
 ### Method under test: `getCapturedLocation()`
 
-|                                    | System under test                                              | Expected output                              | Implemented?       |
-|------------------------------------|----------------------------------------------------------------|----------------------------------------------|--------------------|
-| TC21: En passant captured location | Construct an en passant move; call `getCapturedLocation()`     | Returns the captured Pawn's actual location  | :white_check_mark: |
+|                                    | System under test                                          | Expected output                             | Implemented?       |
+|------------------------------------|------------------------------------------------------------|---------------------------------------------|--------------------|
+| TC21: En passant captured location | Construct an en passant move; call `getCapturedLocation()` | Returns the captured Pawn's actual location | :white_check_mark: |
 
 ### Method under test: `getFrom()`
 
-|                           | System under test                                           | Expected output                   | Implemented?       |
-|---------------------------|-------------------------------------------------------------|-----------------------------------|--------------------|
-| TC21: Valid From Location | Construct a move with valid from location; call `getFrom()` | Return Move's from location       | :white_check_mark: |
-
+|                           | System under test                                           | Expected output             | Implemented?       |
+|---------------------------|-------------------------------------------------------------|-----------------------------|--------------------|
+| TC21: Valid From Location | Construct a move with valid from location; call `getFrom()` | Return Move's from location | :white_check_mark: |
 
 ### Method under test: `getTo()`
 
-|                         | System under test                                       | Expected output                   | Implemented?       |
-|-------------------------|---------------------------------------------------------|-----------------------------------|--------------------|
-| TC23: Valid To Location | Construct a move with valid to location; call `getTo()` | Return Move's to location         | :white_check_mark: |
+|                         | System under test                                       | Expected output           | Implemented?       |
+|-------------------------|---------------------------------------------------------|---------------------------|--------------------|
+| TC23: Valid To Location | Construct a move with valid to location; call `getTo()` | Return Move's to location | :white_check_mark: |
 
 ### Method under test: `getMovedPiece()`
 
@@ -97,11 +99,13 @@
 | TC35: Two different Normal Moves | Construct two moves, differing in From and To locations | Moves asserted as not equal | :white_check_mark: |
 
 ### Method under test: `toString()`
+
 |                   | System under test     | Expected output                   | Implemented?       |
 |-------------------|-----------------------|-----------------------------------|--------------------|
 | TC36: Null Fields | Construct normal move | Prints correctly formatted string | :white_check_mark: |
 
 ### Method under test: `hashCode()`
+
 |                        | System under test                                       | Expected output                  | Implemented?       |
 |------------------------|---------------------------------------------------------|----------------------------------|--------------------|
 | TC37: Identical fields | Construct two normal moves with identical fields        | Hash Codes asserted as equal     | :white_check_mark: |
@@ -111,9 +115,12 @@
 
 **Task:** Task 16: Pawn Promotion (#82)
 
-**Scope:** Promotion metadata, rank boundaries, resulting piece, and notation. Existing TC09, TC10, TC11, TC17 and TC19 cover disallowed mover/target/special-move combinations.
+**Scope:** Promotion metadata, rank boundaries, resulting piece, and notation. Existing TC09, TC10, TC11, TC17 and TC19
+cover disallowed mover/target/special-move combinations.
 
-**Equivalence partitions:** White/Black; final rank (0/7), adjacent nonfinal rank (1/6), opposite back rank (7/0); choice in {QUEEN, ROOK, BISHOP, KNIGHT}, null, PAWN, KING; pawn/non-pawn; quiet/capture. The Move constructor checks promotion invariants, not general movement geometry.
+**Equivalence partitions:** White/Black; final rank (0/7), adjacent nonfinal rank (1/6), opposite back rank (7/0);
+choice in {QUEEN, ROOK, BISHOP, KNIGHT}, null, PAWN, KING; pawn/non-pawn; quiet/capture. The Move constructor checks
+promotion invariants, not general movement geometry.
 
 ### Method under test: `Move(...)`
 
@@ -130,26 +137,28 @@
 
 ### Method under test: `getResultingPiece()` (proposed)
 
-| Test case                          | System under test                                      | Expected output                                                               | Implemented?        |
-|------------------------------------|--------------------------------------------------------|-------------------------------------------------------------------------------|---------------------|
-| TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :white_check_mark:  |
-| TC48: Promotion piece construction | Valid promotion for each of four types and both colors | Correct concrete class and original color; getMovedPiece() still returns pawn | :white_check_mark:  |
+| Test case                          | System under test                                      | Expected output                                                               | Implemented?       |
+|------------------------------------|--------------------------------------------------------|-------------------------------------------------------------------------------|--------------------|
+| TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :white_check_mark: |
+| TC48: Promotion piece construction | Valid promotion for each of four types and both colors | Correct concrete class and original color; getMovedPiece() still returns pawn | :white_check_mark: |
 
 ### Method under test: `toAlgebraicNotation()`
 
-| Test case                              | System under test                  | Expected output     | Implemented?        |
-|----------------------------------------|------------------------------------|---------------------|---------------------|
-| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark:  |
-| TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark:  |
-| TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark:  |
+| Test case                              | System under test                  | Expected output     | Implemented?       |
+|----------------------------------------|------------------------------------|---------------------|--------------------|
+| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark: |
+| TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark: |
+| TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark: |
 
 ## Task 18: Castling (#84)
 
-**BVA / equivalence partitions:** Kingside versus queenside notation for both colors; equal and unequal rook metadata. Existing constructor validation for king, capture and promotion remains unchanged; Board validates required rook metadata and geometry on application.
+**BVA / equivalence partitions:** Kingside versus queenside notation for both colors; equal and unequal rook metadata.
+Existing constructor validation for king, capture and promotion remains unchanged; Board validates required rook
+metadata and geometry on application.
 
 ### Methods under test: `toAlgebraicNotation()`, `equals()`, `hashCode()`
 
-| Test case                                  | System under test                                                                                                                                         | Expected output                                                                                      | Implemented?        |
-|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|---------------------|
-| TC52: Castling notation                    | Construct valid CASTLE metadata for all four color/side combinations                                                                                      | Kingside O-O; queenside O-O-O; notation independent of color                                         | :white_check_mark:  |
-| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark:  |
+| Test case                                  | System under test                                                                                                                                         | Expected output                                                                                      | Implemented?       |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|--------------------|
+| TC52: Castling notation                    | Construct valid CASTLE metadata for all four color/side combinations                                                                                      | Kingside O-O; queenside O-O-O; notation independent of color                                         | :white_check_mark: |
+| TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark: |

@@ -1,4 +1,5 @@
 # BVA Analysis for Board
+
 **Author**: Raymond Gu, Larry Ling
 
 **Scope:** The `Board` class stores chess pieces in an 8×8 grid. It is responsible for initializing the standard
