@@ -205,3 +205,62 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC42: Checkmated game rejects move without touching clock               | As previous case but set `Status.CHECKMATE`                                                                                                       | `GAME_OVER`; status unchanged; Alice active; history empty; pair `(178, 180)` unchanged; no supplier call during rejection. | :white_check_mark:        |
 | TC43: Stalemated game rejects move without touching clock               | As TC41 but set `Status.STALEMATE`                                                                                                                | `GAME_OVER`; status unchanged; Alice active; history empty; pair `(178, 180)` unchanged; no supplier call during rejection. | :white_check_mark:        |
 | TC44: Switch occurs only after board application and history recording  | Use EasyMock supplier using `andAnswer()` that inspects state during the switch read; start; W 2 s; play e2-e4; arm observer only for `makeMove`  | One supplier read during successful move; at that read e2 empty, e4 White pawn, history size 1, last move e2-e4; `SUCCESS`. | :white_check_mark:        |
+
+# Sebastian Pacheco
+
+**Task:** Task 16: Pawn Promotion (#82)
+
+**Scope:** Selected promotion type, generated candidates, legality, position evaluation and atomic bookkeeping. Promotion is NORMAL with a non-null choice. GameState returns ILLEGAL_MOVE for invalid/missing choices rather than propagating constructor exceptions. No default queen for user moves. Internal candidate generation may construct all four choices; locations returned to the GUI must be unique.
+
+**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. Every rejection preserves board snapshot, history, captured maps, H, F, EP, active player, game status and clock ownership; elapsed time may continue naturally. Use legal custom positions with both kings. Mock LongSupplier via EasyMock for clock tests.
+
+**BVA / equivalence partitions:** white destination rows 0 (mandatory), 1 (forbidden), 7 (wrong end); black rows 7 (mandatory), 6 (forbidden), 0 (wrong end); file 0/7 (edges), 1/6 (adjacent), middle; empty/enemy/friendly target; choice absent/valid/invalid; own king safe/attacked; active/wrong player; game in progress/terminal.
+
+### Method under test: `createMove(Board, Location, Location, PieceType)` (proposed)
+
+| Test case                      | System under test                           | Expected output                                             | Implemented? |
+|--------------------------------|---------------------------------------------|-------------------------------------------------------------|--------------|
+| TC45: Selected choice retained | White pawn e7, empty e8; choice KNIGHT      | NORMAL Move; original pawn; promotion KNIGHT; empty capture | :x:          |
+| TC46: Capture retained         | White pawn e7; Black rook f8; choice BISHOP | NORMAL Move; captured rook and BISHOP metadata              | :x:          |
+
+### Method under test: `getLegalDestinations(Board, Location)`, `hasLegalMove(Board, PieceColor)`, `leavesKingAttacked(...)`
+
+| Test case                                | System under test                                                           | Expected output                                                       | Implemented? |
+|------------------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------|--------------|
+| TC47: White forward/capture destinations | White pawn e7, enemy rook f8, d8 empty, e8 empty, kings safe                | Exactly e8 and f8, each once; no mutation                             | :x:          |
+| TC48: Black forward/capture destinations | Black to move, pawn e2, enemy rook d1, e1 empty, f1 empty                   | Exactly e1 and d1, each once; no mutation                             | :x:          |
+| TC49: Blocked/friendly destination       | White pawn e7, e8 occupied, friendly d8/f8                                  | No promotion destinations                                             | :x:          |
+| TC50: Edge destination                   | White a7 or Black h2, forward square empty, enemy on only adjacent diagonal | Only in-bounds forward and capture destinations, once each            | :x:          |
+| TC51: Pinned promotion capture           | White king e1, pawn e7; Black king a8, rook e8, knight f8; e7xf8=N          | leavesKingAttacked true; f8 excluded; board unchanged                 | :x:          |
+| TC52: Promotion blocks check             | White king h8, pawn e7; Black king a1, rook a8; e7-e8=Q                     | leavesKingAttacked false; e8 included; board unchanged                | :x:          |
+| TC53: Only legal move is promotion       | White king a1, pawn h7; Black king c2, bishop b3                            | hasLegalMove(board, WHITE) true; evaluatePosition remains IN_PROGRESS | :x:          |
+| TC54: Wrong player or empty source       | Query opposing pawn or empty square                                         | No destinations; no mutation                                          | :x:          |
+
+### Method under test: `makeMove(Board board, Location from, Location to)` and `makeMove(Board board, Location from, Location to, PieceType promotion)`
+
+| Test case                                | System under test                                                                                         | Expected output                                                                               | Implemented? |
+|------------------------------------------|-----------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|--------------|
+| TC55: White selected promotion           | White pawn e7-e8=Q; safe kings                                                                            | SUCCESS, one history entry; original pawn in Move; White queen on e8; Black active            | :x:          |
+| TC56: Other choices                      | White e7-e8=R/B/N on separate fresh boards                                                                | SUCCESS; exact chosen piece and same color                                                    | :x:          |
+| TC57: Black selected promotion           | Black to move; e2-e1=R/B/N/Q on separate fresh boards                                                     | SUCCESS; correct Black piece; White active; F increments once                                 | :x:          |
+| TC58: White capture promotion            | White e7xf8=N capturing Black rook                                                                        | SUCCESS; White captured rook count +1 only; one history entry; H=0                            | :x:          |
+| TC59: Black capture promotion            | Black e2xd1=B capturing White knight                                                                      | SUCCESS; Black captured knight count +1 only; F increments once                               | :x:          |
+| TC60: Missing choice                     | Three-argument makeMove for White e7-e8 or Black e2-e1; also explicit null                                | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC61: Invalid target type                | Valid final destination; choice KING or PAWN                                                              | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC62: Premature choice                   | White e6-e7 or Black e3-e2 with QUEEN                                                                     | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC63: Non-pawn with choice               | White rook e7-e8=Q                                                                                        | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC64: Illegal geometry or occupancy      | Promotion attempt to empty diagonal, occupied forward, friendly diagonal, wrong end, or skipped rank      | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC65: Self-check                         | Pinned e7xf8=N fixture from TC51                                                                          | ILLEGAL_MOVE; all state unchanged                                                             | :x:          |
+| TC66: Wrong player / no piece / terminal | Promotion attempt with inactive pawn, empty source, or terminal status                                    | NOT_YOUR_PIECE / NO_PIECE / GAME_OVER; all state unchanged                                    | :x:          |
+| TC67: White promotion bookkeeping        | Before promotion H>0; White e7-e8 with EP empty; or before with EP set from prior Black double step (H=0) | After H=0, F unchanged, EP empty; one history entry                                           | :x:          |
+| TC68: Black promotion bookkeeping        | Before promotion H>0 or EP set from prior White double step; Black e2-e1                                  | After H=0, F+1, EP empty; one history entry                                                   | :x:          |
+| TC69: Promotion clock switch             | Timed running clock; mock time; valid promotion                                                           | Exactly one switch-time supplier read during makeMove; mover debited; opponent starts running | :x:          |
+| TC70: Rejected promotion clock           | Timed running clock; invalid/missing choice                                                               | No switch-time read; original active clock keeps running                                      | :x:          |
+| TC71: Ordinary move regression           | Three-argument or explicit-null ordinary pawn/non-pawn move                                               | SUCCESS; normal behavior unchanged                                                            | :x:          |
+
+### Method under test: `evaluatePosition(Board)` (via `makeMove`)
+
+| Test case                      | System under test                                         | Expected output                                                   | Implemented? |
+|--------------------------------|-----------------------------------------------------------|-------------------------------------------------------------------|--------------|
+| TC72: Promotion checkmate      | White king b6, pawn c7, knight d7; Black king a8; c7-c8=Q | SUCCESS; CHECKMATE; selected queen attacks Black king             | :x:          |
+| TC73: Underpromotion stalemate | Same initial position as TC72; c7-c8=B                    | SUCCESS; STALEMATE; Black king not attacked; no Black legal moves | :x:          |
