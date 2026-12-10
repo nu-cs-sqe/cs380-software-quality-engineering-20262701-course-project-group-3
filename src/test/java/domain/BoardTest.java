@@ -1048,6 +1048,41 @@ public class BoardTest {
         assertBoardSnapshotEquals(expected, board.getSnapshot());
     }
 
+    @Test
+    void applyMove_BlackPromotionCaptureAtEdge_ReplacesCapturedPiece() {
+        Board board = new Board(false);
+
+        Location from = new Location(6, 6);
+        Location to = new Location(7, 7);
+
+        Pawn pawn = new Pawn(BLACK);
+        Bishop capturedBishop = new Bishop(WHITE);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedBishop);
+        board.setPiece(new Location(3, 3), new Knight(BLACK));
+
+        Piece[][] expected = board.getSnapshot();
+        expected[6][6] = null;
+        expected[7][7] = new Rook(BLACK);
+
+        Move move = new Move(
+                from, to, pawn, capturedBishop,
+                PieceType.ROOK, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Rook.class, promotedPiece);
+        assertEquals(BLACK, promotedPiece.getColor());
+        assertEquals(PieceType.ROOK, promotedPiece.getType());
+
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,
