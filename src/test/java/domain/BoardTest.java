@@ -978,6 +978,11 @@ public class BoardTest {
         assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
     }
 
+    @Test
+    void applyMove_WhitePawnPromotesToRook_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.ROOK, Rook.class);
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,

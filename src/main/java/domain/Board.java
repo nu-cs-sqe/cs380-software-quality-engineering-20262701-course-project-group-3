@@ -142,6 +142,8 @@ public class Board {
         switch (promotion) {
             case QUEEN:
                 return new Queen(color);
+            case ROOK:
+                return new Rook(color);
             default:
                 throw new IllegalArgumentException("Invalid promotion piece");
         }
