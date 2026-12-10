@@ -128,8 +128,8 @@
 | TC67: Exact boundary | Both colors, remaining 0 ns | checkpoint true; active 0; both frozen; one source read | :white_check_mark: |
 | TC68: Overdue boundary | Both colors, 1 ns overdue or substantially overdue | checkpoint true; active 0; no negative time; inactive unchanged | :white_check_mark: |
 | TC69: Untimed | Strict supplier with no expectations; checkpoint and completion | false; both -1; no source reads | :x: |
-| TC70: Not started or paused positive | Checkpoint before start and after positive pause; advance time | false; no supplier read; remaining unchanged | :x: |
-| TC71: Paused expired / repeated checkpoint | Pause at zero or checkpoint after flag; advance time and checkpoint again | true; no supplier read; both frozen | :x: |
+| TC70: Not started or paused positive | Checkpoint before start and after positive pause; advance time | false; no supplier read; remaining unchanged | :white_check_mark: |
+| TC71: Paused expired / repeated checkpoint | Pause at zero or checkpoint after flag; advance time and checkpoint again | true; no supplier read; both frozen | :white_check_mark: |
 | TC72: In-time completion | Running clock; final checkpoint at t; finishMove(false); later read crosses old deadline | No read during finish; exact debit; only opponent decreases from t; no retroactive expiration | :x: |
 | TC73: Fractional accounting | Repeated positive checkpoints, then finish and later return to mover | Fractional elapsed preserved; no refund or double debit | :x: |
 | TC74: Terminal completion | Both colors; positive final checkpoint; finishMove(true); advance time | Both times frozen at accepted instant; no extra source read | :x: |

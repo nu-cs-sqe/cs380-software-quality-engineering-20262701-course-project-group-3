@@ -862,6 +862,33 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, WHITE, false, 0, -1, false", "1, WHITE, false, 0, 60, false",
+        "1, BLACK, false, 0, 60, false", "1, WHITE, true, 2000000000, 58, false",
+        "1, BLACK, true, 2000000000, 58, false", "1, WHITE, true, 60000000000, 0, true",
+        "1, BLACK, true, 60000000000, 0, true"})
+    void checkpoint_InactiveClock_UsesStoredTimeWithoutSampling(int minutes,
+            PieceColor active, boolean paused, long elapsed, long remaining, boolean expired) {
+        long start = 7_000_000_000L;
+        LongSupplier source = paused
+                ? strictTimeSource(start, start + elapsed) : strictTimeSource();
+        GameClock clock = new GameClock(minutes, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        if (paused) {
+            clock.start();
+            clock.pause();
+        }
+        long other = minutes == 0 ? -1L : 60L;
+
+        assertEquals(expired, clock.checkpoint());
+        assertEquals(expired, clock.checkpoint());
+        assertRemaining(clock, active == PieceColor.WHITE ? remaining : other,
+                active == PieceColor.BLACK ? remaining : other);
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {
