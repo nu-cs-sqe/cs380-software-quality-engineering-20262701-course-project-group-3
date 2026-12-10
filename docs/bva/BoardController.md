@@ -76,8 +76,8 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC25 | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :x: |
-| TC26 | Further clicks/poll; late listener after draw | No transition events; late listener initial turn/status only | :x: |
+| TC25 | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :white_check_mark: |
+| TC26 | Further clicks/poll; late listener after draw | No transition events; late listener initial turn/status only | :white_check_mark: |
 
 <!-- End Task 20 BVA. -->
 <!-- Case IDs above remain reserved. -->
