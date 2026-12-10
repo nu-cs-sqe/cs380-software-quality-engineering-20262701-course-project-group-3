@@ -8,10 +8,13 @@ import domain.state.Status;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public class BoardController {
     private final Board board;
     private final GameState gameState;
+    private final PromotionChooser promotionChooser;
 
     private final List<GameStateListener> listeners = new ArrayList<>();
 
@@ -19,8 +22,17 @@ public class BoardController {
     private List<Location> legalDestinations = new ArrayList<>();
 
     public BoardController(Board board, GameState gameState) {
+        this(board, gameState, Optional::empty);
+    }
+
+    public BoardController(
+            Board board, GameState gameState,
+            PromotionChooser promotionChooser) {
+
         this.board = board;
         this.gameState = gameState;
+        this.promotionChooser =
+                Objects.requireNonNull(promotionChooser);
     }
 
     public void addListener(GameStateListener listener) {

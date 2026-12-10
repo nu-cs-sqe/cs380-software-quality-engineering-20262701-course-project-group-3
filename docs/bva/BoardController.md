@@ -7,7 +7,7 @@
 
 | Test case                  | System under test                                                        | Expected output                                                                       | Implemented? |
 |----------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------|--------------|
-| TC01: Ordinary move        | Select ordinary pawn and legal destination                               | Chooser not invoked; one move and notification sequence                               | :x:          |
+| TC01: Ordinary move        | Select ordinary pawn and legal destination                               | Chooser not invoked; one move and notification sequence                               | :white_check_mark:          |
 | TC02: Promotion selection  | Select promotable pawn and legal final square; chooser returns KNIGHT    | Chooser once; one promotion move; turn and history listeners each notified once       | :x:          |
 | TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry  | :x:          |
 | TC04: Invalid selection    | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                | :x:          |

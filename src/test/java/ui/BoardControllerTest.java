@@ -1,0 +1,112 @@
+package ui;
+
+import domain.Board;
+import domain.GameClock;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Knight;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.piece.PieceType;
+import domain.piece.Rook;
+import domain.state.GameState;
+import domain.state.Move;
+import domain.state.MoveType;
+import domain.state.Status;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.LongSupplier;
+
+import org.easymock.EasyMock;
+import org.junit.jupiter.api.Test;
+
+import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceColor.BLACK;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class BoardControllerTest {
+
+    private Board createPromotionBoard() {
+        Board board = new Board(false);
+
+        board.setPiece(new Location(5, 0), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+        board.setPiece(new Location(1, 4), new Pawn(WHITE));
+
+        return board;
+    }
+
+    private void expectInitialNotifications(
+            GameStateListener listener) {
+        listener.onTurnChanged("White");
+        EasyMock.expectLastCall().once();
+
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        EasyMock.expectLastCall().once();
+    }
+
+    private void expectMoveNotifications(
+            GameStateListener listener,
+            GameState gameState, Move move) {
+
+        listener.onTurnChanged("Black");
+        EasyMock.expectLastCall().once();
+
+        listener.onMoveMade(
+                List.of(move),
+                gameState.getPiecesCapturedByWhitePlayer(),
+                gameState.getPiecesCapturedByBlackPlayer());
+
+        EasyMock.expectLastCall().once();
+    }
+
+    @Test
+    void handleSquareClick_OrdinaryMove_DoesNotInvokeChooser() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameStateListener listener =
+                EasyMock.strictMock(GameStateListener.class);
+
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+
+        Move expected = new Move(
+                from, to, new Pawn(WHITE),
+                null, null, MoveType.NORMAL);
+
+        expectInitialNotifications(listener);
+        expectMoveNotifications(listener, gameState, expected);
+
+        EasyMock.replay(chooser, listener);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        controller.addListener(listener);
+
+        controller.handleSquareClick(from);
+
+        assertTrue(controller.getLegalDestinations().contains(to));
+        assertTrue(gameState.getMoveHistory().isEmpty());
+
+        controller.handleSquareClick(to);
+
+        assertTrue(board.getPiece(from).isEmpty());
+        assertEquals(new Pawn(WHITE),
+                board.getPiece(to).orElseThrow());
+
+        assertEquals(List.of(expected), gameState.getMoveHistory());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+
+        EasyMock.verify(chooser, listener);
+    }
+}
