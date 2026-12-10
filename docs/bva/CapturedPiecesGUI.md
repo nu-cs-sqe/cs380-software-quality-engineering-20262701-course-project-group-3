@@ -21,9 +21,9 @@ normal, en passant, promotion capture and captured promoted piece; live/terminal
 
 | Test case                             | System under test                                                         | Expected output                                                                    | Implemented? |
 |---------------------------------------|---------------------------------------------------------------------------|------------------------------------------------------------------------------------|--------------|
-| TC03: Ordinary captures by both sides | Real moves with repeated captures of one type and mixed types             | Correct opponent sprites and quantities in both panels; history synchronized       | :x:          |
-| TC04: Special captures                | White/Black en passant; promotion capture; capture of a promoted piece    | Correct captured pawn, original captured type and actual promoted type displayed   | :x:          |
-| TC05: Noncapture and terminal display | Quiet move, castling, quiet promotion, rejected move and terminal capture | No false icons; prior captures and history retained; final capture remains visible | :x:          |
+| TC03: Ordinary captures by both sides | Real moves with repeated captures of one type and mixed types             | Correct opponent sprites and quantities in both panels; history synchronized       | :white_check_mark:          |
+| TC04: Special captures                | White/Black en passant; promotion capture; capture of a promoted piece    | Correct captured pawn, original captured type and actual promoted type displayed   | :white_check_mark:          |
+| TC05: Noncapture and terminal display | Quiet move, castling, quiet promotion, rejected move and terminal capture | No false icons; prior captures and history retained; final capture remains visible | :white_check_mark:          |
 
 ### Manual GUI verification
 
