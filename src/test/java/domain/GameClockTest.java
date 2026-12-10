@@ -947,6 +947,29 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void finishMove_TerminalCheckpoint_FreezesBothClocks(PieceColor active) {
+        long start = 7_000_000_000L;
+        LongSupplier source = strictTimeSource(start, start + 7_250_000_000L);
+        GameClock clock = new GameClock(1, source);
+        if (active == PieceColor.BLACK) {
+            clock.switchTurn();
+        }
+        clock.start();
+        assertFalse(clock.checkpoint());
+
+        clock.finishMove(true);
+
+        assertRemaining(clock, active == PieceColor.WHITE ? 53L : 60L,
+                active == PieceColor.BLACK ? 53L : 60L);
+        assertFalse(clock.checkpoint());
+        clock.pause();
+        assertRemaining(clock, active == PieceColor.WHITE ? 53L : 60L,
+                active == PieceColor.BLACK ? 53L : 60L);
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {

@@ -140,6 +140,9 @@ public final class GameClock {
             return;
         }
         advanceActiveColor();
+        if (terminal) {
+            running = false;
+        }
     }
 
     private void advanceActiveColor() {
