@@ -13,6 +13,8 @@ import java.util.Optional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import domain.GameClock;
 import java.util.function.LongSupplier;
@@ -2654,6 +2656,87 @@ class GameStateTest {
             assertEquals(0,
                     gameState.getCapturedPieceCount(WHITE, type));
         }
+    }
+
+    @Test
+    void makeMove_MissingPromotionChoice_RejectsWithoutMutation() {
+        for (PieceColor color : PieceColor.values()) {
+            Board board = createPromotionBoard();
+            GameState gameState = new GameState("White", "Black");
+
+            Location from = new Location(
+                    color == WHITE ? 1 : 6, 4);
+
+            Location to = new Location(
+                    color == WHITE ? 0 : 7, 4);
+
+            board.setPiece(from, new Pawn(color));
+
+            if (color == BLACK) {
+                assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+            }
+
+            assertRejectedPromotionPreservesState(
+                    board, gameState, MoveResult.Status.ILLEGAL_MOVE,
+                    () -> gameState.makeMove(board, from, to));
+
+            assertIllegalPromotion(board, gameState, from, to, null);
+        }
+    }
+
+    private void assertRejectedPromotionPreservesState(
+            Board board,
+            GameState gameState,
+            MoveResult.Status expectedStatus,
+            Supplier<MoveResult> attempt) {
+
+        Piece[][] before = board.getSnapshot();
+
+        List<Move> history = gameState.getMoveHistory();
+        String activePlayer = gameState.getActivePlayerName();
+        Status status = gameState.getStatus();
+
+        int halfmoveClock = gameState.getHalfmoveClock();
+        int fullmoveNumber = gameState.getFullmoveNumber();
+
+        Optional<Location> enPassantTarget =
+                gameState.getEnPassantTarget();
+
+        Map<PieceType, Integer> whiteCaptures =
+                gameState.getPiecesCapturedByWhitePlayer();
+
+        Map<PieceType, Integer> blackCaptures =
+                gameState.getPiecesCapturedByBlackPlayer();
+
+        MoveResult result = attempt.get();
+
+        assertEquals(expectedStatus, result.getStatus());
+        assertTrue(result.getMove().isEmpty());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+
+        assertEquals(history, gameState.getMoveHistory());
+        assertEquals(activePlayer, gameState.getActivePlayerName());
+        assertEquals(status, gameState.getStatus());
+
+        assertBookkeeping(gameState, halfmoveClock,
+                fullmoveNumber, enPassantTarget);
+
+        assertEquals(whiteCaptures,
+                gameState.getPiecesCapturedByWhitePlayer());
+
+        assertEquals(blackCaptures,
+                gameState.getPiecesCapturedByBlackPlayer());
+    }
+
+    private void assertIllegalPromotion(
+            Board board, GameState gameState,
+            Location from, Location to,
+            PieceType promotion) {
+
+        assertRejectedPromotionPreservesState(
+                board, gameState, MoveResult.Status.ILLEGAL_MOVE,
+                () -> gameState.makeMove(board, from, to, promotion));
     }
 
     private void assertEdgePromotionDestinations(

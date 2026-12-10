@@ -247,6 +247,11 @@ public class GameState {
             return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
         }
 
+        if (Move.requiresPromotion(movedPiece.get(), to)
+                && promotion == null) {
+            return new MoveResult(MoveResult.Status.ILLEGAL_MOVE, null);
+        }
+
         Move move = createMove(board, from, to, promotion);
 
         List<Move> candidates = List.of(move);
