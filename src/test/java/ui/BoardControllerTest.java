@@ -3,6 +3,7 @@ package ui;
 import domain.Board;
 import domain.GameClock;
 import domain.Location;
+import domain.piece.Bishop;
 import domain.piece.King;
 import domain.piece.Knight;
 import domain.piece.Pawn;
@@ -647,6 +648,58 @@ class BoardControllerTest {
         assertTrue(controller.getSelectedLocation().isEmpty());
         assertTrue(controller.getLegalDestinations().isEmpty());
         EasyMock.verify(chooser, listener);
+    }
+
+    @Test
+    void isCaptureDestination_SelectedLegalDestination_ClassifiesCapture() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+        Location pawn = new Location(3, 4);
+        Location bishop = new Location(3, 2);
+        Location target = new Location(2, 3);
+        Location quiet = new Location(2, 4);
+        Location normalCapture = new Location(2, 5);
+        Location illegal = new Location(3, 3);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+        board.setPiece(pawn, new Pawn(WHITE));
+        board.setPiece(bishop, new Bishop(WHITE));
+        board.setPiece(normalCapture, new Knight(BLACK));
+        board.setPiece(new Location(1, 3), new Pawn(BLACK));
+
+        assertTrue(gameState.makeMove(board, new Location(7, 4),
+                new Location(7, 5)).isSuccess());
+        assertTrue(gameState.makeMove(board, new Location(1, 3),
+                new Location(3, 3)).isSuccess());
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = gameState.getMoveHistory();
+
+        BoardController controller = new BoardController(board, gameState, Optional::empty);
+        assertFalse(controller.isCaptureDestination(normalCapture));
+
+        controller.handleSquareClick(pawn);
+        assertTrue(controller.getLegalDestinations().containsAll(
+                List.of(target, quiet, normalCapture)));
+        assertTrue(controller.isCaptureDestination(target));
+        assertTrue(controller.isCaptureDestination(normalCapture));
+        assertFalse(controller.isCaptureDestination(quiet));
+        assertFalse(controller.getLegalDestinations().contains(illegal));
+        assertTrue(board.getPiece(illegal).isPresent());
+        assertFalse(controller.isCaptureDestination(illegal));
+
+        controller.handleSquareClick(bishop);
+        assertEquals(Optional.of(bishop), controller.getSelectedLocation());
+        assertTrue(controller.getLegalDestinations().contains(target));
+        assertFalse(controller.isCaptureDestination(target));
+
+        Piece[][] after = controller.getBoardSnapshot();
+        for (int row = 0; row < before.length; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+        assertEquals(history, gameState.getMoveHistory());
+        assertEquals(Optional.of(target), gameState.getEnPassantTarget());
+        assertEquals("White", gameState.getActivePlayerName());
     }
 
     private void assertNoMoveRecorded(
