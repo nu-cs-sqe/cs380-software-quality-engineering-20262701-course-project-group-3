@@ -7,6 +7,7 @@ import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -1392,6 +1393,65 @@ public class BoardTest {
         assertTrue(board.getPiece(to).isEmpty());
 
         assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, NONE, NONE", "BLACK, NONE, NONE", "WHITE, QUEEN, ROOK",
+        "BLACK, PAWN, BISHOP", "WHITE, KNIGHT, QUEEN", "BLACK, ROOK, KNIGHT"})
+    void hasInsufficientMatingMaterial_BareKing_CannotMate(
+            PieceColor color, String opponentFirst, String opponentSecond) {
+        Board board = matingMaterialBoard(color, "NONE", "NONE",
+                opponentFirst, opponentSecond, false);
+        Piece[][] before = board.getSnapshot();
+
+        assertTrue(board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    private Board matingMaterialBoard(PieceColor color, String first, String second,
+                                      String opponentFirst, String opponentSecond,
+                                      boolean oppositeComplex) {
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        PieceColor opponent = color == WHITE ? BLACK : WHITE;
+        // Exercise both square complexes and the last board row and column.
+        int parity = color == WHITE ? 0 : 1;
+        Location firstSquare = color == WHITE ? new Location(3, 1) : new Location(7, 0);
+        Location secondSquare = new Location(4, 2 + (oppositeComplex ? 1 - parity : parity));
+        Location opposingSquare = new Location(2, 2 + parity);
+        Location opposingSecond = color == WHITE
+                ? new Location(5, oppositeComplex ? 2 : 3)
+                : new Location(oppositeComplex ? 1 : 0, 7);
+        placeMaterial(board, color, first, firstSquare);
+        placeMaterial(board, color, second, secondSquare);
+        placeMaterial(board, opponent, opponentFirst, opposingSquare);
+        placeMaterial(board, opponent, opponentSecond, opposingSecond);
+        return board;
+    }
+
+    private void placeMaterial(Board board, PieceColor color, String type, Location location) {
+        switch (type) {
+            case "NONE":
+                return;
+            case "PAWN":
+                board.setPiece(location, new Pawn(color));
+                break;
+            case "ROOK":
+                board.setPiece(location, new Rook(color));
+                break;
+            case "KNIGHT":
+                board.setPiece(location, new Knight(color));
+                break;
+            case "BISHOP":
+                board.setPiece(location, new Bishop(color));
+                break;
+            case "QUEEN":
+                board.setPiece(location, new Queen(color));
+                break;
+            default:
+                throw new IllegalArgumentException("Unexpected material: " + type);
+        }
     }
 
     private void assertPromotion(
