@@ -266,6 +266,82 @@ class BoardControllerTest {
         EasyMock.verify(chooser, listener);
     }
 
+    @Test
+    void handleSquareClick_TimedPromotion_ClockRunsDuringSelection() {
+        Board board = createPromotionBoard();
+
+        LongSupplier timeSource =
+                EasyMock.mock(LongSupplier.class);
+
+        PromotionChooser chooser =
+                EasyMock.mock(PromotionChooser.class);
+
+        GameClock clock = new GameClock(3, timeSource);
+        GameState gameState = new GameState("White", "Black", clock);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        // Clock start.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(0L).once();
+
+        // Clock queried while choosing.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(2_000_000_000L).once();
+
+        // Successful move switches clock.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(4_000_000_000L).once();
+
+        // Black's remaining time queried after promotion.
+        EasyMock.expect(timeSource.getAsLong())
+                .andReturn(7_000_000_000L).once();
+
+        EasyMock.expect(chooser.choosePromotion())
+                .andAnswer(() -> {
+                    assertEquals("White",
+                            gameState.getActivePlayerName());
+
+                    assertTrue(gameState.getMoveHistory().isEmpty());
+
+                    assertEquals(new Pawn(WHITE),
+                            board.getPiece(from).orElseThrow());
+
+                    assertTrue(board.getPiece(to).isEmpty());
+
+                    assertEquals(178L,
+                            clock.getRemainingSeconds(WHITE));
+
+                    assertEquals(180L,
+                            clock.getRemainingSeconds(BLACK));
+
+                    return Optional.of(PieceType.KNIGHT);
+                })
+                .once();
+
+        EasyMock.replay(timeSource, chooser);
+
+        BoardController controller =
+                new BoardController(board, gameState, chooser);
+
+        clock.start();
+
+        controller.handleSquareClick(from);
+        controller.handleSquareClick(to);
+
+        assertEquals(new Knight(WHITE),
+                board.getPiece(to).orElseThrow());
+
+        assertEquals(1, gameState.getMoveHistory().size());
+        assertEquals("Black", gameState.getActivePlayerName());
+
+        assertEquals(176L, clock.getRemainingSeconds(WHITE));
+        assertEquals(177L, clock.getRemainingSeconds(BLACK));
+
+        EasyMock.verify(timeSource, chooser);
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {

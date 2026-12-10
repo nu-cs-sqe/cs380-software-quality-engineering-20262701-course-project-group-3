@@ -11,8 +11,8 @@
 | TC02: Promotion selection  | Select promotable pawn and legal final square; chooser returns KNIGHT    | Chooser once; one promotion move; turn and history listeners each notified once       | :white_check_mark:          |
 | TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry  | :white_check_mark:          |
 | TC04: Invalid selection    | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                | :white_check_mark:          |
-| TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                        | :x:          |
-| TC06: Timed selection      | Advance mocked time while chooser runs; then select valid promotion      | Mover time decreases during selection; clock switches once after acceptance           | :x:          |
+| TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                        | :white_check_mark:          |
+| TC06: Timed selection      | Advance mocked time while chooser runs; then select valid promotion      | Mover time decreases during selection; clock switches once after acceptance           | :white_check_mark:          |
 | TC07: Timed cancellation   | Advance mocked time while chooser runs; then cancel                      | Mover remains active; elapsed time not refunded; no turn switch                       | :x:          |
 | TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering | :x:          |
 | TC09: Initial last move    | New controller before any move                                           | No last move available                                                                | :x:          |
