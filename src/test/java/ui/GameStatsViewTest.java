@@ -619,4 +619,55 @@ class GameStatsViewTest {
             return null;
         });
     }
+
+    @ParameterizedTest
+    @CsvSource({"en, CHECKMATE", "fr, CHECKMATE", "en, STALEMATE", "fr, STALEMATE"})
+    void onGameStatusChanged_TerminalMove_DisplaysResultAndFreezesLabels(
+            String language, Status terminal) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(Locale.forLanguageTag(language));
+            LongSupplier source = mockTimeSource(0L);
+            GameClock clock = new GameClock(1, source);
+            GameState state = new GameState("Alex", "Taylor", clock);
+            Board board = new Board(false);
+            Location from = new Location(2, 1);
+            Location to = terminal == Status.CHECKMATE ? new Location(1, 1) : new Location(1, 2);
+            board.setPiece(new Location(0, 0), new King(PieceColor.BLACK));
+            board.setPiece(new Location(2, 2), new King(PieceColor.WHITE));
+            board.setPiece(from, new Queen(PieceColor.WHITE));
+            BoardController controller = new BoardController(board, state);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock, controller);
+            controller.addListener(view);
+            try {
+                clock.start();
+                view.startClockUpdates();
+                setTime(source, 59_999_999_999L);
+                controller.handleSquareClick(from);
+                controller.handleSquareClick(to);
+                assertEquals(terminal, state.getStatus());
+                assertEquals(1, state.getMoveHistory().size());
+                String expected = language.equals("fr")
+                        ? "État de la partie : " + (terminal == Status.CHECKMATE
+                                ? "Échec et mat : Alex gagne" : "Pat : partie nulle")
+                        : "Game Status: " + (terminal == Status.CHECKMATE
+                                ? "Checkmate: Alex wins" : "Stalemate: draw");
+                assertEquals(expected, view.gameStatusLabel.getText());
+                assertFalse(view.isClockUpdatesRunning());
+                String prefix = language.equals("fr") ? "Temps : " : "Time: ";
+                assertEquals(prefix + "00:01", namedLabel(view, "whiteClockLabel"));
+                assertEquals(prefix + "01:00", namedLabel(view, "blackClockLabel"));
+                setTime(source, 120_000_000_000L);
+                view.refreshClocks();
+                assertEquals(expected, view.gameStatusLabel.getText());
+                assertEquals(prefix + "00:01", namedLabel(view, "whiteClockLabel"));
+                assertEquals(prefix + "01:00", namedLabel(view, "blackClockLabel"));
+                assertTrue(hasLabelContaining(view, state.getMoveHistory().get(0).toAlgebraicNotation()));
+            } finally {
+                view.stopClockUpdates();
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
+    }
 }

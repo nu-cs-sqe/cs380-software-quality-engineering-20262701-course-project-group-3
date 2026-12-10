@@ -89,7 +89,7 @@
 | TC41: Integrated timeout refresh | Wire real controller/view; invoke actual refresh callback at zero with no click | TIMEOUT; correct winner label; final clock values; timer stopped | :white_check_mark: |
 | TC42: Positive integrated refresh | Refresh at 1 ns positive; timed timer active | IN_PROGRESS; 00:01 active display; timer remains running | :white_check_mark: |
 | TC43: Localized timeout draw | Both locales; integrated timeout with insufficient nonflagging material | Localized draw and clock labels; no winner displayed; frozen times | :white_check_mark: |
-| TC44: Terminal move display | Integrated timed checkmate and stalemate | Correct localized status/result; final clock values; timer stopped | :x: |
+| TC44: Terminal move display | Integrated timed checkmate and stalemate | Correct localized status/result; final clock values; timer stopped | :white_check_mark: |
 | TC45: Unequal constructor clocks | Construct view after White spent time | White label reads White time; Black label reads Black time | :white_check_mark: |
 | TC46: Terminal start and disposal | Attempt to start refresh after termination; dispose window | No terminal timer restart; existing disposal behavior preserved | :x: |
 | TC47: Manual timer and board repaint | Shortest preset, select piece and wait for flag without clicking; both colors | Timer detects flag; selection/dots cleared visually; last highlight/history/captures retained; no further moves | :x: |

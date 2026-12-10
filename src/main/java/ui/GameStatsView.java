@@ -228,6 +228,14 @@ public final class GameStatsView implements GameStateListener {
                     .map(color -> i18n.t("gameState.timeoutWin", playerName(color)))
                     .orElseGet(() -> i18n.t("gameState.timeoutDraw"));
         }
+        if (gameStatus == Status.CHECKMATE && controller != null) {
+            return controller.getWinner()
+                    .map(color -> i18n.t("gameState.checkmate", playerName(color)))
+                    .orElseGet(() -> i18n.t("gameState.complete"));
+        }
+        if (gameStatus == Status.STALEMATE) {
+            return i18n.t("gameState.stalemate");
+        }
         return gameStatus == Status.IN_PROGRESS
                 ? i18n.t("gameState.inProgress") : i18n.t("gameState.complete");
     }
