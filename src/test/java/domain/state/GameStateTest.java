@@ -4292,6 +4292,57 @@ class GameStateTest {
         assertFalse(board.isKingAttacked(color));
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7", "BLACK, 0"})
+    void getLegalDestinations_CastlingQueries_PreserveState(PieceColor color, int row) {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = createCastlingRightsBoard();
+        startCastlingRightsTurn(board, state, color);
+        clock.start();
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        String active = state.getActivePlayerName();
+        int halfmove = state.getHalfmoveClock();
+        int fullmove = state.getFullmoveNumber();
+        Optional<Location> enPassant = state.getEnPassantTarget();
+        Map<PieceType, Integer> whiteCaptures = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = state.getPiecesCapturedByBlackPlayer();
+
+        EasyMock.reset(timeSource);
+        EasyMock.replay(timeSource);
+        for (int iteration = 0; iteration < 2; iteration++) {
+            for (PieceColor player : PieceColor.values()) {
+                int homeRow = player == WHITE ? 7 : 0;
+                Location from = new Location(homeRow, 4);
+                for (int destinationCol : new int[]{2, 6}) {
+                    Location to = new Location(homeRow, destinationCol);
+                    List<Move> candidates = state.createCandidates(board, from, to);
+                    assertFalse(state.leavesKingAttacked(board, player, candidates.get(0)));
+                    assertEquals(candidates, state.filterLegal(board, player, candidates));
+                    assertEquals(player == color,
+                            state.getLegalDestinations(board, from).contains(to));
+                }
+                assertTrue(state.hasLegalMove(board, player));
+            }
+            state.evaluatePosition(board);
+            assertEquals(Status.IN_PROGRESS, state.getStatus());
+        }
+        EasyMock.verify(timeSource);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(active, state.getActivePlayerName());
+        assertBookkeeping(state, halfmove, fullmove, enPassant);
+        assertEquals(whiteCaptures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, state.getPiecesCapturedByBlackPlayer());
+        assertCastlingRights(state, true, true, true, true);
+        setTime(timeSource, 2_000_000_000L);
+        assertRemaining(clock, color == WHITE ? 178L : 180L, color == BLACK ? 178L : 180L);
+        assertTrue(state.getLegalDestinations(board, new Location(row, 4)).containsAll(
+                List.of(new Location(row, 2), new Location(row, 6))));
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
