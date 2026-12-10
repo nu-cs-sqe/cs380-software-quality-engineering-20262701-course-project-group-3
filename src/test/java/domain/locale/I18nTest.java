@@ -127,4 +127,23 @@ public class I18nTest {
             i18n.setLocale(previous);
         }
     }
+
+    @Test
+    void t_MoveCountDraws_LocalizesBothLanguages() {
+        I18n i18n = I18n.get();
+        Locale previous = i18n.getLocale();
+        try {
+            i18n.setLocale(Locale.ENGLISH);
+            assertEquals("Claim draw", i18n.t("gameStatsView.claimDraw"));
+            assertEquals("Fifty-move rule: draw", i18n.t("gameState.fiftyMoveDraw"));
+            assertEquals("Seventy-five-move rule: draw", i18n.t("gameState.seventyFiveMoveDraw"));
+            i18n.setLocale(Locale.FRENCH);
+            assertEquals("Réclamer la nulle", i18n.t("gameStatsView.claimDraw"));
+            assertEquals("Règle des cinquante coups : partie nulle", i18n.t("gameState.fiftyMoveDraw"));
+            assertEquals("Règle des soixante-quinze coups : partie nulle", i18n.t("gameState.seventyFiveMoveDraw"));
+        } finally {
+            i18n.setLocale(previous);
+        }
+    }
+
 }
