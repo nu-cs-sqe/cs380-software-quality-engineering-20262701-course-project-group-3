@@ -89,9 +89,7 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        Status gameStatus = gameState.getStatus();
-
-        if (gameStatus != Status.IN_PROGRESS) {
+        if (checkTimeout() || gameState.isGameOver()) {
             return;
         }
 
@@ -120,6 +118,10 @@ public class BoardController {
                     board, selectedLocation, location, promotion);
 
             if (!result.isSuccess()) {
+                if (gameState.isGameOver()) {
+                    clearSelection();
+                    fireGameStatusChanged();
+                }
                 return;
             }
 

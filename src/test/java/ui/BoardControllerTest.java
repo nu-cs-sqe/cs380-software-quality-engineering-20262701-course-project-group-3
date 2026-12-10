@@ -295,6 +295,9 @@ class BoardControllerTest {
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(0L).once();
 
+        // Source and destination clicks check the deadline before selection.
+        EasyMock.expect(timeSource.getAsLong()).andReturn(0L).times(2);
+
         // Clock queried while choosing.
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(2_000_000_000L).once();
@@ -372,6 +375,9 @@ class BoardControllerTest {
         // Clock start.
         EasyMock.expect(timeSource.getAsLong())
                 .andReturn(0L).once();
+
+        // Source and destination clicks check the deadline before selection.
+        EasyMock.expect(timeSource.getAsLong()).andReturn(0L).times(2);
 
         // Clock queried during selection.
         EasyMock.expect(timeSource.getAsLong())
@@ -970,5 +976,47 @@ class BoardControllerTest {
         assertEquals("Black", state.getActivePlayerName());
         assertCastleControllerSnapshot(before, controller);
         EasyMock.verify(source, listener, late);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0", "1", "2"})
+    void handleSquareClick_DeadlineReached_RejectsAndNotifiesOnce(int scenario) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(0L);
+        if (scenario != 0) {
+            EasyMock.expect(source.getAsLong()).andReturn(0L);
+        }
+        if (scenario == 2) {
+            // Controller click guard and domain entry are positive; final commit is not.
+            EasyMock.expect(source.getAsLong()).andReturn(59_999_999_999L).times(2);
+        }
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_000L);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        listener.onGameStatusChanged(Status.TIMEOUT);
+        EasyMock.expectLastCall().once();
+        PromotionChooser chooser = EasyMock.mock(PromotionChooser.class);
+        EasyMock.replay(source, listener, chooser);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = scenario == 1 ? createPromotionBoard() : new Board(true);
+        BoardController controller = new BoardController(board, state, chooser);
+        Location from = scenario == 1 ? new Location(1, 4) : new Location(6, 4);
+        Location to = scenario == 1 ? new Location(0, 4) : new Location(4, 4);
+        Piece[][] before = board.getSnapshot();
+        controller.addListener(listener);
+        clock.start();
+        controller.handleSquareClick(from);
+        if (scenario != 0) {
+            controller.handleSquareClick(to);
+        }
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertCastleControllerSnapshot(before, controller);
+        assertFalse(controller.checkTimeout());
+        controller.handleSquareClick(from);
+        EasyMock.verify(source, listener, chooser);
     }
 }
