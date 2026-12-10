@@ -12,8 +12,8 @@
 | TC03: Cancel or close      | Chooser returns Optional.empty()                                         | No move, no notifications, unchanged domain state; source remains selected for retry  | :white_check_mark: |
 | TC04: Invalid selection    | Injected chooser returns KING or PAWN                                    | No move, no successful-move events; selection retained                                | :white_check_mark: |
 | TC05: Illegal destination  | Select pinned pawn then rejected final destination                       | No chooser, no move, no successful-move events                                        | :white_check_mark: |
-| TC06: Timed selection      | Advance mocked time while chooser runs; then select valid promotion      | Mover time decreases during selection; clock switches once after acceptance           | :white_check_mark: |
-| TC07: Timed cancellation   | Advance mocked time while chooser runs; then cancel                      | Mover remains active; elapsed time not refunded; no turn switch                       | :white_check_mark: |
+| TC06: Timed selection | Advance mock time during chooser then return valid promotion | Click and post-dialog checks plus domain entry/final checks; elapsed charged once; opponent runs after acceptance | :x: |
+| TC07: Timed cancellation | Advance mock time during chooser and cancel before deadline | Post-dialog check; no turn switch; elapsed not refunded; selection remains | :x: |
 | TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering | :white_check_mark: |
 | TC09: Initial last move    | New controller before any move                                           | No last move available                                                                | :white_check_mark: |
 | TC10: Failed move result   | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                         | :white_check_mark: |
@@ -41,3 +41,20 @@
 |----------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------|
 | TC13: Legal castling selection and execution | Select eligible king and click c- or g-file on home rank; parameterize both colors and sides | Destination present, not a capture; one move/turn notification after synchronization; no chooser call; snapshot moves both pieces; last move king endpoints and correct notation; selection cleared; capture maps unchanged | :white_check_mark:   |
 | TC14: Illegal castling selection             | Select king with blocked or attacked castle path and click prohibited destination            | Destination absent; no successful move or turn notification; no chooser call; board, history, rights and active player unchanged                                                                                            | :white_check_mark:   |
+
+## Task 19 (#85) — `checkTimeout()` and `handleSquareClick(Location)`
+
+**BVA / equivalence partitions:** poll without input; status change/no change; selection/no selection; accepted move/terminal rejection; chooser choice/cancel and reentrant/no reentrant polling. Use real domain objects, strict EasyMock time, chooser and listeners. Distinguish listener registration from transition notifications.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC15: Positive or untimed poll | Register listener; select piece; poll while positive or untimed | No new callbacks; selection retained; no move | :x: |
+| TC16: Timeout poll after completed move | Make prior move/capture; select current piece; advance to deadline; poll twice | One status callback; no false turn/move callback; selection/destinations cleared; last move, history and captures retained | :x: |
+| TC17: Late listener | Register listener after timeout | Initial turn/status exactly once; result available; no synthetic move | :x: |
+| TC18: Click at deadline | No polling yet; click source or selected destination at zero | Timeout before chooser/selection/move; one status notification | :x: |
+| TC19: Timeout during move validation | Click valid destination, entry positive, final sample expired | One status notification; no turn/move notification; selection cleared | :x: |
+| TC20: Terminal successful move | Controller executes checkmating or stalemating move | One turn and move notification for real move; one terminal status notification; selection cleared | :x: |
+| TC21: Promotion late choice or cancel | Chooser advances time past deadline without nested poll, returns valid choice or empty | Timeout; no move/turn; selection cleared; no stale source dereference | :x: |
+| TC22: Reentrant promotion timeout | Mock chooser calls controller.checkTimeout at deadline before returning choice or empty | Single status event; no second event or stale selection; no move | :x: |
+| TC23: In-time promotion regression | Chooser advances time but returns before deadline | One successful promotion; correct charge and notifications; no terminal status event | :x: |
+| TC24: In-time cancellation regression | Chooser cancels at positive time | No move/turn/status event; source stays selected and clock continues | :x: |

@@ -184,7 +184,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 # Sebastian Pacheco
 
-**Scope:** Verify that every accepted move switches the same injected game clock exactly once after application and recording, and that all rejection paths leave the clock untouched. Preserve existing move, board, history, status and bookkeeping behavior.
+**Scope:** Verify a single logical clock switch for each accepted move. Task 19 supersedes timestamp-count expectations: entry and final precommit deadline samples precede mutation; rejection does not switch ownership. Terminal results freeze the clock.
 
 ### Method under test: `GameState(String whitePlayerName, String blackPlayerName, GameClock clock)`, `GameState(String whitePlayerName, String blackPlayerName)` and `makeMove(Board board, Location from, Location to)`
 
@@ -201,10 +201,10 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC38: Wrong-color move does not switch                                  | Start; W 2 s; attempt B e7-e5; advance 3 s                                                                                                        | `NOT_YOUR_PIECE`; Alice active; history empty; immediate `(178, 180)` then `(175, 180)`.                                    | :white_check_mark:        |
 | TC39: Illegal destination does not switch                               | Start; W 2 s; attempt e2-e5; advance 3 s                                                                                                          | `ILLEGAL_MOVE`; Alice active; history empty; immediate `(178, 180)` then `(175, 180)`.                                      | :white_check_mark:        |
 | TC40: Move exposing own king does not switch                            | Empty board: W king h1, W rook e1, W pawn a2, B king e8, B rook e7; start; W 2 s, a2-a4; B 3 s; attempt Re7-f7; advance 1 s                       | `ILLEGAL_MOVE`; Bob active; history size 1; immediate `(178, 177)` then `(178, 176)`.                                       | :white_check_mark:        |
-| TC41: Completed game rejects move without touching clock                | Start standard board; W 2 s; set `Status.COMPLETE`; attempt e2-e4 at same timestamp                                                               | `GAME_OVER`; status unchanged; Alice active; history empty; pair `(178, 180)` unchanged; no supplier call during rejection. | :white_check_mark:        |
-| TC42: Checkmated game rejects move without touching clock               | As previous case but set `Status.CHECKMATE`                                                                                                       | `GAME_OVER`; status unchanged; Alice active; history empty; pair `(178, 180)` unchanged; no supplier call during rejection. | :white_check_mark:        |
-| TC43: Stalemated game rejects move without touching clock               | As TC41 but set `Status.STALEMATE`                                                                                                                | `GAME_OVER`; status unchanged; Alice active; history empty; pair `(178, 180)` unchanged; no supplier call during rejection. | :white_check_mark:        |
-| TC44: Switch occurs only after board application and history recording  | Use EasyMock supplier using `andAnswer()` that inspects state during the switch read; start; W 2 s; play e2-e4; arm observer only for `makeMove`  | One supplier read during successful move; at that read e2 empty, e4 White pawn, history size 1, last move e2-e4; `SUCCESS`. | :white_check_mark:        |
+| TC41: Completed game freezes clock | Start Blitz; W 2 s; set COMPLETE; attempt e2-e4; advance time | GAME_OVER; no supplier reads on rejection; frozen (178, 180); history empty; Alice active | :x: |
+| TC42: Checkmated game freezes clock | As TC41, but set CHECKMATE | GAME_OVER; no supplier reads on rejection; frozen (178, 180); result retained | :x: |
+| TC43: Stalemated game freezes clock | As TC41, but set STALEMATE | GAME_OVER; no supplier reads on rejection; frozen (178, 180); result retained | :x: |
+| TC44: Deadline sampled before board application | Observe both clock reads using EasyMock answers during legal e2-e4 | Entry and final precommit samples see original board/history/turn; no third read; SUCCESS; history recorded once; opponent runs from final timestamp | :x: |
 
 # Sebastian Pacheco
 
@@ -212,7 +212,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 **Scope:** Selected promotion type, generated candidates, legality, position evaluation and atomic bookkeeping. Promotion is NORMAL with a non-null choice. GameState returns ILLEGAL_MOVE for invalid/missing choices rather than propagating constructor exceptions. No default queen for user moves. Internal candidate generation may construct all four choices; locations returned to the GUI must be unique.
 
-**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. Every rejection preserves board snapshot, history, captured maps, H, F, EP, active player, game status and clock ownership; elapsed time may continue naturally. Use legal custom positions with both kings. Mock LongSupplier via EasyMock for clock tests.
+**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. Ordinary non-timeout rejections preserve board snapshot, history, captured maps, H, F, EP, active player, game status and clock ownership; elapsed time may continue naturally. Timeout rejection may change status, result and clock running state only. Use legal custom positions with both kings. Mock LongSupplier via EasyMock for clock tests.
 
 **BVA / equivalence partitions:** white destination rows 0 (mandatory), 1 (forbidden), 7 (wrong end); black rows 7 (mandatory), 6 (forbidden), 0 (wrong end); file 0/7 (edges), 1/6 (adjacent), middle; empty/enemy/friendly target; choice absent/valid/invalid; own king safe/attacked; active/wrong player; game in progress/terminal.
 
@@ -254,8 +254,8 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC66: Wrong player / no piece / terminal | Promotion attempt with inactive pawn, empty source, or terminal status                                    | NOT_YOUR_PIECE / NO_PIECE / GAME_OVER; all state unchanged                                    | :white_check_mark: |
 | TC67: White promotion bookkeeping        | Before promotion H>0; White e7-e8 with EP empty; or before with EP set from prior Black double step (H=0) | After H=0, F unchanged, EP empty; one history entry                                           | :white_check_mark: |
 | TC68: Black promotion bookkeeping        | Before promotion H>0 or EP set from prior White double step; Black e2-e1                                  | After H=0, F+1, EP empty; one history entry                                                   | :white_check_mark: |
-| TC69: Promotion clock switch             | Timed running clock; mock time; valid promotion                                                           | Exactly one switch-time supplier read during makeMove; mover debited; opponent starts running | :white_check_mark: |
-| TC70: Rejected promotion clock           | Timed running clock; invalid/missing choice                                                               | No switch-time read; original active clock keeps running                                      | :white_check_mark: |
+| TC69: Promotion clock commitment | Timed running clock; valid promotion | Two deadline samples before mutation; one logical switch; exact debit; opponent runs from final timestamp | :x: |
+| TC70: Rejected promotion clock | Timed running clock; missing or invalid promotion choice | One entry read per attempt; original active clock keeps running; no switch | :x: |
 | TC71: Ordinary move regression           | Three-argument or explicit-null ordinary pawn/non-pawn move                                               | SUCCESS; normal behavior unchanged                                                            | :white_check_mark: |
 
 ### Method under test: `evaluatePosition(Board)` (via `makeMove`)
@@ -269,7 +269,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 **Scope:** En passant eligibility, move construction, legal destinations, king safety, position evaluation and atomic bookkeeping. En passant uses the existing target and `MoveType.EN_PASSANT`, with a captured pawn and a separate captured location. No promotion choice is needed. Ordinary moves and captures retain their existing behavior.
 
-**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. Every rejected move preserves the board snapshot, history, captured maps, H, F, EP, active player, game status and clock ownership; elapsed time may continue naturally. Use real Board, GameState, Move and pieces. Use EasyMock for LongSupplier when checking clock switching. Establish EP through a successful opposing double pawn advance wherever possible; TC83–TC87 intentionally mutate the board afterward to exercise defensive validation. Use positions with both kings.
+**Expected state notation:** `(H, F, EP)` means `(halfmoveClock, fullmoveNumber, enPassantTarget)`. Ordinary non-timeout rejections preserve the board snapshot, history, captured maps, H, F, EP, active player, game status and clock ownership; elapsed time may continue naturally. Timeout rejection may change status, result and clock running state only. Use real Board, GameState, Move and pieces. Use EasyMock for LongSupplier when checking clock switching. Establish EP through a successful opposing double pawn advance wherever possible; TC83–TC87 intentionally mutate the board afterward to exercise defensive validation. Use positions with both kings.
 
 **BVA / equivalence partitions:** White source row 3 (rank 5), Black source row 4 (rank 4); row displacement -1 for White or +1 for Black versus zero, reverse or larger displacement; absolute column displacement 1 versus 0 or 2+; file 0/7 (edges), 1/6 (adjacent), middle; target present/absent/expired, matching/nonmatching; moving pawn/non-pawn; empty/friendly/enemy destination; adjacent enemy pawn/absent/friendly pawn/enemy non-pawn; king safe/attacked; position with/without other legal moves. Reuse existing Location bounds, wrong-player, terminal-state and counter tests. A separate redundant source-rank guard is not required if target invariants and displacement already enforce it.
 
@@ -279,7 +279,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 | Test case                                     | System under test                                                                                                                                        | Expected output                                                                                                       | Implemented?       |
 |-----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|--------------------|
-| TC74: White capture left                      | White pawn e5; Black d7-d5; e5xd6                                                                                                                        | Successful capture; d6 listed once; correct metadata, board, history, counters and exactly one clock switch           | :white_check_mark: |
+| TC74: White capture left | White pawn e5; Black d7-d5; e5xd6 | Successful capture; d6 listed once; metadata, board, history, counters; two deadline reads, one switch | :x: |
 | TC75: White capture right at edge             | White pawn a5; Black b7-b5; a5xb6                                                                                                                        | Successful capture; b6 listed once; all destinations in bounds; White bookkeeping correct                             | :white_check_mark: |
 | TC76: Black capture left at edge              | Black pawn h4; White g2-g4; h4xg3                                                                                                                        | Successful capture; g3 listed once; all destinations in bounds; Black bookkeeping and F+1                             | :white_check_mark: |
 | TC77: Black capture right                     | Black pawn d4; White e2-e4; d4xe3                                                                                                                        | Successful capture; e3 listed once; correct captured location e4 and Black bookkeeping                                | :white_check_mark: |
@@ -298,7 +298,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 | Test case                                          | System under test                                                         | Expected output                                                                                                       | Implemented?       |
 |----------------------------------------------------|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|--------------------|
-| TC88: Discovered horizontal check                  | White king h5, pawn g5; Black king a8, rook a5, pawn f7-f5; attempt g5xf6 | Simulation removes both pawns and detects rook check; f6 excluded; ILLEGAL_MOVE; all state unchanged; no clock switch | :white_check_mark: |
+| TC88: Discovered horizontal check | White king h5, pawn g5; Black king a8, rook a5, pawn f7-f5; attempt g5xf6 | Simulation detects rook check; f6 excluded; ILLEGAL_MOVE; one entry read if running; no switch; state unchanged | :x: |
 | TC89: En passant is only check evasion             | White king e4, pawn e5; Black king c4, rook f8, bishop h6, pawn d7-d5     | White in check but d6 is sole legal response; hasLegalMove true; IN_PROGRESS; e5xd6 succeeds and resolves check       | :white_check_mark: |
 | TC90: En passant prevents stalemate                | White king a1, pawn e5; Black king c2, bishop b3, pawn e6, pawn d7-d5     | White not in check; d6 is sole legal move; hasLegalMove true; IN_PROGRESS; e5xd6 succeeds                             | :white_check_mark: |
 | TC91: Missing captured location during simulation  | EN_PASSANT move without captured location passed to leavesKingAttacked()  | IllegalArgumentException; original board unchanged	                                                                   | :white_check_mark: |
@@ -349,11 +349,36 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC117: Simulation moves the rook | Direct canonical CASTLE candidate where relocating rook blocks horizontal attack on final king square (initial king in check; deliberate filter-vs-final-simulation distinction) | leavesKingAttacked returns false for final position; original board and state unchanged (initial-check rejection covered by TC113) | :white_check_mark: |
 | TC118: Simulation and query independence | Call leavesKingAttacked, filterLegal, getLegalDestinations, hasLegalMove for both colors including inactive color, and evaluatePosition on eligible position already IN_PROGRESS | Legal queries do not consume rights or change board/history/counters/active player/captures/clock; evaluation reports IN_PROGRESS | :white_check_mark: |
 | TC119: Resulting position evaluated | Castle relocates rook to give check or mate to opponent; use a legal checking castle with opponent replies, and a mating castle if a reachable fixture is available | Board shows opponent checked; status IN_PROGRESS if replies exist; CHECKMATE if no replies; never incorrectly stalemate | :white_check_mark: |
-| TC120: Successful timed castling | Real running GameClock with EasyMock time source; castle after elapsed time; verify timestamp read once and advance time | Both pieces, rights, history, counters and active player updated before switch; mover charged once, only opponent clock runs afterward | :white_check_mark: |
-| TC121: Rejected timed castling | Real running GameClock with EasyMock time source; attempt blocked or attacked castle at fixed elapsed time | No timestamp read during rejection; all rights, board, state and clock ownership unchanged; mover continues running | :white_check_mark: |
+| TC120: Successful timed castling | Both colors/sides; EasyMock source; castle while time remains | Two samples before mutation; both pieces and bookkeeping committed once; mover charged through final sample; only opponent runs | :x: |
+| TC121: Rejected timed castling | Both colors/sides; blocked or attacked castle at positive time | One entry read; board, rights and state unchanged; mover continues running; no switch | :x: |
 
 ### Methods under test: `createMove(...)`, `createCandidates(...)`
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC122: Castle metadata construction | Directly construct each of the four canonical castling candidates with king and rook present | Exactly one CASTLE candidate with correct king endpoints and RookMovement; capture and promotion absent | :white_check_mark: |
+
+## Task 19 (#85) — Timeout and terminal results
+
+**BVA / equivalence partitions:** no flag/flag; White/Black flag; draw/win; valid/invalid entry; expiration during validation; terminal/ongoing accepted move; no resampling after accepted timestamp. Use real Board and EasyMock source. For rejection compare board, history, captured maps, H/F/EP, all four castling rights and active player; only status/result/clock may change. No automatic insufficient-material draw. Proposed getWinner returns Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unspecified result.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC123: Positive and untimed polling | Timed positive (including 1 ns); untimed; call checkTimeout | No transition; IN_PROGRESS; no winner; untimed no read | :x: |
+| TC124: White flags | Standard board, White reaches zero; poll | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change | :x: |
+| TC125: Black flags | White completes move after 2 s; Black reaches zero; poll | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control | :x: |
+| TC126: Timeout draw | Nonflagging side bare king / single minor without help / same-complex bishops; both colors | TIMEOUT; no winner; frozen clocks | :x: |
+| TC127: Supported material win | Nonflagging side two knights or single minor with supporting opposing material | TIMEOUT; nonflagging side winner; no automatic draw before flag | :x: |
+| TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source | No transition, read or result change | :x: |
+| TC129: Expired entry precedence | At exact deadline or overdue attempt legal move, empty source, wrong color, illegal destination or bad promotion | GAME_OVER with no move; timeout recorded before validation; state atomic | :x: |
+| TC130: Final deadline rejection | Entry 1 ns positive; final precommit exactly zero or 1 ns overdue | GAME_OVER; no board/history/counter/rights changes; no switch | :x: |
+| TC131: Accepted final positive | Entry positive, final 1 ns positive; next source value beyond former deadline | SUCCESS; exactly two reads before commit; one move; opponent active and charged only afterward | :x: |
+| TC132: Normal capture rejected at commit | Legal capture with nonzero prior history/counters; entry positive, final zero | GAME_OVER; captured piece and capture maps intact; prior history/turn retained | :x: |
+| TC133: Promotion rejected at commit | Legal quiet or capture promotion; entry positive, final zero | GAME_OVER; original pawn and destination unchanged; no promotion or capture | :x: |
+| TC134: En passant rejected at commit | Create target through opposing double step; entry positive, final zero | GAME_OVER; both pawns and EP target retained; history/counters unchanged | :x: |
+| TC135: Castling rejected at commit | Eligible castle; entry positive, final zero; both colors/sides as fixtures permit | GAME_OVER; king and rook unchanged; all rights intact | :x: |
+| TC136: Ordinary invalid move before flag | At entry positive but illegal move; next poll overdue | Ordinary rejection; mover keeps running; next check adjudicates timeout | :x: |
+| TC137: Timed checkmate | Accepted mating move at positive final sample; next source overdue | SUCCESS; CHECKMATE; mover wins; both times frozen at final sample; no later timeout override | :x: |
+| TC138: Timed stalemate | Accepted stalemating move at positive final sample | SUCCESS; STALEMATE; no winner; both frozen at final sample | :x: |
+| TC139: Direct position evaluation | Evaluate live checkmate/stalemate with running clock | Terminal result and correct winner/draw; pause once at evaluation; subsequent polls do not read | :x: |
+| TC140: Terminal immutability | After each terminal status, evaluate different live board and attempt a move | Result unchanged; GAME_OVER; public legal destinations empty; pure analysis still usable | :x: |

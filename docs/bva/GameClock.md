@@ -117,3 +117,21 @@
 | TC63: First minutes exceeding long nanoseconds   | Create clock with 153,722,868 minutes; start; advance 1 s; switch         | Initial both = `153722868 * 60L`; after switch White = initial minus 1, Black = initial. | :white_check_mark: |
 | TC64: Maximum constructor input during countdown | Create clock with `Integer.MAX_VALUE`; start; W 1 s; switch; B 2 s; pause | `(Integer.MAX_VALUE * 60L - 1, Integer.MAX_VALUE * 60L - 2)`; no overflow.               | :white_check_mark: |
 | TC65: Null injected supplier                     | Create `new GameClock(3, null)`                                           | Throws `NullPointerException` as before.                                                 | :white_check_mark: |
+
+## Task 19: Timeout Detection and Enforcement (#85) — `checkpoint()` and `finishMove(boolean terminal)`
+
+**BVA / equivalence partitions:** timed/untimed; running/paused/not started; White/Black active; remaining positive/zero/overdue; normal/terminal completion. Use real GameClock and strict EasyMock LongSupplier. For a one-minute clock use a nonzero start t0, and t0 + 59,999,999,999 / 60,000,000,000 / 60,000,000,001 ns. `checkpoint()` is proposed to debit elapsed time at one sample, reanchor running time, and stop on zero. `finishMove` is called only after an accepted final checkpoint and board commitment; no new sample. Legacy low-level switchTurn remains unchanged (TC51–TC52 are not gameplay).
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC66: Positive boundary | Both colors, active clock has 1 ns left | checkpoint false; active display 1; opponent unchanged; running | :x: |
+| TC67: Exact boundary | Both colors, remaining 0 ns | checkpoint true; active 0; both frozen; one source read | :x: |
+| TC68: Overdue boundary | Both colors, 1 ns overdue or substantially overdue | checkpoint true; active 0; no negative time; inactive unchanged | :x: |
+| TC69: Untimed | Strict supplier with no expectations; checkpoint and completion | false; both -1; no source reads | :x: |
+| TC70: Not started or paused positive | Checkpoint before start and after positive pause; advance time | false; no supplier read; remaining unchanged | :x: |
+| TC71: Paused expired / repeated checkpoint | Pause at zero or checkpoint after flag; advance time and checkpoint again | true; no supplier read; both frozen | :x: |
+| TC72: In-time completion | Running clock; final checkpoint at t; finishMove(false); later read crosses old deadline | No read during finish; exact debit; only opponent decreases from t; no retroactive expiration | :x: |
+| TC73: Fractional accounting | Repeated positive checkpoints, then finish and later return to mover | Fractional elapsed preserved; no refund or double debit | :x: |
+| TC74: Terminal completion | Both colors; positive final checkpoint; finishMove(true); advance time | Both times frozen at accepted instant; no extra source read | :x: |
+| TC75: Paused completion | Positive paused or unstarted clock; checkpoint then finishMove(false) | No read and no resume; next start runs opponent | :x: |
+| TC76: Long arithmetic | Large minute control and a nanoTime wrap across Long.MAX_VALUE to Long.MIN_VALUE | Positive checkpoint; elapsed subtraction stays correct within nanoTime interval contract; no overflow of stored balance | :x: |

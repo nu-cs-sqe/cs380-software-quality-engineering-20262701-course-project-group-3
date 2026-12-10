@@ -19,3 +19,12 @@
 | TC10: Last move highlight          | Complete promotion; select another piece or cancel later attempt | Both original source and destination highlighted; distinct from current selection         | :white_check_mark: |
 | TC11: Clock display while choosing | Timed game; leave modal dialog open for multiple seconds         | Active player clock visibly decreases; opponent clock unchanged until accepted            | :white_check_mark: |
 | TC12: Untimed game                 | Open and close/select from dialog in untimed game                | Both clock labels remain Untimed (or localized equivalent)                                | :white_check_mark: |
+
+## Task 19 (#85) — Modal timeout integration
+
+**Manual integration partitions:** timeout during modal choice; choice versus cancel; no new timer.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC13: Manual late promotion choice | Keep promotion dialog open until clock expires; choose a piece | Timeout visible; no promotion; board, history, captures and last move retained; selection cleared | :x: |
+| TC14: Manual late promotion cancellation | Keep promotion dialog open until clock expires; cancel/close | Same terminal result, no false move or turn, no stale-selection exception | :x: |

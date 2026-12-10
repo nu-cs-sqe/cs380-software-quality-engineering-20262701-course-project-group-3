@@ -79,3 +79,18 @@
 | TC38: Second legal move resumes White display       | Same shared clock setup; W 2 s, e2-e4; B 3 s, e7-e5; W 1 s; refresh                                                                                      | White `Time: 02:57`; Black `Time: 02:57`; both moves `SUCCESS`.                              | :white_check_mark: |
 | TC39: Black expiration display boundary             | Start Blitz; switch immediately; advance 179,999,999,999 ns; refresh; advance 1 ns; refresh; advance 1 ns; refresh                                       | Black `Time: 00:01`, then `Time: 00:00`, then `Time: 00:00`; White `Time: 03:00` throughout. | :white_check_mark: |
 | TC40: Untimed move preserves display                | Create shared untimed clock, state and view; start clock and view updates; play e2-e4; advance 5 s; refresh                                              | Both labels `Time: Untimed`; no refresh timer running; move `SUCCESS`.                       | :white_check_mark: |
+
+## Task 19 (#85) — Clock polling and terminal display
+
+**BVA / equivalence partitions:** existing 200 ms timer, integrated controller versus legacy view-only constructor, both colors, win/draw, timed/untimed, EN/FR. New tests use deterministic EasyMock time and EDT calls; manual evidence rows are separate.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC41: Integrated timeout refresh | Wire real controller/view; invoke actual refresh callback at zero with no click | TIMEOUT; correct winner label; final clock values; timer stopped | :x: |
+| TC42: Positive integrated refresh | Refresh at 1 ns positive; timed timer active | IN_PROGRESS; 00:01 active display; timer remains running | :x: |
+| TC43: Localized timeout draw | Both locales; integrated timeout with insufficient nonflagging material | Localized draw and clock labels; no winner displayed; frozen times | :x: |
+| TC44: Terminal move display | Integrated timed checkmate and stalemate | Correct localized status/result; final clock values; timer stopped | :x: |
+| TC45: Unequal constructor clocks | Construct view after White spent time | White label reads White time; Black label reads Black time | :x: |
+| TC46: Terminal start and disposal | Attempt to start refresh after termination; dispose window | No terminal timer restart; existing disposal behavior preserved | :x: |
+| TC47: Manual timer and board repaint | Shortest preset, select piece and wait for flag without clicking; both colors | Timer detects flag; selection/dots cleared visually; last highlight/history/captures retained; no further moves | :x: |
+| TC48: Manual timed terminal and untimed regression | Timed checkmate/stalemate; untimed moves; English/French | Final result and clocks correct; untimed unaffected; capture screenshot evidence | :x: |

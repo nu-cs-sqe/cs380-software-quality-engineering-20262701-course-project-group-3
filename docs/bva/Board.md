@@ -178,3 +178,20 @@
 | TC34: Occupied king destination   | Otherwise valid CASTLE; friendly or enemy piece on king destination; rook destination empty                                                                            | IllegalArgumentException; complete board unchanged                                                      | :white_check_mark:   |
 | TC35: Occupied rook destination   | Otherwise valid CASTLE; friendly or enemy piece on rook destination; king destination empty                                                                            | IllegalArgumentException; complete board unchanged                                                      | :white_check_mark:   |
 | TC36: Malformed castling geometry | Isolate wrong king origin (rank or file), wrong king destination (rank or file), wrong rook source, or wrong rook destination; populate declared sources when possible | IllegalArgumentException; complete board unchanged; overlapping endpoints cannot cause partial mutation | :white_check_mark:   |
+
+## Task 19 (#85) — `hasInsufficientMatingMaterial(PieceColor color)`
+
+**Proposed scope, pending approval:** conservative material-only impossibility test for legal orthodox positions, not full position reachability. True proves no mate under the supported material rules; false means not proven impossible. Inspect actual pieces and bishop square parity, including promoted pieces. Opposing material can enable cooperative mate. Do not terminate an in-progress game automatically (Task 20).
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC37: Bare king | Candidate side only king; opponent bare king or any nonking material; both colors | true; board unchanged | :x: |
+| TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens) | true | :x: |
+| TC39: Single knight with help | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each | false | :x: |
+| TC40: Two knights | Candidate K+NN versus K | false; inability to force mate does not imply impossibility | :x: |
+| TC41: Single bishop without help | Candidate K+B; opponent K, rook or queen only | true | :x: |
+| TC42: Bishops on one complex | One or more candidate bishops; opposing same-complex bishops, optionally R/Q; no pawns or knights | true; includes promoted bishops | :x: |
+| TC43: Opposite bishop complexes | Candidate bishop pair on different complexes, or opposing bishop on other complex | false | :x: |
+| TC44: Bishop with pawn or knight | Candidate bishop; any pawn or knight on either side, excluding candidate major/pawn shortcut when isolating bishop branch | false | :x: |
+| TC45: Major or pawn | Candidate owns rook, queen or pawn; parameterize each and both colors | false | :x: |
+| TC46: Mixed minor pieces | Candidate bishop and knight versus K | false | :x: |
