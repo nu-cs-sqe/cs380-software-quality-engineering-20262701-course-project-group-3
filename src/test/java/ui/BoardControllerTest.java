@@ -14,7 +14,10 @@ import domain.state.Move;
 import domain.state.MoveType;
 import domain.state.Status;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.LongSupplier;
 
@@ -26,6 +29,7 @@ import static domain.piece.PieceColor.BLACK;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BoardControllerTest {
@@ -571,6 +575,77 @@ class BoardControllerTest {
         assertEquals(Optional.of(blackFrom),
                 controller.getSelectedLocation());
 
+        EasyMock.verify(chooser, listener);
+    }
+
+    @Test
+    void handleSquareClick_ValidEnPassant_CapturesAdjacentPawn() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        assertTrue(gameState.makeMove(board, new Location(6, 4),
+                new Location(4, 4)).isSuccess());
+        assertTrue(gameState.makeMove(board, new Location(1, 0),
+                new Location(2, 0)).isSuccess());
+        assertTrue(gameState.makeMove(board, new Location(4, 4),
+                new Location(3, 4)).isSuccess());
+        assertTrue(gameState.makeMove(board, new Location(1, 3),
+                new Location(3, 3)).isSuccess());
+
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Piece pawn = board.getPiece(from).orElseThrow();
+        Piece capturedPawn = board.getPiece(capturedLocation).orElseThrow();
+        Piece[][] expectedBoard = board.getSnapshot();
+
+        Move expected = new Move(from, to, pawn, capturedPawn,
+                null, MoveType.EN_PASSANT, null, capturedLocation);
+        List<Move> expectedHistory = new ArrayList<>(gameState.getMoveHistory());
+        expectedHistory.add(expected);
+        Map<PieceType, Integer> expectedWhiteCaptures =
+                new HashMap<>(gameState.getPiecesCapturedByWhitePlayer());
+        expectedWhiteCaptures.merge(PieceType.PAWN, 1, Integer::sum);
+        Map<PieceType, Integer> expectedBlackCaptures =
+                gameState.getPiecesCapturedByBlackPlayer();
+
+        PromotionChooser chooser = EasyMock.mock(PromotionChooser.class);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        listener.onTurnChanged("Black");
+        EasyMock.expectLastCall().once();
+        listener.onMoveMade(expectedHistory, expectedWhiteCaptures, expectedBlackCaptures);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(chooser, listener);
+
+        BoardController controller = new BoardController(board, gameState, chooser);
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+
+        assertEquals(Optional.of(from), controller.getSelectedLocation());
+        assertTrue(board.getPiece(to).isEmpty());
+        assertTrue(controller.getLegalDestinations().contains(to));
+        assertTrue(controller.isCaptureDestination(to));
+        assertEquals(4, gameState.getMoveHistory().size());
+
+        controller.handleSquareClick(to);
+
+        expectedBoard[from.getRow()][from.getCol()] = null;
+        expectedBoard[capturedLocation.getRow()][capturedLocation.getCol()] = null;
+        expectedBoard[to.getRow()][to.getCol()] = pawn;
+        Piece[][] actualBoard = controller.getBoardSnapshot();
+        for (int row = 0; row < expectedBoard.length; row++) {
+            assertArrayEquals(expectedBoard[row], actualBoard[row]);
+        }
+        assertSame(pawn, board.getPiece(to).orElseThrow());
+        assertEquals(expectedHistory, gameState.getMoveHistory());
+        assertEquals(expectedWhiteCaptures, gameState.getPiecesCapturedByWhitePlayer());
+        assertEquals(expectedBlackCaptures, gameState.getPiecesCapturedByBlackPlayer());
+        assertEquals(Optional.of(expected), controller.getLastMove());
+        assertEquals("e5xd6", controller.getLastMove().orElseThrow().toAlgebraicNotation());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
         EasyMock.verify(chooser, listener);
     }
 

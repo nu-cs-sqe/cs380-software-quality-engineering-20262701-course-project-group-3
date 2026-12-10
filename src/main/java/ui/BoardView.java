@@ -146,8 +146,6 @@ public final class BoardView extends JPanel {
     }
 
     private void drawLegalDestinations(Graphics2D g, int tile, int ox, int oy) {
-        Piece[][] snapshot = boardController.getBoardSnapshot();
-
         // filled dot (quiet moves)
         int dotDiameter = (int) (tile * LEGAL_MOVE_DOT_RATIO);
         int dotInset = (tile - dotDiameter) / 2;
@@ -164,7 +162,7 @@ public final class BoardView extends JPanel {
         for (Location dest : boardController.getLegalDestinations()) {
             int row = dest.getRow();
             int col = dest.getCol();
-            boolean isCapture = snapshot[row][col] != null;
+            boolean isCapture = boardController.isCaptureDestination(dest);
 
             if (isCapture) {
                 g.setStroke(new BasicStroke(strokeWidth));

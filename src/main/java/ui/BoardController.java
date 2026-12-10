@@ -4,6 +4,7 @@ import domain.Board;
 import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
+import domain.piece.Pawn;
 import domain.state.Status;
 import domain.piece.PieceType;
 import domain.state.Move;
@@ -108,6 +109,17 @@ public class BoardController {
         selectedLocation = location;
         legalDestinations =
                 gameState.getLegalDestinations(board, location);
+    }
+
+    public boolean isCaptureDestination(Location location) {
+        if (selectedLocation == null || !legalDestinations.contains(location)) {
+            return false;
+        }
+
+        // A legal pawn move to an empty square on another file is en passant.
+        return board.getPiece(location).isPresent()
+                || (board.getPiece(selectedLocation).orElse(null) instanceof Pawn
+                && selectedLocation.getCol() != location.getCol());
     }
 
     public Optional<Move> getLastMove() {
