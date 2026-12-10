@@ -24,6 +24,7 @@ public class GameState {
     private PieceColor activeColor = PieceColor.WHITE;
 
     private Status status = Status.IN_PROGRESS;
+    private PieceColor timeoutWinner;
     private int halfmoveClock = 0;
     private int fullmoveNumber = 1;
     private Location enPassantTarget;
@@ -79,7 +80,7 @@ public class GameState {
     }
 
     public Optional<PieceColor> getWinner() {
-        return Optional.empty();
+        return Optional.ofNullable(timeoutWinner);
     }
 
     /** Returns true only when this call terminates the game by timeout. */
@@ -87,6 +88,7 @@ public class GameState {
         if (isGameOver() || !clock.checkpoint()) {
             return false;
         }
+        timeoutWinner = activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
         status = Status.TIMEOUT;
         return true;
     }

@@ -4525,6 +4525,52 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 60000000000", "WHITE, 60000000001",
+        "BLACK, 60000000000", "BLACK, 90000000000"})
+    void checkTimeout_ActivePlayerFlags_RecordsOpponentWinAndFreezesClock(
+            PieceColor flagging, long elapsed) {
+        long start = 123L;
+        LongSupplier source = mockTimeSource(start);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+        long turnStart = start;
+        if (flagging == BLACK) {
+            turnStart += 2_000_000_000L;
+            setTime(source, turnStart);
+            assertSuccessfulMove(board, state, 6, 4, 4, 4);
+        }
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        Map<PieceType, Integer> whiteCaptures = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = state.getPiecesCapturedByBlackPlayer();
+        int halfmove = state.getHalfmoveClock();
+        int fullmove = state.getFullmoveNumber();
+        Optional<Location> target = state.getEnPassantTarget();
+        String activePlayer = state.getActivePlayerName();
+
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(turnStart + elapsed);
+        EasyMock.replay(source);
+        assertTrue(state.checkTimeout(board));
+        EasyMock.verify(source);
+
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertTrue(state.isGameOver());
+        assertEquals(Optional.of(flagging == WHITE ? BLACK : WHITE), state.getWinner());
+        assertRemaining(clock, flagging == WHITE ? 0L : 58L, flagging == WHITE ? 60L : 0L);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(whiteCaptures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, state.getPiecesCapturedByBlackPlayer());
+        assertBookkeeping(state, halfmove, fullmove, target);
+        assertCastlingRights(state, true, true, true, true);
+        assertEquals(activePlayer, state.getActivePlayerName());
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);

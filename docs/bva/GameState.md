@@ -365,8 +365,8 @@ These cases concern initialization mentioned by the instructor. They should be t
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC123: Positive and untimed polling | Timed positive (including 1 ns); untimed; call checkTimeout | No transition; IN_PROGRESS; no winner; untimed no read | :white_check_mark: |
-| TC124: White flags | Standard board, White reaches zero; poll | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change | :x: |
-| TC125: Black flags | White completes move after 2 s; Black reaches zero; poll | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control | :x: |
+| TC124: White flags | Standard board, White reaches zero; poll | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change | :white_check_mark: |
+| TC125: Black flags | White completes move after 2 s; Black reaches zero; poll | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control | :white_check_mark: |
 | TC126: Timeout draw | Nonflagging side bare king / single minor without help / same-complex bishops; both colors | TIMEOUT; no winner; frozen clocks | :x: |
 | TC127: Supported material win | Nonflagging side two knights or single minor with supporting opposing material | TIMEOUT; nonflagging side winner; no automatic draw before flag | :x: |
 | TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source | No transition, read or result change | :x: |
