@@ -3660,6 +3660,21 @@ class GameStateTest {
         assertEquals(Status.IN_PROGRESS, gameState.getStatus());
     }
 
+    @Test
+    void makeMove_EnPassantTargetOccupiedByFriendlyPiece_RejectsMove() {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        board.setPiece(from, new Pawn(WHITE));
+        prepareWhiteEnPassant(board, gameState, 3);
+        board.setPiece(to, new Knight(WHITE));
+
+        assertEquals(Optional.of(to), gameState.getEnPassantTarget());
+        assertIllegalEnPassant(board, gameState, from, to);
+        assertEquals(MoveType.NORMAL, gameState.createMove(board, from, to).getMoveType());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
