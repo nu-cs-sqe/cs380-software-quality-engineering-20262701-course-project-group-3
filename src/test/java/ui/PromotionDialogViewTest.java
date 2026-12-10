@@ -75,6 +75,22 @@ class PromotionDialogViewTest {
         });
     }
 
+    @Test
+    void choosePromotion_FrenchLocale_DisplaysFrenchStrings() {
+        withLocale(Locale.FRENCH, () -> {
+            String[] options = {
+                    "Dame", "Tour", "Fou", "Cavalier", "Annuler"
+            };
+
+            assertDialogChoice(
+                    "Promotion du pion",
+                    "Choisissez une pièce de promotion :",
+                    options,
+                    3,
+                    Optional.of(PieceType.KNIGHT));
+        });
+    }
+
     private void assertDialogChoice(
             String title,
             String prompt,

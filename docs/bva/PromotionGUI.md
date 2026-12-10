@@ -9,7 +9,7 @@
 |------------------------------------|------------------------------------------------------------------|-------------------------------------------------------------------------------------------|--------------|
 | TC01: Choice set                   | Open promotion dialog on legal destination                       | Exactly four choices: queen, rook, bishop, knight; no king/pawn; no default move on close | :white_check_mark:          |
 | TC02: English strings              | Set English locale, open dialog                                  | Localized title, prompt and all four piece names; no missing-key markers                  | :white_check_mark:          |
-| TC03: French strings               | Set French locale, open dialog                                   | Localized title, prompt and all four piece names; no missing-key markers                  | :x:          |
+| TC03: French strings               | Set French locale, open dialog                                   | Localized title, prompt and all four piece names; no missing-key markers                  | :white_check_mark:          |
 | TC04: Choice mapping               | Select each displayed option in separate attempts                | Maps to corresponding PieceType, including knight                                         | :x:          |
 | TC05: Dialog close/cancel          | Cancel button or window close                                    | No move; previous board and history preserved                                             | :x:          |
 | TC06: Board redraw                 | Complete white and black promotion with each type                | New sprite with chosen type and original color; source empty                              | :x:          |
