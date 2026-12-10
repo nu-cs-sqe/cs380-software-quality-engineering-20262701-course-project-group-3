@@ -1,5 +1,5 @@
 # BVA Analysis for Move
-# Author: Sebastian Pacheco
+# Author: Sebastian Pacheco, Larry Ling
 
 **Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible states. See the Task 16 section below for promotion-rank validation and resulting-piece semantics. Actual board execution is covered in Board.md; castling and en passant execution remain separate features.
 
