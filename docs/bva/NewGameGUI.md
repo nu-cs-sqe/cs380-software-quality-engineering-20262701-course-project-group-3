@@ -13,8 +13,8 @@ Terminal-only replay; New Game returns to setup; Rematch preserves names, colors
 | TC01: Fresh configuration | All four time controls; two independent sessions | Correct names, initial board, white turn, independent clocks and objects | :white_check_mark: |
 | TC02: Fresh clock origin | Advance old time; start replacement at a later origin | Full selected preset; only White counts down; untimed never samples | :white_check_mark: |
 | TC03: Dirty previous game | Capture, move counters, en passant, lost castling rights, agreement or resignation | Fresh history, captures, counters, EP, rights and result; original unchanged | :white_check_mark: |
-| TC04: Dispose running session | Live timed/untimed, repeated disposal; stale refresh/start | Stop refresh and freeze elapsed clock once; do not adjudicate abandonment | :x: |
-| TC05: Dispose terminal session | Terminal timed/untimed, repeated disposal | No further clock sample or result mutation | :x: |
+| TC04: Dispose running session | Live timed/untimed, repeated disposal; stale refresh/start | Stop refresh and freeze elapsed clock once; do not adjudicate abandonment | :white_check_mark: |
+| TC05: Dispose terminal session | Terminal timed/untimed, repeated disposal | No further clock sample or result mutation | :white_check_mark: |
 | TC06: Replay navigation | New Game or Rematch after terminal; repeated/queued actions | Deactivate old session before window closure; exactly one setup or start callback; duplicate setup submission ignored; rematch preserves configuration | :x: |
 | TC07: Replay control availability | Live/terminal, configured/unconfigured, both locales | Only configured terminal session exposes enabled localized actions | :x: |
 | TC08: Fresh display | Dirty old game with capture/check/history; replacement | No old capture, history, turn, check, selection or clock leakage | :x: |

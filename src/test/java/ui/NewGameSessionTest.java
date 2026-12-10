@@ -21,6 +21,11 @@ import domain.state.GameState;
 import java.util.Arrays;
 import static domain.state.CheckFixtures.square;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import domain.GameClock;
+import static org.easymock.EasyMock.expect;
+import static org.easymock.EasyMock.replay;
+import static org.easymock.EasyMock.strictMock;
+import static org.easymock.EasyMock.verify;
 
 class NewGameSessionTest {
     private static final long SECOND = 1_000_000_000L;
@@ -163,5 +168,45 @@ class NewGameSessionTest {
                                       String king, String queenside, String kingside) {
         assertTrue(state.getLegalDestinations(board, square(king)).contains(square(queenside)));
         assertTrue(state.getLegalDestinations(board, square(king)).contains(square(kingside)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, false", "true, true", "false, false", "false, true"})
+    void disposeSession_LiveOrTerminal_StopsClockAndCallbacks(boolean timed, boolean terminal) {
+        SwingTestSupport.onEventThread(() -> {
+            LongSupplier time = strictMock(LongSupplier.class);
+            if (timed) {
+                expect(time.getAsLong()).andReturn(123L);
+                expect(time.getAsLong()).andReturn(123L + 2 * SECOND);
+            }
+            replay(time);
+            Board board = new Board(true);
+            GameClock clock = new GameClock(timed ? 3 : 0, time);
+            GameState state = new GameState("Alice", "Bob", clock);
+            BoardController controller = new BoardController(board, state);
+            GameStatsView view = new GameStatsView("Alice", "Bob", clock, controller);
+            controller.addListener(view);
+            try {
+                clock.start();
+                view.startClockUpdates();
+                assertEquals(timed, view.isClockUpdatesRunning());
+                if (terminal) {
+                    assertTrue(controller.offerDraw(color -> true));
+                }
+                view.disposeSession();
+                view.disposeSession();
+                view.startClockUpdates();
+                view.refreshClocks();
+                assertFalse(view.isClockUpdatesRunning());
+                assertEquals(timed ? 178L : -1L, clock.getRemainingSeconds(PieceColor.WHITE));
+                assertEquals(timed ? 180L : -1L, clock.getRemainingSeconds(PieceColor.BLACK));
+                assertEquals(terminal ? Status.DRAW_AGREEMENT : Status.IN_PROGRESS,
+                        state.getStatus());
+                verify(time);
+            } finally {
+                view.stopClockUpdates();
+            }
+            return null;
+        });
     }
 }

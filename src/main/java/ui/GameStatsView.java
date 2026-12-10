@@ -64,6 +64,7 @@ public final class GameStatsView implements GameStateListener {
     private final JLabel whiteClockLabel;
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
+    private boolean disposed;
 
     private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
@@ -91,7 +92,7 @@ public final class GameStatsView implements GameStateListener {
     static final double HISTORY_TO_BOARD_RATIO = 0.5; // history width relative to board side
 
     void startClockUpdates() {
-        if (!clock.isTimed() || status != Status.IN_PROGRESS) {
+        if (disposed || !clock.isTimed() || status != Status.IN_PROGRESS) {
             return;
         }
 
@@ -106,6 +107,16 @@ public final class GameStatsView implements GameStateListener {
         if (clockRefreshTimer != null) {
             clockRefreshTimer.stop();
         }
+    }
+
+    /** Releases this session without changing its recorded game result. */
+    void disposeSession() {
+        if (disposed) {
+            return;
+        }
+        disposed = true;
+        stopClockUpdates();
+        clock.pause();
     }
 
     /**
@@ -214,6 +225,9 @@ public final class GameStatsView implements GameStateListener {
      * Must be called on the Swing Event Dispatch Thread.
      */
     void refreshClocks() {
+        if (disposed) {
+            return;
+        }
         if (controller != null) {
             controller.checkTimeout();
         }
@@ -376,6 +390,9 @@ public final class GameStatsView implements GameStateListener {
 
         // scroll to the newest move once layout has run
         SwingUtilities.invokeLater(() -> {
+            if (disposed) {
+                return;
+            }
             var bar = moveScrollPane.getVerticalScrollBar();
             bar.setValue(bar.getMaximum());
         });
