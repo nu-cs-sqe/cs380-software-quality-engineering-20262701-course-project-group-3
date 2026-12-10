@@ -17,3 +17,16 @@
 | TC08: Last successful move | Make a promotion, then select another square or cancel another promotion | Last move remains prior accepted move; source and destination available for rendering | :white_check_mark: |
 | TC09: Initial last move    | New controller before any move                                           | No last move available                                                                | :white_check_mark: |
 | TC10: Failed move result   | Attempt a move that GameState rejects after selection                    | No success notifications; no last-move update                                         | :white_check_mark: |
+
+## Task 17: En Passant Capture (#83)
+
+**Scope:** Headless controller integration, capture classification for an empty en passant destination, successful-move notifications and last-move state. Use real board and game state; EasyMock for listeners and PromotionChooser when verifying interactions. Account for the initial synchronization callbacks in `addListener()` separately from move notifications. Pure visual behavior (capture ring, board redraw, last-move highlighting and captured-piece panel) is verified manually.
+
+**BVA / equivalence partitions:** Selected/unselected source; legal/illegal destination; legal capture onto occupied square/empty en passant square; quiet move; no promotion prompt for en passant.
+
+### Method under test: `handleSquareClick(Location)`, `isCaptureDestination(Location)` (proposed)
+
+| Test case                                  | System under test                                                                                                                             | Expected output                                                                                                                                                                                                                                  | Implemented? |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
+| TC11: En passant selection and execution   | White e5; Black d7-d5; select e5, then d6                                                                                                     | d6 classified as capture despite empty square; one successful move; updated snapshot/history/captured maps; correct last move; selection cleared; chooser never called; turn and move listeners each notified once after initial synchronization | :x:          |
+| TC12: Capture classification partitions    | Query ordinary legal capture, quiet legal move, illegal destination (including an occupied square), or destination without a selected source  | True only for legal capture destinations; false otherwise; board and history unchanged                                                                                                                                                           | :x:          | 
