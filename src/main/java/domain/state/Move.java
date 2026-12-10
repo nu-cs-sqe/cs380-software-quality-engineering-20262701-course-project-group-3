@@ -55,19 +55,28 @@ public final class Move {
         this.rookMovement = rookMovement;
         this.capturedLocation = capturedLocation;
 
-        validatePromotion(movedPiece, promotion);
+        validatePromotion(movedPiece, to, promotion);
         validateSpecialMove(moveType, movedPiece, capturedPiece, promotion);
     }
 
-    private static void validatePromotion(Piece movedPiece, PieceType promotion) {
+    private static void validatePromotion(
+            Piece movedPiece, Location to, PieceType promotion) {
+
         if (promotion == null) {
             return;
         }
+
         if (!(movedPiece instanceof Pawn)) {
             throw new IllegalArgumentException("Only pawns can promote");
         }
+
         if (promotion == PieceType.KING || promotion == PieceType.PAWN) {
             throw new IllegalArgumentException("Invalid promotion piece");
+        }
+
+        if (!requiresPromotion(movedPiece, to)) {
+            throw new IllegalArgumentException(
+                    "Promotion requires the final rank");
         }
     }
 

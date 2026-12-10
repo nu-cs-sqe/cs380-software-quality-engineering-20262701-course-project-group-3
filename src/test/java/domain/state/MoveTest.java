@@ -549,6 +549,19 @@ public class MoveTest {
         assertEquals("e2xf1=B", capturePromotion.toAlgebraicNotation());
     }
 
+    @Test
+    void constructor_WhitePrematurePromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(2, 4);
+        Location to = new Location(1, 4);
+
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        PieceType.QUEEN, MoveType.NORMAL));
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,
