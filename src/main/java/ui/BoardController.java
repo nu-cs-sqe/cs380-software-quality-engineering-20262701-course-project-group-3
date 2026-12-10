@@ -42,8 +42,8 @@ public class BoardController {
     private void fireMoveMade() {
         for (GameStateListener listener : listeners) {
             listener.onMoveMade(gameState.getMoveHistory(),
-                                gameState.getWhitePlayerCapturedPieces(),
-                                gameState.getBlackPlayerCapturedPieces());
+                                gameState.getPiecesCapturedByWhitePlayer(),
+                                gameState.getPiecesCapturedByBlackPlayer());
         }
     }
 

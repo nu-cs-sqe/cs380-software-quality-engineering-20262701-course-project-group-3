@@ -989,9 +989,9 @@ class GameStateTest {
         // GameState.makeMove files a capture under the captured piece's color,
         // so the Black pawn White just took counts toward BLACK
         for (PieceType pieceType : PieceType.values()) {
-            int expectedBlackCount = (pieceType == PieceType.PAWN) ? 1 : 0;
-            assertEquals(0, gameState.getCapturedPieceCount(WHITE, pieceType));
-            assertEquals(expectedBlackCount, gameState.getCapturedPieceCount(BLACK, pieceType));
+            int expectedWhiteCount = (pieceType == PieceType.PAWN) ? 1 : 0;
+            assertEquals(expectedWhiteCount, gameState.getCapturedPieceCount(WHITE, pieceType));
+            assertEquals(0, gameState.getCapturedPieceCount(BLACK, pieceType));
         }
     }
 
@@ -1826,7 +1826,7 @@ class GameStateTest {
         assertEquals(PieceType.PAWN, captured.getType());
         assertEquals(BLACK, captured.getColor());
         assertEquals(1,
-                gameState.getCapturedPieceCount(BLACK, PieceType.PAWN));
+                gameState.getCapturedPieceCount(WHITE, PieceType.PAWN));
 
         assertRemaining(clock, 174L, 177L);
 

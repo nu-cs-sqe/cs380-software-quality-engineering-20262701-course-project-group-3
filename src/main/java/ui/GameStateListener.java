@@ -15,7 +15,7 @@ public interface GameStateListener {
     }
 
     default void onMoveMade(List<Move> moveHistory,
-                            Map<PieceType, Integer> whitePlayerCapturedPieces,
-                            Map<PieceType, Integer> blackPlayerCapturedPieces) {
+                            Map<PieceType, Integer> piecesCapturedByWhitePlayer,
+                            Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
     }
 }

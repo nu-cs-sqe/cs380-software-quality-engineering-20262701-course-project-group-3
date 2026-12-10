@@ -224,8 +224,8 @@ public final class GameStatsView implements GameStateListener {
      * <p> Updates history panel to show list of made moves
      */
     public void onMoveMade(List<Move> moveHistory,
-                           Map<PieceType, Integer> whitePlayerCapturedPieces,
-                           Map<PieceType, Integer> blackPlayerCapturedPieces) {
+                           Map<PieceType, Integer> piecesCapturedByWhitePlayer,
+                           Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
         moveGrid.removeAll();
 
         for (int i = 0; i < moveHistory.size(); i++) {
@@ -417,6 +417,7 @@ public final class GameStatsView implements GameStateListener {
             style(nameLabel, 10, textColor);
             style(clockLabel, 10, textColor);
 
+            // TODO: List each player's captured pieces
             JLabel capturedTitle = new JLabel(I18n.get().t("gameStatsView.capturedLabel"));
             style(capturedTitle, 10, textColor);
             captured.add(capturedTitle);
