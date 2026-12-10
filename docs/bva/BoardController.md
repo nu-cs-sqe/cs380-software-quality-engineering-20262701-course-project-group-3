@@ -83,3 +83,20 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 |--------------------------------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------|--------------------|
 | TC25: Terminal capture notification order        | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :white_check_mark: |
 | TC26: Post-draw clicks, polls and late listeners | Further clicks/poll; late listener after draw                          | No transition events; late listener initial turn/status only                   | :white_check_mark: |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed; positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Methods under test: `claimFiftyMoveDraw()` and `canClaimFiftyMoveDraw()`
+
+| Test case                        | System under test                                                              | Expected output                                                             | Implemented? |
+| -------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ------------ |
+| TC27: Accepted status-only claim | Eligible selected position; successful claim                                   | One status event, no turn/move; selection cleared; prior last move retained | :x:          |
+| TC28: Rejected claim or timeout  | Ineligible positive claim; expired ineligible/eligible claim; already terminal | No event if live; one TIMEOUT event if new timeout; no duplicate events     | :x:          |
+
+<!-- End Task 21 BVA. -->
+<!-- Case IDs above remain reserved. -->
+<!-- Later task sections append below. -->

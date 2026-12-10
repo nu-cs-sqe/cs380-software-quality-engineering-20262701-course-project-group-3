@@ -111,3 +111,21 @@ are separate.
 | Test case                                          | System under test                                           | Expected output                                                                         | Implemented?       |
 |----------------------------------------------------|-------------------------------------------------------------|-----------------------------------------------------------------------------------------|--------------------|
 | TC49: Localized material draw and terminal display | Integrated final capture; English/French; timed and untimed | Localized draw, no winner; timer stopped; final labels/history/capture display retained | :white_check_mark: |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed; positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Methods under test: `onTurnChanged()`, `onGameStatusChanged()` and claim button action
+
+| Test case                      | System under test                                         | Expected output                                                                      | Implemented? |
+| ------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------ |
+| TC50: Claim button eligibility | Initial/99, 100/101, reset by pawn, 150 or other terminal | Disabled, enabled, disabled, disabled respectively; controller-less constructor safe | :x:          |
+| TC51: Claim button deadline    | Click enabled button before deadline vs at deadline       | Draw vs timeout; history/captures unchanged; clock timer stops; no fake move         | :x:          |
+| TC52: Localized draw results   | English/French fifty and seventy-five results             | Distinct localized reason, no winner; final labels frozen                            | :x:          |
+
+<!-- End Task 21 BVA. -->
+<!-- Case IDs above remain reserved. -->
+<!-- Later task sections append below. -->

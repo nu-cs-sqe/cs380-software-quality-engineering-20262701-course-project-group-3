@@ -502,3 +502,46 @@ selection and confirmation are covered at the end.
 | TC147: Positive clock                     | Blitz clock, EasyMock source; active clock at 1 ns positive; `resign`                      | `RESIGNED`; no timeout recorded                                                                           | ✅           |
 | TC149: Overdue flag, other player resigns | White's clock overdue; `resign(BLACK)`                                                     | `TIMED_OUT`; status `TIMEOUT`; White flagged; resignation not recorded                                    | ✅           |
 | TC151: Repeated resignation               | `resign(WHITE)` then `resign(WHITE)` again, and then `resign(BLACK)`                       | First `RESIGNED`; later calls `ALREADY_OVER`; result unchanged                                            | ✅           |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed; positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Method under test: `canClaimFiftyMoveDraw()`
+
+| Test case                               | System under test                              | Expected output                             | Implemented? |
+| --------------------------------------- | ---------------------------------------------- | ------------------------------------------- | ------------ |
+| TC153: Eligibility around 100 halfmoves | 98→99→100→101 quiet legal moves                | False at 98/99; true at 100/101; still live | :x:          |
+| TC154: Eligibility at 149 halfmoves     | 148→149 quiet moves                            | Still live and eligible at 149              | :x:          |
+| TC155: Pure eligibility query           | Pure eligibility query with strict time source | No time reads or state changes              | :x:          |
+
+### Method under test: `makeMove(Board, Location, Location)`
+
+| Test case                                | System under test                                                                                         | Expected output                                                                                                   | Implemented? |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------ |
+| TC156: Automatic draw at 150             | 149→150 quiet move, both colors using supported fixture                                                   | SUCCESS; SEVENTY_FIVE_MOVE_DRAW; no winner; claim unavailable; final turn/history/H/F/EP/rights/captures retained | :x:          |
+| TC157: Existing terminal-rule precedence | At 149 quiet mating, stalemating or material-dead move; existing counter helper seeds a defensive fixture | Checkmate wins over automatic draw; stalemate/material priority preserved                                         | :x:          |
+| TC158: Final deadline boundary           | At 149 final precommit 1 ns positive vs exact expiry or 1 ns overdue                                      | In-time terminal freezes at final sample; expired rejected as TIMEOUT; no move                                    | :x:          |
+
+### Method under test: `makeMove(Board, Location, Location)` (counter resets and castling)
+
+| Test case                           | System under test                                           | Expected output                                  | Implemented? |
+| ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ | ------------ |
+| TC159: Pawn or capture resets count | Pawn move or capture at H=100/149; quiet promotion at H=149 | H=0; eligibility false; no move-count draw       | :x:          |
+| TC160: Castling at threshold        | Quiet castle near threshold with rights intact              | H increments; at 150 auto draw if otherwise live | :x:          |
+
+### Method under test: `claimFiftyMoveDraw(Board)`
+
+| Test case                           | System under test                                                                   | Expected output                                                                                     | Implemented? |
+| ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------ |
+| TC161: Accepted claim at final 1 ns | Eligible active White/Black, 1 ns positive at claim, next hypothetical time overdue | Accepted; FIFTY_MOVE_DRAW; one sample; no turn switch; complete state unchanged except status/clock | :x:          |
+| TC162: Expired claim precedence     | Eligible or ineligible claim at exact deadline or 1 ns overdue                      | TIMEOUT has precedence; claim not accepted; winner or draw follows directional material             | :x:          |
+| TC163: Ineligible positive claim    | Ineligible live claim at H=99 before expiry                                         | False; still live and running; no mutation except checkpoint debit                                  | :x:          |
+| TC164: Untimed claim                | Eligible untimed claim at H=100/101/149; prior capture retained                     | Accepted; no reads, no move/history/turn/counter changes                                            | :x:          |
+| TC165: Terminal claim immutability  | Claim after any terminal status; repeat accepted claim                              | False; no read or result change; no further gameplay                                                | :x:          |
+
+<!-- End Task 21 BVA. -->
+<!-- Case IDs above remain reserved. -->
+<!-- Later task sections append below. -->

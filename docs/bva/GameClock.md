@@ -146,3 +146,20 @@ are not gameplay).
 | TC74: Terminal completion                  | Both colors; positive final checkpoint; finishMove(true); advance time                   | Both times frozen at accepted instant; no extra source read                                                             | :white_check_mark: |
 | TC75: Paused completion                    | Positive paused or unstarted clock; checkpoint then finishMove(false)                    | No read and no resume; next start runs opponent                                                                         | :white_check_mark: |
 | TC76: Long arithmetic                      | Large minute control and a nanoTime wrap across Long.MAX_VALUE to Long.MIN_VALUE         | Positive checkpoint; elapsed subtraction stays correct within nanoTime interval contract; no overflow of stored balance | :white_check_mark: |
+
+## Task 21: Fifty-Move and Seventy-Five-Move Rules
+
+**Scope:** Completed-halfmove claims at 100 and automatic draws at 150; existing terminal results and exact deadline precedence are preserved. No repetition or prospective-move claims.
+
+**BVA / equivalence partitions:** Below/at/above 100; 149/150; quiet move versus pawn move or capture; timed/untimed; positive, exact-zero and overdue deadlines; live versus terminal.
+
+### Method under test: `freezeAtCheckpoint()`
+
+| Test case                            | System under test                                                                                     | Expected output                                                                            | Implemented? |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
+| TC77: Freeze without clock switch    | White/Black running with unequal balances, positive checkpoint; freeze; inspect after later timestamp | No read during freeze; both balances unchanged; restart for test proves original ownership | :x:          |
+| TC78: Nonrunning and repeated freeze | Untimed, unstarted, paused, repeated freeze                                                           | No reads, no ownership change; no resume                                                   | :x:          |
+
+<!-- End Task 21 BVA. -->
+<!-- Case IDs above remain reserved. -->
+<!-- Later task sections append below. -->
