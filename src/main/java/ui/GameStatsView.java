@@ -24,6 +24,10 @@ import javax.swing.JComponent;
 import javax.swing.JTextArea;
 import java.awt.BorderLayout;
 import javax.swing.Timer;
+import javax.swing.JScrollPane;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
+import java.awt.GridLayout;
 
 /**
  * <u>GameStatsView</u>
@@ -43,6 +47,10 @@ public final class GameStatsView implements GameStateListener {
     private static final double MIN_SCALE = 0.5;
     private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
     private static final int HISTORY_BASE_WIDTH = 200;
+    private static final int MOVE_FONT_SIZE = 14;
+
+    private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
+    private final JScrollPane moveScrollPane;
 
     public JLabel currentPlayerLabel;
     public JLabel gameStatusLabel;
@@ -122,6 +130,22 @@ public final class GameStatsView implements GameStateListener {
         gameStatusLabel = new JLabel();
         historyPanel.addFooterLabel(currentPlayerLabel, 14);
         historyPanel.addFooterLabel(gameStatusLabel, 14);
+
+        moveGrid.setOpaque(false);
+
+        // NORTH keeps rows at their natural height instead of stretching to fill the viewport
+        JPanel moveListWrapper = new JPanel(new BorderLayout());
+        moveListWrapper.setOpaque(false);
+        moveListWrapper.add(moveGrid, BorderLayout.NORTH);
+
+        moveScrollPane = new JScrollPane(moveListWrapper);
+        moveScrollPane.setBorder(null);
+        moveScrollPane.setOpaque(false);
+        moveScrollPane.getViewport().setOpaque(false);
+        moveScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+        moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1)); // let BoxLayout hand it the leftover space
+        historyPanel.add(moveScrollPane);
     }
 
     /**
@@ -198,7 +222,31 @@ public final class GameStatsView implements GameStateListener {
      * <p> Updates history panel to show list of made moves
      */
     public void onMoveMade(List<Move> moveHistory) {
-        // TODO: Append move row
+        moveGrid.removeAll();
+
+        for (int i = 0; i < moveHistory.size(); i++) {
+            if (i % 2 == 0) {
+                moveGrid.add(moveCell((i / 2 + 1) + ".", true)); // move number, before white's move
+            }
+            moveGrid.add(moveCell(moveHistory.get(i).toAlgebraicNotation(), false));
+        }
+
+        moveGrid.revalidate();
+        moveGrid.repaint();
+
+        // scroll to the newest move once layout has run
+        SwingUtilities.invokeLater(() -> {
+            var bar = moveScrollPane.getVerticalScrollBar();
+            bar.setValue(bar.getMaximum());
+        });
+    }
+
+    private JLabel moveCell(String text, boolean bold) {
+        JLabel cell = new JLabel(text);
+        cell.setForeground(Color.WHITE);
+        cell.setFont(new Font("Arial", bold ? Font.BOLD : Font.PLAIN,
+                (int) Math.round(MOVE_FONT_SIZE * historyPanel.getScale())));
+        return cell;
     }
 
     /**
@@ -300,6 +348,7 @@ public final class GameStatsView implements GameStateListener {
 
             int pad = (int) Math.round(8 * scale);
             setBorder(new EmptyBorder(pad, pad * 2, pad, pad * 2));
+            onScaleChanged(scale);
         }
 
         /**
@@ -330,6 +379,13 @@ public final class GameStatsView implements GameStateListener {
             labels.add(content);
             baseSizes.add(baseSize);
             add(content);
+        }
+
+        protected double getScale() {
+            return lastScale > 0 ? lastScale : 1.0;
+        }
+
+        protected void onScaleChanged(double scale) {
         }
     }
 

@@ -152,6 +152,35 @@ public final class Move {
                 && Objects.equals(capturedLocation, other.capturedLocation);
     }
 
+    public String toAlgebraicNotation() {
+        if (moveType == MoveType.CASTLE) {
+            return to.getCol() > from.getCol() ? "O-O" : "O-O-O";
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(pieceLetter(movedPiece.getType()));
+        sb.append(square(from));
+        sb.append(getCapturedPiece().isPresent() ? "x" : "-"); // also covers en passant
+        sb.append(square(to));
+        getPromotion().ifPresent(p -> sb.append("=").append(pieceLetter(p)));
+        return sb.toString();
+    }
+
+    private String square(Location loc) {
+        return "" + (char) ('a' + loc.getCol()) + (8 - loc.getRow());
+    }
+
+    private String pieceLetter(PieceType type) {
+        switch (type) {
+            case KING: return "K";
+            case QUEEN: return "Q";
+            case ROOK: return "R";
+            case BISHOP: return "B";
+            case KNIGHT: return "N";
+            default: return ""; // pawns have no letter
+        }
+    }
+
     @Override
     public String toString() {
         return String.format(
