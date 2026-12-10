@@ -26,5 +26,5 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC13: Manual late promotion choice | Keep promotion dialog open until clock expires; choose a piece | Timeout visible; no promotion; board, history, captures and last move retained; selection cleared | :x: |
-| TC14: Manual late promotion cancellation | Keep promotion dialog open until clock expires; cancel/close | Same terminal result, no false move or turn, no stale-selection exception | :x: |
+| TC13: Manual late promotion choice | Keep promotion dialog open until clock expires; choose a piece | Timeout visible; no promotion; board, history, captures and last move retained; selection cleared | :white_check_mark: |
+| TC14: Manual late promotion cancellation | Keep promotion dialog open until clock expires; cancel/close | Same terminal result, no false move or turn, no stale-selection exception | :white_check_mark: |
