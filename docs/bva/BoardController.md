@@ -111,3 +111,17 @@ ownership.
 | Test case                  | System under test                                                                               | Expected output                                                                  | Implemented?       |
 |----------------------------|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|--------------------|
 | TC29: Current checked king | Real controller clicks give check, reject an unrelated click and resolve check for either color | Current active king only; no query side effects; selection and history unchanged | :white_check_mark: |
+
+## Task 25: Draw by Agreement
+
+**Scope:** Local two-player mutual consent; a distinct terminal result; exact acceptance checkpoint. No persistent offer state.
+
+### Method under test: `offerDraw(Predicate<PieceColor> confirmation)`
+
+| Test case | System under test | Expected output | Implemented? |
+|-----------|-------------------|-----------------|--------------|
+| TC30: Affirmative consent | Both active colors; selected legal piece; consent callback true before expiry | True; correct offerer; selection cleared; exactly one DRAW_AGREEMENT status, no move/turn event | :x: |
+| TC31: Acceptance at expired deadline | Consent returns true with no prior timeout notification; exact or overdue deadline | False; selection cleared; exactly one TIMEOUT status; no fake move or turn | :x: |
+| TC32: Declined or dismissed offer | Live selection; callback false | False; no status event, no clock pause; selection and game retained | :x: |
+| TC33: Stale confirmation | Terminal before offer, or timeout/move during callback, or recursive offer attempt | No extra dialog on terminal/reentrant call; stale consent cannot change current result or position; no duplicate status | :x: |
+| TC34: Repeated terminal action | Attempt offer again after a newly agreed draw or timeout | False; no callback, sample or additional event | :x: |
