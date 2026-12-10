@@ -889,6 +889,20 @@ public class GameClockTest {
         EasyMock.verify(source);
     }
 
+    @Test
+    void checkpoint_LargeDurationAndNanoTimeWrap_PreservesElapsedTime() {
+        long start = Long.MAX_VALUE - 499_999_999L;
+        long sample = Long.MIN_VALUE + 500_000_000L;
+        LongSupplier source = strictTimeSource(start, sample, sample);
+        GameClock clock = new GameClock(Integer.MAX_VALUE, source);
+        long seconds = Integer.MAX_VALUE * 60L;
+        clock.start();
+
+        assertFalse(clock.checkpoint());
+        assertRemaining(clock, seconds - 1L, seconds);
+        EasyMock.verify(source);
+    }
+
     private LongSupplier strictTimeSource(long... timestamps) {
         LongSupplier source = EasyMock.strictMock(LongSupplier.class);
         for (long timestamp : timestamps) {
