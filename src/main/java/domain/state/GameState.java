@@ -74,6 +74,23 @@ public class GameState {
         return status;
     }
 
+    public boolean isGameOver() {
+        return status != Status.IN_PROGRESS;
+    }
+
+    public Optional<PieceColor> getWinner() {
+        return Optional.empty();
+    }
+
+    /** Returns true only when this call terminates the game by timeout. */
+    public boolean checkTimeout(Board board) {
+        if (isGameOver() || !clock.checkpoint()) {
+            return false;
+        }
+        status = Status.TIMEOUT;
+        return true;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }

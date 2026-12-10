@@ -4501,6 +4501,30 @@ class GameStateTest {
         assertEquals(blackCaptures, gameState.getPiecesCapturedByBlackPlayer());
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, 60000000000", "1, 0", "1, 2000000000", "1, 59999999999"})
+    void checkTimeout_PositiveOrUntimed_DoesNotTerminate(int minutes, long elapsed) {
+        long start = 123L;
+        LongSupplier source = EasyMock.mock(LongSupplier.class);
+        if (minutes > 0) {
+            EasyMock.expect(source.getAsLong()).andReturn(start);
+            EasyMock.expect(source.getAsLong()).andReturn(start + elapsed);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(minutes, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+
+        assertFalse(state.checkTimeout(board));
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertFalse(state.isGameOver());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertEquals("Alice", state.getActivePlayerName());
+        assertTrue(state.getMoveHistory().isEmpty());
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
