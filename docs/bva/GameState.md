@@ -256,7 +256,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC68: Black promotion bookkeeping        | Before promotion H>0 or EP set from prior White double step; Black e2-e1                                  | After H=0, F+1, EP empty; one history entry                                                   | :x:          |
 | TC69: Promotion clock switch             | Timed running clock; mock time; valid promotion                                                           | Exactly one switch-time supplier read during makeMove; mover debited; opponent starts running | :x:          |
 | TC70: Rejected promotion clock           | Timed running clock; invalid/missing choice                                                               | No switch-time read; original active clock keeps running                                      | :x:          |
-| TC71: Ordinary move regression           | Three-argument or explicit-null ordinary pawn/non-pawn move                                               | SUCCESS; normal behavior unchanged                                                            | :x:          |
+| TC71: Ordinary move regression           | Three-argument or explicit-null ordinary pawn/non-pawn move                                               | SUCCESS; normal behavior unchanged                                                            | :white_check_mark:          |
 
 ### Method under test: `evaluatePosition(Board)` (via `makeMove`)
 

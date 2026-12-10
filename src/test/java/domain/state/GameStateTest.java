@@ -2843,6 +2843,64 @@ class GameStateTest {
         }
     }
 
+    @Test
+    void makeMove_OrdinaryMovesWithBothOverloads_Succeed() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+
+        // White pawn: three-argument overload
+        MoveResult whitePawn = gameState.makeMove(
+                board, new Location(6, 4), new Location(4, 4));
+
+        // Black pawn: four-argument overload
+        MoveResult blackPawn = gameState.makeMove(
+                board, new Location(1, 4), new Location(3, 4), null);
+
+        // White knight: four-argument overload
+        MoveResult whiteKnight = gameState.makeMove(
+                board, new Location(7, 6), new Location(5, 5), null);
+
+        // Black knight: three-argument overload
+        MoveResult blackKnight = gameState.makeMove(
+                board, new Location(0, 6), new Location(2, 5));
+
+        List<MoveResult> results = List.of(
+                whitePawn, blackPawn, whiteKnight, blackKnight);
+
+        for (MoveResult result : results) {
+            assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+            Move move = result.getMove().orElseThrow();
+
+            assertTrue(move.getPromotion().isEmpty());
+            assertEquals(MoveType.NORMAL, move.getMoveType());
+        }
+
+        assertEquals(new Pawn(WHITE),
+                board.getPiece(new Location(4, 4)).orElseThrow());
+
+        assertEquals(new Pawn(BLACK),
+                board.getPiece(new Location(3, 4)).orElseThrow());
+
+        assertEquals(new Knight(WHITE),
+                board.getPiece(new Location(5, 5)).orElseThrow());
+
+        assertEquals(new Knight(BLACK),
+                board.getPiece(new Location(2, 5)).orElseThrow());
+
+        assertEquals(List.of(
+                        whitePawn.getMove().orElseThrow(),
+                        blackPawn.getMove().orElseThrow(),
+                        whiteKnight.getMove().orElseThrow(),
+                        blackKnight.getMove().orElseThrow()),
+                gameState.getMoveHistory());
+
+        assertEquals("White", gameState.getActivePlayerName());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        assertBookkeeping(gameState, 2, 3, Optional.empty());
+    }
+
     private void assertIllegalPromotionDestination(
             Location from, Location to, Piece occupant) {
 
