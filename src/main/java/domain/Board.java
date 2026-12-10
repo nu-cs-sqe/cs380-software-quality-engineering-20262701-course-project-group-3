@@ -15,6 +15,8 @@ import domain.state.RookMovement;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Optional;
 
 import static domain.piece.PieceColor.BLACK;
@@ -99,8 +101,13 @@ public class Board {
             return true;
         }
         List<PieceType> opponent = nonKingMaterial(color == WHITE ? BLACK : WHITE);
-        return own.size() == 1 && own.contains(PieceType.KNIGHT)
-                && opponent.stream().allMatch(type -> type == PieceType.QUEEN);
+        if (own.size() == 1 && own.contains(PieceType.KNIGHT)) {
+            return opponent.stream().allMatch(type -> type == PieceType.QUEEN);
+        }
+        return own.stream().allMatch(type -> type == PieceType.BISHOP)
+                && !opponent.contains(PieceType.PAWN)
+                && !opponent.contains(PieceType.KNIGHT)
+                && bishopComplexes().size() == 1;
     }
 
     private List<PieceType> nonKingMaterial(PieceColor color) {
@@ -113,6 +120,18 @@ public class Board {
             }
         }
         return material;
+    }
+
+    private Set<Integer> bishopComplexes() {
+        Set<Integer> complexes = new HashSet<>();
+        for (int row = 0; row < TOTAL_ROWS; row++) {
+            for (int col = 0; col < TOTAL_COLS; col++) {
+                if (pieces[row][col] instanceof Bishop) {
+                    complexes.add((row + col) % 2);
+                }
+            }
+        }
+        return complexes;
     }
 
     public Board copy() {

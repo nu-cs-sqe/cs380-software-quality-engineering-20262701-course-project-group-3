@@ -1426,6 +1426,31 @@ public class BoardTest {
         assertBoardSnapshotEquals(before, board.getSnapshot());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, NONE, NONE, NONE, false, true",
+        "BLACK, NONE, ROOK, NONE, false, true",
+        "WHITE, NONE, QUEEN, ROOK, false, true",
+        "BLACK, BISHOP, NONE, NONE, false, true",
+        "WHITE, BISHOP, BISHOP, QUEEN, false, true",
+        "BLACK, NONE, BISHOP, BISHOP, false, true",
+        "WHITE, BISHOP, NONE, NONE, true, false",
+        "BLACK, BISHOP, NONE, NONE, true, false",
+        "WHITE, NONE, NONE, BISHOP, true, false",
+        "BLACK, NONE, NONE, BISHOP, true, false",
+        "BLACK, NONE, PAWN, NONE, false, false",
+        "WHITE, NONE, KNIGHT, NONE, false, false",
+        "BLACK, KNIGHT, NONE, NONE, false, false"})
+    void hasInsufficientMatingMaterial_Bishops_UsesSquareComplexAndBothSides(
+            PieceColor color, String second, String opponentFirst,
+            String opponentSecond, boolean oppositeComplex, boolean expected) {
+        Board board = matingMaterialBoard(color, "BISHOP", second,
+                opponentFirst, opponentSecond, oppositeComplex);
+        Piece[][] before = board.getSnapshot();
+
+        assertEquals(expected, board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
     private Board matingMaterialBoard(PieceColor color, String first, String second,
                                       String opponentFirst, String opponentSecond,
                                       boolean oppositeComplex) {
