@@ -120,8 +120,8 @@ ownership.
 
 | Test case | System under test | Expected output | Implemented? |
 |-----------|-------------------|-----------------|--------------|
-| TC30: Affirmative consent | Both active colors; selected legal piece; consent callback true before expiry | True; correct offerer; selection cleared; exactly one DRAW_AGREEMENT status, no move/turn event | :x: |
-| TC31: Acceptance at expired deadline | Consent returns true with no prior timeout notification; exact or overdue deadline | False; selection cleared; exactly one TIMEOUT status; no fake move or turn | :x: |
+| TC30: Affirmative consent | Both active colors; selected legal piece; consent callback true before expiry | True; correct offerer; selection cleared; exactly one DRAW_AGREEMENT status, no move/turn event | :white_check_mark: |
+| TC31: Acceptance at expired deadline | Consent returns true with no prior timeout notification; exact or overdue deadline | False; selection cleared; exactly one TIMEOUT status; no fake move or turn | :white_check_mark: |
 | TC32: Declined or dismissed offer | Live selection; callback false | False; no status event, no clock pause; selection and game retained | :x: |
 | TC33: Stale confirmation | Terminal before offer, or timeout/move during callback, or recursive offer attempt | No extra dialog on terminal/reentrant call; stale consent cannot change current result or position; no duplicate status | :x: |
-| TC34: Repeated terminal action | Attempt offer again after a newly agreed draw or timeout | False; no callback, sample or additional event | :x: |
+| TC34: Repeated terminal action | Attempt offer again after a newly agreed draw or timeout | False; no callback, sample or additional event | :white_check_mark: |
