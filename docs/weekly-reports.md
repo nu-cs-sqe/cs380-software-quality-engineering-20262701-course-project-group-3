@@ -74,7 +74,7 @@
 5. [done] Raymond: Implement player resignation logic ([Issue #92](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/92))
 6. [done] Raymond: Display indicators for when a player's king is checked and final result UI ([Issue #91](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/91))
 7. [done] Sebastian: Implement fifty-move rule, seventy-five-move rules, and insufficient material detection ([Issue #88](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/88), [Issue #89](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/89), [Issue #90](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/90))
-8. [in progress] Raymond: Implement draw by agreement and rematch ([Issue #96](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/96), [Issue #97](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/97))
+8. [in progress] Sebastian: Implement draw by agreement and rematch ([Issue #96](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/96), [Issue #97](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/97))
 
 # One section per week until the last week of class (the week before the Finals week)
 
