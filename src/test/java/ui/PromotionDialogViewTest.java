@@ -58,4 +58,47 @@ class PromotionDialogViewTest {
             EasyMock.verify(dialog);
         });
     }
+
+    @Test
+    void choosePromotion_EnglishLocale_DisplaysEnglishStrings() {
+        withLocale(Locale.ENGLISH, () -> {
+            String[] options = {
+                    "Queen", "Rook", "Bishop", "Knight", "Cancel"
+            };
+
+            assertDialogChoice(
+                    "Pawn promotion",
+                    "Choose a promotion piece:",
+                    options,
+                    0,
+                    Optional.of(PieceType.QUEEN));
+        });
+    }
+
+    private void assertDialogChoice(
+            String title,
+            String prompt,
+            String[] options,
+            int selectedIndex,
+            Optional<PieceType> expected) {
+
+        PromotionDialogView.OptionDialog dialog =
+                EasyMock.mock(PromotionDialogView.OptionDialog.class);
+
+        EasyMock.expect(dialog.show(
+                        EasyMock.eq(title),
+                        EasyMock.eq(prompt),
+                        EasyMock.aryEq(options)))
+                .andReturn(selectedIndex)
+                .once();
+
+        EasyMock.replay(dialog);
+
+        PromotionDialogView view =
+                new PromotionDialogView(dialog);
+
+        assertEquals(expected, view.choosePromotion());
+
+        EasyMock.verify(dialog);
+    }
 }
