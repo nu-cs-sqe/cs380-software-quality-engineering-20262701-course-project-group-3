@@ -81,6 +81,14 @@ public class GameState {
         return status != Status.IN_PROGRESS;
     }
 
+    /** Returns the checked active king only while gameplay is in progress. */
+    public Optional<Location> getCheckedKingLocation(Board board) {
+        if (isGameOver() || !board.isKingAttacked(activeColor)) {
+            return Optional.empty();
+        }
+        return board.findKing(activeColor);
+    }
+
     public Optional<PieceColor> getWinner() {
         if (status == Status.CHECKMATE) {
             return Optional.of(opposingColor());
