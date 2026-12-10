@@ -435,7 +435,7 @@ public class GameState {
 
         evaluatePosition(board);
 
-        clock.finishMove(false);
+        clock.finishMove(isGameOver());
 
         return new MoveResult(MoveResult.Status.SUCCESS, move);
     }
