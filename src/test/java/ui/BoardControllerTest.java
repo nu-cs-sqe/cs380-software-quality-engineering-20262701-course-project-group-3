@@ -11,6 +11,7 @@ import domain.piece.Piece;
 import domain.piece.PieceColor;
 import domain.piece.PieceType;
 import domain.piece.Rook;
+import domain.piece.Queen;
 import domain.state.GameState;
 import domain.state.Move;
 import domain.state.MoveType;
@@ -1018,5 +1019,35 @@ class BoardControllerTest {
         assertFalse(controller.checkTimeout());
         controller.handleSquareClick(from);
         EasyMock.verify(source, listener, chooser);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CHECKMATE", "STALEMATE"})
+    void handleSquareClick_TerminalMove_NotifiesAfterRecording(Status terminal) {
+        Board board = new Board(false);
+        Location from = new Location(2, 1);
+        Location to = terminal == Status.CHECKMATE ? new Location(1, 1) : new Location(1, 2);
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(2, 2), new King(WHITE));
+        Piece queen = new Queen(WHITE);
+        board.setPiece(from, queen);
+        GameState state = new GameState("White", "Black");
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectInitialNotifications(listener);
+        expectMoveNotifications(listener, state, new Move(from, to, queen, null, null, MoveType.NORMAL));
+        listener.onGameStatusChanged(terminal);
+        EasyMock.expectLastCall().once();
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+        controller.handleSquareClick(to);
+        assertEquals(terminal, state.getStatus());
+        assertEquals(1, state.getMoveHistory().size());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        controller.handleSquareClick(to);
+        assertFalse(controller.checkTimeout());
+        EasyMock.verify(listener);
     }
 }

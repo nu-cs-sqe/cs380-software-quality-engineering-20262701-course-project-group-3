@@ -5,7 +5,6 @@ import domain.state.GameState;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.Pawn;
-import domain.state.Status;
 import domain.piece.PieceType;
 import domain.piece.PieceColor;
 import domain.state.Move;
@@ -128,8 +127,10 @@ public class BoardController {
             fireTurnChanged();
             fireMoveMade();
 
-            selectedLocation = null;
-            legalDestinations.clear();
+            clearSelection();
+            if (gameState.isGameOver()) {
+                fireGameStatusChanged();
+            }
 
             return;
         }

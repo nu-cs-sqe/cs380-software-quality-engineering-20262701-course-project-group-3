@@ -53,7 +53,7 @@
 | TC17: Late listener | Register listener after timeout | Initial turn/status exactly once; result available; no synthetic move | :white_check_mark: |
 | TC18: Click at deadline | No polling yet; click source or selected destination at zero | Timeout before chooser/selection/move; one status notification | :white_check_mark: |
 | TC19: Timeout during move validation | Click valid destination, entry positive, final sample expired | One status notification; no turn/move notification; selection cleared | :white_check_mark: |
-| TC20: Terminal successful move | Controller executes checkmating or stalemating move | One turn and move notification for real move; one terminal status notification; selection cleared | :x: |
+| TC20: Terminal successful move | Controller executes checkmating or stalemating move | One turn and move notification for real move; one terminal status notification; selection cleared | :white_check_mark: |
 | TC21: Promotion late choice or cancel | Chooser advances time past deadline without nested poll, returns valid choice or empty | Timeout; no move/turn; selection cleared; no stale source dereference | :x: |
 | TC22: Reentrant promotion timeout | Mock chooser calls controller.checkTimeout at deadline before returning choice or empty | Single status event; no second event or stale selection; no move | :x: |
 | TC23: In-time promotion regression | Chooser advances time but returns before deadline | One successful promotion; correct charge and notifications; no terminal status event | :x: |
