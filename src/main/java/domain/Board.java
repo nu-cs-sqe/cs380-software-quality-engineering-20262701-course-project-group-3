@@ -8,10 +8,13 @@ import domain.piece.Bishop;
 import domain.piece.Queen;
 import domain.piece.King;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.MoveType;
 import domain.state.RookMovement;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static domain.piece.PieceColor.BLACK;
@@ -84,6 +87,26 @@ public class Board {
 
     public Optional<Piece> getPiece(Location location) {
         return Optional.ofNullable(pieces[location.getRow()][location.getCol()]);
+    }
+
+    /**
+     * Tests material-based mating impossibility for the specified side.
+     * A false result does not prove that a legal mating continuation exists.
+     */
+    public boolean hasInsufficientMatingMaterial(PieceColor color) {
+        return nonKingMaterial(color).isEmpty();
+    }
+
+    private List<PieceType> nonKingMaterial(PieceColor color) {
+        List<PieceType> material = new ArrayList<>();
+        for (Piece[] row : pieces) {
+            for (Piece piece : row) {
+                if (piece != null && piece.getColor() == color && !(piece instanceof King)) {
+                    material.add(piece.getType());
+                }
+            }
+        }
+        return material;
     }
 
     public Board copy() {
