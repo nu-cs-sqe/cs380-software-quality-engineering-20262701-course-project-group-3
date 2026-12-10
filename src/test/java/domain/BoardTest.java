@@ -974,16 +974,36 @@ public class BoardTest {
     }
 
     @Test
-    void applyMove_PromotionMove() {
+    void applyMove_WhitePawnPromotesToQueen_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
+    }
+
+    private void assertPromotion(
+            PieceColor color,
+            int fromRow,
+            int toRow,
+            PieceType promotion,
+            Class<? extends Piece> expectedClass) {
+
         Board board = new Board(false);
-        Location pawnStart = new Location(6, 4);
-        Location pawnEnd = new Location(7, 4);
-        Pawn pawn = new Pawn(WHITE);
-        board.setPiece(pawnStart, pawn);
 
-        Move move = new Move(pawnStart, pawnEnd, pawn, null, PieceType.QUEEN,
-                MoveType.NORMAL);
+        Location from = new Location(fromRow, 4);
+        Location to = new Location(toRow, 4);
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        Pawn pawn = new Pawn(color);
+        board.setPiece(from, pawn);
+
+        Move move = new Move(
+                from, to, pawn, null, promotion, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(expectedClass, promotedPiece);
+        assertEquals(color, promotedPiece.getColor());
+        assertEquals(promotion, promotedPiece.getType());
     }
 }

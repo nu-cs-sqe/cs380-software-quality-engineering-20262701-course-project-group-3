@@ -10,6 +10,7 @@ import domain.piece.King;
 import domain.piece.PieceColor;
 import domain.state.Move;
 import domain.state.MoveType;
+import domain.piece.PieceType;
 
 import java.util.Optional;
 
@@ -105,17 +106,17 @@ public class Board {
 
     public void applyMove(Move move) {
         if (move.getMoveType() == MoveType.CASTLE) {
-            throw new UnsupportedOperationException("Castling is not supported yet");
+            throw new UnsupportedOperationException(
+                    "Castling is not supported yet");
         }
         if (move.getMoveType() == MoveType.EN_PASSANT) {
-            throw new UnsupportedOperationException("En passant is not supported yet");
-        }
-        if (move.getPromotion().isPresent()) {
-            throw new UnsupportedOperationException("Promotion is not supported yet");
+            throw new UnsupportedOperationException(
+                    "En passant is not supported yet");
         }
 
         Piece movedPiece = getPiece(move.getFrom())
-                .orElseThrow(() -> new IllegalStateException("Piece must exist on the board"));
+                .orElseThrow(() ->
+                        new IllegalStateException("Piece must exist on the board"));
 
         if (!movedPiece.equals(move.getMovedPiece())) {
             throw new IllegalArgumentException("Moved pieces do not match");
@@ -127,8 +128,23 @@ public class Board {
             throw new IllegalArgumentException("Captured pieces do not match");
         }
 
+        Piece resultingPiece = move.getPromotion()
+                .map(promotion -> createPromotedPiece(
+                        promotion, movedPiece.getColor()))
+                .orElse(movedPiece);
+
         setPiece(move.getFrom(), null);
-        setPiece(move.getTo(), movedPiece);
+        setPiece(move.getTo(), resultingPiece);
+    }
+
+    private Piece createPromotedPiece(
+            PieceType promotion, PieceColor color) {
+        switch (promotion) {
+            case QUEEN:
+                return new Queen(color);
+            default:
+                throw new IllegalArgumentException("Invalid promotion piece");
+        }
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {
