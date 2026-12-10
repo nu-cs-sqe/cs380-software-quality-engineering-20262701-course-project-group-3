@@ -790,6 +790,53 @@ class BoardControllerTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 0", "WHITE, 7, 6, 1", "WHITE, 7, 2, 0", "WHITE, 7, 2, 1",
+        "BLACK, 0, 6, 0", "BLACK, 0, 6, 1", "BLACK, 0, 2, 0", "BLACK, 0, 2, 1"})
+    void handleSquareClick_IllegalCastling_PreservesState(
+            PieceColor color, int row, int destinationCol, int attacked) {
+        GameState state = new GameState("White", "Black");
+        Board board = createControllerCastleBoard(state, color, row, destinationCol);
+        int transitCol = (4 + destinationCol) / 2;
+        Location obstruction = new Location(attacked == 1 ? 3 : row, transitCol);
+        Piece blocker = attacked == 1 ? new Rook(color == WHITE ? BLACK : WHITE)
+                : new Knight(color);
+        board.setPiece(obstruction, blocker);
+        Location from = new Location(row, 4);
+        Location to = new Location(row, destinationCol);
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        String active = state.getActivePlayerName();
+        int halfmove = state.getHalfmoveClock();
+        int fullmove = state.getFullmoveNumber();
+        Map<PieceType, Integer> whiteCaptures = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = state.getPiecesCapturedByBlackPlayer();
+        PromotionChooser chooser = EasyMock.mock(PromotionChooser.class);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        expectCastleInitialNotifications(listener, state);
+        EasyMock.replay(chooser, listener);
+        BoardController controller = new BoardController(board, state, chooser);
+        controller.addListener(listener);
+        controller.handleSquareClick(from);
+        assertFalse(controller.getLegalDestinations().contains(to));
+        assertFalse(controller.isCaptureDestination(to));
+        controller.handleSquareClick(to);
+        assertCastleControllerSnapshot(before, controller);
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(active, state.getActivePlayerName());
+        assertEquals(halfmove, state.getHalfmoveClock());
+        assertEquals(fullmove, state.getFullmoveNumber());
+        assertTrue(state.getEnPassantTarget().isEmpty());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertEquals(whiteCaptures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, state.getPiecesCapturedByBlackPlayer());
+        EasyMock.verify(chooser, listener);
+
+        // Restore only the fixture obstruction; the same castle must become legal.
+        board.setPiece(obstruction, null);
+        assertTrue(state.getLegalDestinations(board, from).contains(to));
+    }
+
     private void assertNoMoveRecorded(
             Board board, GameState gameState,
             Piece[][] before) {
