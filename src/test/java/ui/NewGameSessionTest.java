@@ -471,4 +471,47 @@ class NewGameSessionTest {
         return ((JLabel) components(root).stream().filter(c -> name.equals(c.getName()))
                 .findFirst().orElseThrow()).getText();
     }
+
+    @ParameterizedTest
+    @CsvSource({"UNTIMED, -1", "BLITZ_3_MIN, 180", "RAPID_10_MIN, 600",
+        "CLASSICAL_60_MIN, 3600"})
+    void handleSquareClick_FirstReplacementMove_RecordsExactlyOnce(TimeControl preset, int seconds) {
+        SwingTestSupport.onEventThread(() -> {
+            AtomicLong time = new AtomicLong(123L);
+            Main.Session old = Main.createSession("Alice", "Bob", preset, time::get);
+            old.controller.resign();
+            old.statsView.disposeSession();
+            Main.Session fresh = Main.createSession("Alice", "Bob", preset, time::get);
+            try {
+                JPanel content = fresh.statsView.createContentPanel(fresh.boardView);
+                fresh.statsView.startClockUpdates();
+                assertEquals(seconds >= 0, fresh.statsView.isClockUpdatesRunning());
+                time.addAndGet(2 * SECOND);
+                play(fresh.controller, "e2e4");
+                assertEquals(1, fresh.state.getMoveHistory().size());
+                assertEquals(PieceColor.BLACK, fresh.state.getActiveColor());
+                assertEquals("Bob", fresh.state.getActivePlayerName());
+                assertEquals(I18n.get().t("gameStatsView.currentPlayerLabel", "Bob"),
+                        fresh.statsView.currentPlayerLabel.getText());
+                assertTrue(fresh.board.getPiece(square("e2")).isEmpty());
+                assertEquals(PieceType.PAWN, fresh.board.getPiece(square("e4")).orElseThrow().getType());
+                String notation = fresh.state.getMoveHistory().get(0).toAlgebraicNotation();
+                assertEquals(1L, components(content).stream().filter(c -> c instanceof JLabel)
+                        .map(c -> ((JLabel) c).getText()).filter(notation::equals).count());
+                time.addAndGet(SECOND);
+                assertEquals(seconds < 0 ? -1L : seconds - 2L,
+                        fresh.clock.getRemainingSeconds(PieceColor.WHITE));
+                assertEquals(seconds < 0 ? -1L : seconds - 1L,
+                        fresh.clock.getRemainingSeconds(PieceColor.BLACK));
+                old.controller.handleSquareClick(square("e2"));
+                old.controller.handleSquareClick(square("e4"));
+                assertTrue(old.state.getMoveHistory().isEmpty());
+                assertEquals(Status.RESIGNATION, old.state.getStatus());
+                assertEquals(1, fresh.state.getMoveHistory().size());
+            } finally {
+                fresh.statsView.disposeSession();
+            }
+            return null;
+        });
+    }
 }
