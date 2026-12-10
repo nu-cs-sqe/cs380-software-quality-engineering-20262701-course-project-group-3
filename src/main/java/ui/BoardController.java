@@ -25,7 +25,7 @@ public class BoardController {
     private List<Location> legalDestinations = new ArrayList<>();
 
     public BoardController(Board board, GameState gameState) {
-        this(board, gameState, Optional::empty);
+        this(board, gameState, new PromotionDialogView());
     }
 
     public BoardController(

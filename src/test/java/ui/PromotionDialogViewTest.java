@@ -14,6 +14,20 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import domain.Board;
+import domain.Location;
+import domain.piece.King;
+import domain.piece.Pawn;
+import domain.piece.Piece;
+import domain.state.GameState;
+import domain.state.Status;
+
+import java.util.List;
+
+import static domain.piece.PieceColor.WHITE;
+import static domain.piece.PieceColor.BLACK;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+
 class PromotionDialogViewTest {
 
     private void withLocale(Locale locale, Runnable action) {
@@ -108,6 +122,84 @@ class PromotionDialogViewTest {
                         new String[]{
                                 "Dame", "Tour", "Fou", "Cavalier", "Annuler"
                         }));
+    }
+
+    @Test
+    void choosePromotion_CancelOrClose_PreservesGameState() {
+        withLocale(Locale.ENGLISH, () -> {
+            // Window close.
+            assertCanceledPromotion(JOptionPane.CLOSED_OPTION);
+
+            // Explicit cancel button.
+            assertCanceledPromotion(4);
+
+            // Unexpected indices outside the valid range.
+            assertCanceledPromotion(-2);
+            assertCanceledPromotion(5);
+        });
+    }
+
+    private void assertCanceledPromotion(int selectedIndex) {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(new Location(5, 0), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+        board.setPiece(from, new Pawn(WHITE));
+
+        Piece[][] before = board.getSnapshot();
+
+        PromotionDialogView.OptionDialog dialog =
+                EasyMock.mock(PromotionDialogView.OptionDialog.class);
+
+        EasyMock.expect(dialog.show(
+                        EasyMock.anyString(),
+                        EasyMock.anyString(),
+                        EasyMock.aryEq(new String[]{
+                                "Queen", "Rook", "Bishop", "Knight", "Cancel"
+                        })))
+                .andReturn(selectedIndex)
+                .once();
+
+        EasyMock.replay(dialog);
+
+        PromotionDialogView view = new PromotionDialogView(dialog);
+
+        BoardController controller =
+                new BoardController(board, gameState, view);
+
+        controller.handleSquareClick(from);
+        controller.handleSquareClick(to);
+
+        Piece[][] after = board.getSnapshot();
+
+        for (int row = 0; row < before.length; row++) {
+            assertArrayEquals(before[row], after[row]);
+        }
+
+        assertTrue(gameState.getMoveHistory().isEmpty());
+        assertEquals("White", gameState.getActivePlayerName());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        assertEquals(0, gameState.getHalfmoveClock());
+        assertEquals(1, gameState.getFullmoveNumber());
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+
+        for (PieceType type : PieceType.values()) {
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(WHITE, type));
+
+            assertEquals(0,
+                    gameState.getCapturedPieceCount(BLACK, type));
+        }
+
+        assertEquals(List.of(to),
+                controller.getLegalDestinations());
+
+        EasyMock.verify(dialog);
     }
 
     private void assertAllPromotionChoices(
