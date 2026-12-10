@@ -192,9 +192,8 @@ public class BoardController {
             return;
         }
 
-        selectedLocation = location;
-        legalDestinations =
-                gameState.getLegalDestinations(board, location);
+        legalDestinations = gameState.getLegalDestinations(board, location);
+        selectedLocation = legalDestinations.isEmpty() ? null : location;
     }
 
     public boolean isCaptureDestination(Location location) {
