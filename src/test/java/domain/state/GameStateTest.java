@@ -2335,6 +2335,35 @@ class GameStateTest {
         assertEdgePromotionDestinations(BLACK, 6, 7, 7, 6);
     }
 
+    @Test
+    void getLegalDestinations_PinnedPromotion_ExcludesIllegalCapture() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new Rook(BLACK));
+        board.setPiece(to, new Knight(BLACK));
+
+        Piece[][] before = board.getSnapshot();
+
+        Move promotion = gameState.createMove(
+                board, from, to, PieceType.KNIGHT);
+
+        assertFalse(board.isKingAttacked(WHITE));
+        assertTrue(gameState.leavesKingAttacked(
+                board, WHITE, promotion));
+
+        assertTrue(gameState.getLegalDestinations(board, from).isEmpty());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
