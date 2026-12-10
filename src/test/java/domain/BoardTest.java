@@ -5,8 +5,14 @@ import domain.state.Move;
 import domain.state.MoveType;
 import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
@@ -939,51 +945,607 @@ public class BoardTest {
         });
     }
 
-    @Test
-    void applyMove_CastleMove() {
+    @ParameterizedTest
+    @MethodSource("castlingPositions")
+    void applyMove_ValidCastling_MovesKingAndRook(
+            PieceColor color, int row, int kingCol, int rookFromCol, int rookToCol) {
         Board board = new Board(false);
-        Location kingStart = new Location(0, 4);
-        Location kingEnd = new Location(0, 6);
-        King king = new King(WHITE);
-        board.setPiece(kingStart, king);
-        board.setPiece(new Location(0, 7), new Rook(WHITE));
+        Location kingFrom = new Location(row, 4);
+        Location kingTo = new Location(row, kingCol);
+        Location rookFrom = new Location(row, rookFromCol);
+        Location rookTo = new Location(row, rookToCol);
+        King king = new King(color);
+        Rook rook = new Rook(color);
+        Location unrelated = new Location(3, 4);
+        Knight knight = new Knight(BLACK);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, rook);
+        board.setPiece(unrelated, knight);
 
-        RookMovement rookMovement = new RookMovement(new Location(0, 7), new Location(0, 5));
-        Move move = new Move(kingStart, kingEnd, king, null, null,
-                MoveType.CASTLE, rookMovement);
+        Piece[][] expected = board.getSnapshot();
+        expected[row][4] = null;
+        expected[row][rookFromCol] = null;
+        expected[row][kingCol] = king;
+        expected[row][rookToCol] = rook;
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        Move move = new Move(kingFrom, kingTo, new King(color), null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+        board.applyMove(move);
+
+        assertSame(king, board.getPiece(kingTo).orElseThrow());
+        assertSame(rook, board.getPiece(rookTo).orElseThrow());
+        assertSame(knight, board.getPiece(unrelated).orElseThrow());
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
+    private static Stream<Arguments> castlingPositions() {
+        return Stream.of(
+                Arguments.of(WHITE, 7, 6, 7, 5),
+                Arguments.of(WHITE, 7, 2, 0, 3),
+                Arguments.of(BLACK, 0, 6, 7, 5),
+                Arguments.of(BLACK, 0, 2, 0, 3));
     }
 
     @Test
-    void applyMove_EnPassantMove() {
+    void applyMove_CastlingWithoutRookMovement_Throws() {
         Board board = new Board(false);
-        Location pawnStart = new Location(4, 4);
-        Location pawnEnd = new Location(5, 5);
-        Location capturedLocation = new Location(4, 5);
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(new Location(7, 7), new Rook(WHITE));
 
-        Pawn whitePawn = new Pawn(WHITE);
-        Pawn blackPawn = new Pawn(BLACK);
-        board.setPiece(pawnStart, whitePawn);
-        board.setPiece(capturedLocation, blackPawn);
+        Move move = new Move(kingFrom, kingTo, king, null, null, MoveType.CASTLE);
 
-        Move move = new Move(pawnStart, pawnEnd, whitePawn, blackPawn, null,
+        assertRejectedCastling(board, move);
+    }
+
+    private void assertRejectedCastling(Board board, Move move) {
+        Piece[][] before = board.getSnapshot();
+        assertThrows(IllegalArgumentException.class, () -> board.applyMove(move));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidCastlingGeometry")
+    void applyMove_InconsistentCastlingGeometry_Throws(
+            Location kingFrom, Location kingTo, Location rookFrom, Location rookTo) {
+        Board board = new Board(false);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, new Rook(WHITE));
+        board.setPiece(new Location(3, 4), new Knight(BLACK));
+
+        Move move = new Move(kingFrom, kingTo, king, null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+
+        assertRejectedCastling(board, move);
+    }
+
+    private static Stream<Arguments> invalidCastlingGeometry() {
+        Location e1 = new Location(7, 4);
+        Location g1 = new Location(7, 6);
+        Location h1 = new Location(7, 7);
+        Location f1 = new Location(7, 5);
+        return Stream.of(
+                Arguments.of(new Location(6, 4), g1, h1, f1),
+                Arguments.of(new Location(7, 3), g1, h1, f1),
+                Arguments.of(e1, new Location(6, 6), h1, f1),
+                Arguments.of(e1, new Location(7, 5), h1, f1),
+                Arguments.of(e1, new Location(7, 3), new Location(7, 0),
+                        new Location(7, 3)),
+                Arguments.of(e1, g1, new Location(6, 7), f1),
+                Arguments.of(e1, g1, new Location(7, 0), f1),
+                Arguments.of(e1, g1, h1, new Location(6, 5)),
+                Arguments.of(e1, g1, h1, new Location(7, 3)),
+                Arguments.of(e1, g1, h1, g1),
+                Arguments.of(e1, g1, h1, e1));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidCastlingBoards")
+    void applyMove_InvalidCastlingBoard_PreservesBoard(
+            Piece rook, Piece kingDestination, Piece rookDestination) {
+        Board board = new Board(false);
+        Location kingFrom = new Location(7, 4);
+        Location kingTo = new Location(7, 6);
+        Location rookFrom = new Location(7, 7);
+        Location rookTo = new Location(7, 5);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, rook);
+        board.setPiece(kingTo, kingDestination);
+        board.setPiece(rookTo, rookDestination);
+        board.setPiece(new Location(3, 4), new Knight(BLACK));
+
+        Move move = new Move(kingFrom, kingTo, king, null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+
+        assertRejectedCastling(board, move);
+    }
+
+    private static Stream<Arguments> invalidCastlingBoards() {
+        return Stream.of(
+                Arguments.of(null, null, null),
+                Arguments.of(new Bishop(WHITE), null, null),
+                Arguments.of(new Rook(BLACK), null, null),
+                Arguments.of(new Rook(WHITE), new Knight(WHITE), null),
+                Arguments.of(new Rook(WHITE), new Knight(BLACK), null),
+                Arguments.of(new Rook(WHITE), null, new Knight(WHITE)),
+                Arguments.of(new Rook(WHITE), null, new Knight(BLACK)));
+    }
+
+    @Test
+    void applyMove_WhiteEnPassant_CapturesAdjacentPawn() {
+        assertEnPassantCapture(WHITE, BLACK,
+                new Location(3, 4), new Location(2, 3), new Location(3, 3));
+    }
+
+    private void assertEnPassantCapture(
+            PieceColor movingColor, PieceColor capturedColor,
+            Location from, Location to, Location capturedLocation) {
+        Board board = new Board(false);
+        Pawn movingPawn = new Pawn(movingColor);
+        Pawn capturedPawn = new Pawn(capturedColor);
+        Location unrelated = new Location(4, 7);
+        Pawn unrelatedPawn = new Pawn(capturedColor);
+
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+        board.setPiece(unrelated, unrelatedPawn);
+
+        Board expected = board.copy();
+        expected.setPiece(from, null);
+        expected.setPiece(capturedLocation, null);
+        expected.setPiece(to, movingPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
                 MoveType.EN_PASSANT, null, capturedLocation);
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+        assertTrue(board.getPiece(capturedLocation).isEmpty());
+        assertSame(movingPawn, board.getPiece(to).orElseThrow());
+        assertSame(unrelatedPawn, board.getPiece(unrelated).orElseThrow());
+        assertBoardSnapshotEquals(expected.getSnapshot(), board.getSnapshot());
     }
 
     @Test
-    void applyMove_PromotionMove() {
+    void applyMove_BlackEnPassant_CapturesAdjacentPawn() {
+        assertEnPassantCapture(BLACK, WHITE,
+                new Location(4, 3), new Location(5, 4), new Location(4, 4));
+    }
+
+    @Test
+    void applyMove_EnPassantWithoutCapturedLocation_Throws() {
         Board board = new Board(false);
-        Location pawnStart = new Location(6, 4);
-        Location pawnEnd = new Location(7, 4);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(new Location(3, 3), capturedPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    private void assertRejectedEnPassant(Board board, Move move) {
+        Piece[][] before = board.getSnapshot();
+        assertThrows(IllegalArgumentException.class, () -> board.applyMove(move));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @EnumSource(PieceColor.class)
+    void applyMove_EnPassantWithOccupiedDestination_Throws(PieceColor occupantColor) {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+        board.setPiece(to, new Knight(occupantColor));
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidEnPassantCaptures")
+    void applyMove_EnPassantWithMismatchedCapture_Throws(
+            Location capturedLocation, Piece actualCapturedPiece) {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn declaredCapturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, actualCapturedPiece);
+
+        Move move = new Move(from, to, movingPawn, declaredCapturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    private static Stream<Arguments> invalidEnPassantCaptures() {
+        return Stream.of(
+                Arguments.of(new Location(3, 3), null),
+                Arguments.of(new Location(3, 3), new Knight(BLACK)),
+                Arguments.of(new Location(3, 3), new Pawn(WHITE)),
+                Arguments.of(new Location(3, 2), new Pawn(BLACK)),
+                Arguments.of(new Location(4, 3), new Pawn(BLACK)));
+    }
+
+    @Test
+    void applyMove_EnPassantCapturingFriendlyPawn_Throws() {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Location capturedLocation = new Location(3, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn capturedPawn = new Pawn(WHITE);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, capturedPawn);
+
+        Move move = new Move(from, to, movingPawn, capturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    @Test
+    void applyMove_WhitePawnPromotesToQueen_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
+    }
+
+    @Test
+    void applyMove_WhitePawnPromotesToRook_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.ROOK, Rook.class);
+    }
+
+    @Test
+    void applyMove_WhitePawnPromotesToBishop_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.BISHOP, Bishop.class);
+    }
+
+    @Test
+    void applyMove_WhitePawnPromotesToKnight_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.KNIGHT, Knight.class);
+    }
+
+    @Test
+    void applyMove_BlackPawnPromotesToQueen_ReplacesPawn() {
+        assertPromotion(BLACK, 6, 7, PieceType.QUEEN, Queen.class);
+    }
+
+    @Test
+    void applyMove_BlackPawnPromotesToRook_ReplacesPawn() {
+        assertPromotion(BLACK, 6, 7, PieceType.ROOK, Rook.class);
+    }
+
+    @Test
+    void applyMove_BlackPawnPromotesToBishop_ReplacesPawn() {
+        assertPromotion(BLACK, 6, 7, PieceType.BISHOP, Bishop.class);
+    }
+
+    @Test
+    void applyMove_BlackPawnPromotesToKnight_ReplacesPawn() {
+        assertPromotion(BLACK, 6, 7, PieceType.KNIGHT, Knight.class);
+    }
+
+    @Test
+    void applyMove_WhitePromotionCaptureAtEdge_ReplacesCapturedPiece() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 1);
+        Location to = new Location(0, 0);
+
         Pawn pawn = new Pawn(WHITE);
-        board.setPiece(pawnStart, pawn);
+        Rook capturedRook = new Rook(BLACK);
 
-        Move move = new Move(pawnStart, pawnEnd, pawn, null, PieceType.QUEEN,
-                MoveType.NORMAL);
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedRook);
+        board.setPiece(new Location(4, 4), new Bishop(WHITE));
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        Piece[][] expected = board.getSnapshot();
+        expected[1][1] = null;
+        expected[0][0] = new Knight(WHITE);
+
+        Move move = new Move(
+                from, to, pawn, capturedRook,
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Knight.class, promotedPiece);
+        assertEquals(WHITE, promotedPiece.getColor());
+        assertEquals(PieceType.KNIGHT, promotedPiece.getType());
+
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
+    @Test
+    void applyMove_BlackPromotionCaptureAtEdge_ReplacesCapturedPiece() {
+        Board board = new Board(false);
+
+        Location from = new Location(6, 6);
+        Location to = new Location(7, 7);
+
+        Pawn pawn = new Pawn(BLACK);
+        Bishop capturedBishop = new Bishop(WHITE);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, capturedBishop);
+        board.setPiece(new Location(3, 3), new Knight(BLACK));
+
+        Piece[][] expected = board.getSnapshot();
+        expected[6][6] = null;
+        expected[7][7] = new Rook(BLACK);
+
+        Move move = new Move(
+                from, to, pawn, capturedBishop,
+                PieceType.ROOK, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(Rook.class, promotedPiece);
+        assertEquals(BLACK, promotedPiece.getColor());
+        assertEquals(PieceType.ROOK, promotedPiece.getType());
+
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
+    @Test
+    void applyMove_PromotionCapturedPieceMismatch_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        Pawn pawn = new Pawn(WHITE);
+        Rook actualCapturedPiece = new Rook(BLACK);
+        Bishop incorrectCapturedPiece = new Bishop(BLACK);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, actualCapturedPiece);
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, pawn, incorrectCapturedPiece,
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.applyMove(move));
+
+        assertSame(pawn, board.getPiece(from).orElseThrow());
+        assertSame(actualCapturedPiece, board.getPiece(to).orElseThrow());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @Test
+    void applyMove_PromotionMovedPieceMismatch_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn actualPawn = new Pawn(BLACK);
+        Pawn incorrectPawn = new Pawn(WHITE);
+
+        board.setPiece(from, actualPawn);
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, incorrectPawn, null,
+                PieceType.QUEEN, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> board.applyMove(move));
+
+        assertSame(actualPawn, board.getPiece(from).orElseThrow());
+        assertTrue(board.getPiece(to).isEmpty());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @Test
+    void applyMove_PromotionMissingSource_ThrowsException() {
+        Board board = new Board(false);
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(new Location(4, 4), new Rook(WHITE));
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = new Move(
+                from, to, new Pawn(WHITE), null,
+                PieceType.QUEEN, MoveType.NORMAL);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> board.applyMove(move));
+
+        assertTrue(board.getPiece(from).isEmpty());
+        assertTrue(board.getPiece(to).isEmpty());
+
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, NONE, NONE", "BLACK, NONE, NONE", "WHITE, QUEEN, ROOK",
+        "BLACK, PAWN, BISHOP", "WHITE, KNIGHT, QUEEN", "BLACK, ROOK, KNIGHT"})
+    void hasInsufficientMatingMaterial_BareKing_CannotMate(
+            PieceColor color, String opponentFirst, String opponentSecond) {
+        Board board = matingMaterialBoard(color, "NONE", "NONE",
+                opponentFirst, opponentSecond, false);
+        Piece[][] before = board.getSnapshot();
+
+        assertTrue(board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, NONE, NONE, NONE, true", "BLACK, NONE, QUEEN, NONE, true",
+        "WHITE, NONE, QUEEN, QUEEN, true", "BLACK, NONE, NONE, NONE, true",
+        "WHITE, NONE, PAWN, NONE, false", "BLACK, NONE, KNIGHT, NONE, false",
+        "WHITE, NONE, BISHOP, NONE, false", "BLACK, NONE, ROOK, NONE, false",
+        "WHITE, KNIGHT, NONE, NONE, false", "BLACK, KNIGHT, NONE, NONE, false",
+        "BLACK, NONE, QUEEN, ROOK, false"})
+    void hasInsufficientMatingMaterial_Knights_AccountsForSupportingMaterial(
+            PieceColor color, String second, String opponentFirst,
+            String opponentSecond, boolean expected) {
+        Board board = matingMaterialBoard(color, "KNIGHT", second,
+                opponentFirst, opponentSecond, false);
+        Piece[][] before = board.getSnapshot();
+
+        assertEquals(expected, board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, NONE, NONE, NONE, false, true",
+        "BLACK, NONE, ROOK, NONE, false, true",
+        "WHITE, NONE, QUEEN, ROOK, false, true",
+        "BLACK, BISHOP, NONE, NONE, false, true",
+        "WHITE, BISHOP, BISHOP, QUEEN, false, true",
+        "BLACK, NONE, BISHOP, BISHOP, false, true",
+        "WHITE, BISHOP, NONE, NONE, true, false",
+        "BLACK, BISHOP, NONE, NONE, true, false",
+        "WHITE, NONE, NONE, BISHOP, true, false",
+        "BLACK, NONE, NONE, BISHOP, true, false",
+        "BLACK, NONE, PAWN, NONE, false, false",
+        "WHITE, NONE, KNIGHT, NONE, false, false",
+        "BLACK, KNIGHT, NONE, NONE, false, false"})
+    void hasInsufficientMatingMaterial_Bishops_UsesSquareComplexAndBothSides(
+            PieceColor color, String second, String opponentFirst,
+            String opponentSecond, boolean oppositeComplex, boolean expected) {
+        Board board = matingMaterialBoard(color, "BISHOP", second,
+                opponentFirst, opponentSecond, oppositeComplex);
+        Piece[][] before = board.getSnapshot();
+
+        assertEquals(expected, board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, ROOK, NONE", "BLACK, ROOK, NONE", "WHITE, QUEEN, NONE",
+        "BLACK, QUEEN, NONE", "WHITE, PAWN, NONE", "BLACK, PAWN, NONE",
+        "WHITE, BISHOP, KNIGHT", "BLACK, KNIGHT, BISHOP",
+        "WHITE, BISHOP, PAWN", "BLACK, KNIGHT, QUEEN"})
+    void hasInsufficientMatingMaterial_MajorPawnOrMixedMinors_DoesNotProveImpossible(
+            PieceColor color, String first, String second) {
+        Board board = matingMaterialBoard(color, first, second, "NONE", "NONE", false);
+        Piece[][] before = board.getSnapshot();
+
+        assertFalse(board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
+    private Board matingMaterialBoard(PieceColor color, String first, String second,
+                                      String opponentFirst, String opponentSecond,
+                                      boolean oppositeComplex) {
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        PieceColor opponent = color == WHITE ? BLACK : WHITE;
+        // Exercise both square complexes and the last board row and column.
+        int parity = color == WHITE ? 0 : 1;
+        Location firstSquare = color == WHITE ? new Location(3, 1) : new Location(7, 0);
+        Location secondSquare = new Location(4, 2 + (oppositeComplex ? 1 - parity : parity));
+        Location opposingSquare = new Location(2, 2 + parity);
+        Location opposingSecond = color == WHITE
+                ? new Location(5, oppositeComplex ? 2 : 3)
+                : new Location(oppositeComplex ? 1 : 0, 7);
+        placeMaterial(board, color, first, firstSquare);
+        placeMaterial(board, color, second, secondSquare);
+        placeMaterial(board, opponent, opponentFirst, opposingSquare);
+        placeMaterial(board, opponent, opponentSecond, opposingSecond);
+        return board;
+    }
+
+    private void placeMaterial(Board board, PieceColor color, String type, Location location) {
+        switch (type) {
+            case "NONE":
+                return;
+            case "PAWN":
+                board.setPiece(location, new Pawn(color));
+                break;
+            case "ROOK":
+                board.setPiece(location, new Rook(color));
+                break;
+            case "KNIGHT":
+                board.setPiece(location, new Knight(color));
+                break;
+            case "BISHOP":
+                board.setPiece(location, new Bishop(color));
+                break;
+            case "QUEEN":
+                board.setPiece(location, new Queen(color));
+                break;
+            default:
+                throw new IllegalArgumentException("Unexpected material: " + type);
+        }
+    }
+
+    private void assertPromotion(
+            PieceColor color,
+            int fromRow,
+            int toRow,
+            PieceType promotion,
+            Class<? extends Piece> expectedClass) {
+
+        Board board = new Board(false);
+
+        Location from = new Location(fromRow, 4);
+        Location to = new Location(toRow, 4);
+
+        Pawn pawn = new Pawn(color);
+        board.setPiece(from, pawn);
+
+        Move move = new Move(
+                from, to, pawn, null, promotion, MoveType.NORMAL);
+
+        board.applyMove(move);
+
+        assertTrue(board.getPiece(from).isEmpty());
+
+        Piece promotedPiece = board.getPiece(to).orElseThrow();
+
+        assertInstanceOf(expectedClass, promotedPiece);
+        assertEquals(color, promotedPiece.getColor());
+        assertEquals(promotion, promotedPiece.getType());
+    }
+
+    private void assertBoardSnapshotEquals(
+            Piece[][] expected, Piece[][] actual) {
+        assertEquals(expected.length, actual.length);
+
+        for (int row = 0; row < expected.length; row++) {
+            assertArrayEquals(expected[row], actual[row]);
+        }
     }
 }

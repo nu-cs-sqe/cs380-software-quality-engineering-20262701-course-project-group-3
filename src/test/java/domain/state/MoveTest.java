@@ -4,6 +4,8 @@ package domain.state;
 import domain.Location;
 import domain.piece.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -479,5 +481,253 @@ public class MoveTest {
         Move secondMove = new Move(secondFrom, secondTo, secondPiece, null, null, MoveType.NORMAL);
 
         assertNotEquals(firstMove.hashCode(), secondMove.hashCode());
+    }
+
+    @Test
+    void getResultingPiece_NormalMove_ReturnsOriginalPiece() {
+        Piece pawn = new Pawn(PieceColor.WHITE);
+
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                pawn, null, null, MoveType.NORMAL);
+
+        assertSame(pawn, move.getResultingPiece());
+    }
+
+    @Test
+    void getResultingPiece_Promotion_ReturnsSelectedPiece() {
+        for (PieceColor color : PieceColor.values()) {
+            assertResultingPromotion(
+                    color, PieceType.QUEEN, Queen.class);
+            assertResultingPromotion(
+                    color, PieceType.ROOK, Rook.class);
+            assertResultingPromotion(
+                    color, PieceType.BISHOP, Bishop.class);
+            assertResultingPromotion(
+                    color, PieceType.KNIGHT, Knight.class);
+        }
+    }
+
+    @Test
+    void toAlgebraicNotation_QuietPromotion_ReturnsPromotionNotation() {
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 4),
+                new Pawn(PieceColor.WHITE),
+                null, PieceType.QUEEN, MoveType.NORMAL);
+
+        assertEquals("e7-e8=Q", move.toAlgebraicNotation());
+    }
+
+    @Test
+    void toAlgebraicNotation_CapturePromotion_ReturnsCaptureNotation() {
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 5),
+                new Pawn(PieceColor.WHITE),
+                new Rook(PieceColor.BLACK),
+                PieceType.KNIGHT, MoveType.NORMAL);
+
+        assertEquals("e7xf8=N", move.toAlgebraicNotation());
+    }
+
+    @Test
+    void toAlgebraicNotation_BlackPromotion_ReturnsCorrectNotation() {
+        Pawn pawn = new Pawn(PieceColor.BLACK);
+
+        Move quietPromotion = new Move(
+                new Location(6, 4),
+                new Location(7, 4),
+                pawn, null, PieceType.ROOK, MoveType.NORMAL);
+
+        Move capturePromotion = new Move(
+                new Location(6, 4),
+                new Location(7, 5),
+                pawn, new Knight(PieceColor.WHITE),
+                PieceType.BISHOP, MoveType.NORMAL);
+
+        assertEquals("e2-e1=R", quietPromotion.toAlgebraicNotation());
+        assertEquals("e2xf1=B", capturePromotion.toAlgebraicNotation());
+    }
+
+    @Test
+    void constructor_WhitePrematurePromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(2, 4);
+        Location to = new Location(1, 4);
+
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        PieceType.QUEEN, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_BlackPrematurePromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(5, 4);
+        Location to = new Location(6, 4);
+
+        Pawn pawn = new Pawn(PieceColor.BLACK);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        PieceType.QUEEN, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_WhiteOppositeBackRankPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(6, 4);
+        Location to = new Location(7, 4);
+
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        PieceType.QUEEN, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_BlackOppositeBackRankPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn pawn = new Pawn(PieceColor.BLACK);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        PieceType.QUEEN, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_WhiteFinalRankWithoutPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        Pawn pawn = new Pawn(PieceColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        null, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_BlackFinalRankWithoutPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(6, 4);
+        Location to = new Location(7, 4);
+
+        Pawn pawn = new Pawn(PieceColor.BLACK);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Move(
+                        from, to, pawn, null,
+                        null, MoveType.NORMAL));
+    }
+
+    @Test
+    void constructor_AdjacentRanksWithoutPromotion_AcceptsMove() {
+        Pawn whitePawn = new Pawn(PieceColor.WHITE);
+        Pawn blackPawn = new Pawn(PieceColor.BLACK);
+
+        Move whiteMove = new Move(
+                new Location(2, 4),
+                new Location(1, 4),
+                whitePawn, null, null, MoveType.NORMAL);
+
+        Move blackMove = new Move(
+                new Location(5, 4),
+                new Location(6, 4),
+                blackPawn, null, null, MoveType.NORMAL);
+
+        assertTrue(whiteMove.getPromotion().isEmpty());
+        assertTrue(blackMove.getPromotion().isEmpty());
+
+        assertSame(whitePawn, whiteMove.getResultingPiece());
+        assertSame(blackPawn, blackMove.getResultingPiece());
+
+        assertEquals(MoveType.NORMAL, whiteMove.getMoveType());
+        assertEquals(MoveType.NORMAL, blackMove.getMoveType());
+    }
+
+    @Test
+    void constructor_NonPawnReachesFinalRank_AcceptsMove() {
+        Rook rook = new Rook(PieceColor.WHITE);
+
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 4),
+                rook, null, null, MoveType.NORMAL);
+
+        assertTrue(move.getPromotion().isEmpty());
+
+        assertSame(rook, move.getMovedPiece());
+        assertSame(rook, move.getResultingPiece());
+
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+        assertEquals("Re7-e8", move.toAlgebraicNotation());
+    }
+
+    private void assertResultingPromotion(
+            PieceColor color,
+            PieceType promotion,
+            Class<? extends Piece> expectedClass) {
+
+        int fromRow = color == PieceColor.WHITE ? 1 : 6;
+        int toRow = color == PieceColor.WHITE ? 0 : 7;
+
+        Pawn pawn = new Pawn(color);
+
+        Move move = new Move(
+                new Location(fromRow, 4),
+                new Location(toRow, 4),
+                pawn, null, promotion, MoveType.NORMAL);
+
+        Piece resultingPiece = move.getResultingPiece();
+
+        assertInstanceOf(expectedClass, resultingPiece);
+        assertEquals(color, resultingPiece.getColor());
+        assertEquals(promotion, resultingPiece.getType());
+
+        assertSame(pawn, move.getMovedPiece());
+        assertEquals(PieceType.PAWN, move.getMovedPiece().getType());
+        assertEquals(promotion, move.getPromotion().orElseThrow());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 7, 5, O-O", "WHITE, 7, 2, 0, 3, O-O-O",
+        "BLACK, 0, 6, 7, 5, O-O", "BLACK, 0, 2, 0, 3, O-O-O"})
+    void toAlgebraicNotation_Castling_ReturnsCorrectNotation(
+            PieceColor color, int row, int kingTo, int rookFrom, int rookTo, String notation) {
+        Move move = new Move(new Location(row, 4), new Location(row, kingTo),
+                new King(color), null, null, MoveType.CASTLE,
+                new RookMovement(new Location(row, rookFrom), new Location(row, rookTo)));
+        assertEquals(notation, move.toAlgebraicNotation());
+    }
+
+    @Test
+    void equals_CastlingMoves_ComparesRookMovement() {
+        Location from = new Location(7, 4);
+        Location to = new Location(7, 6);
+        Piece king = new King(PieceColor.WHITE);
+        RookMovement metadata = new RookMovement(new Location(7, 7), new Location(7, 5));
+        Move original = new Move(from, to, king, null, null, MoveType.CASTLE, metadata);
+        Move equivalent = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 7), new Location(7, 5)));
+        Move differentSource = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 0), new Location(7, 5)));
+        Move differentDestination = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 7), new Location(7, 3)));
+        Move absent = new Move(from, to, king, null, null, MoveType.CASTLE);
+        assertEquals(original, equivalent);
+        assertEquals(original.hashCode(), equivalent.hashCode());
+        assertFalse(original.equals(differentSource));
+        assertFalse(original.equals(differentDestination));
+        assertFalse(original.equals(absent));
+        assertFalse(absent.equals(original));
     }
 }

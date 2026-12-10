@@ -8,9 +8,15 @@ import domain.piece.Bishop;
 import domain.piece.Queen;
 import domain.piece.King;
 import domain.piece.PieceColor;
+import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.MoveType;
+import domain.state.RookMovement;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Optional;
 
 import static domain.piece.PieceColor.BLACK;
@@ -85,6 +91,49 @@ public class Board {
         return Optional.ofNullable(pieces[location.getRow()][location.getCol()]);
     }
 
+    /**
+     * Tests material-based mating impossibility for the specified side.
+     * A false result does not prove that a legal mating continuation exists.
+     */
+    public boolean hasInsufficientMatingMaterial(PieceColor color) {
+        List<PieceType> own = nonKingMaterial(color);
+        if (own.isEmpty()) {
+            return true;
+        }
+        List<PieceType> opponent = nonKingMaterial(color == WHITE ? BLACK : WHITE);
+        if (own.size() == 1 && own.contains(PieceType.KNIGHT)) {
+            return opponent.stream().allMatch(type -> type == PieceType.QUEEN);
+        }
+        return own.stream().allMatch(type -> type == PieceType.BISHOP)
+                && !opponent.contains(PieceType.PAWN)
+                && !opponent.contains(PieceType.KNIGHT)
+                && bishopComplexes().size() == 1;
+    }
+
+    private List<PieceType> nonKingMaterial(PieceColor color) {
+        List<PieceType> material = new ArrayList<>();
+        for (Piece[] row : pieces) {
+            for (Piece piece : row) {
+                if (piece != null && piece.getColor() == color && !(piece instanceof King)) {
+                    material.add(piece.getType());
+                }
+            }
+        }
+        return material;
+    }
+
+    private Set<Integer> bishopComplexes() {
+        Set<Integer> complexes = new HashSet<>();
+        for (int row = 0; row < TOTAL_ROWS; row++) {
+            for (int col = 0; col < TOTAL_COLS; col++) {
+                if (pieces[row][col] instanceof Bishop) {
+                    complexes.add((row + col) % 2);
+                }
+            }
+        }
+        return complexes;
+    }
+
     public Board copy() {
         Board boardCopy = new Board(false);
 
@@ -104,31 +153,82 @@ public class Board {
     }
 
     public void applyMove(Move move) {
-        if (move.getMoveType() == MoveType.CASTLE) {
-            throw new UnsupportedOperationException("Castling is not supported yet");
-        }
-        if (move.getMoveType() == MoveType.EN_PASSANT) {
-            throw new UnsupportedOperationException("En passant is not supported yet");
-        }
-        if (move.getPromotion().isPresent()) {
-            throw new UnsupportedOperationException("Promotion is not supported yet");
-        }
-
         Piece movedPiece = getPiece(move.getFrom())
-                .orElseThrow(() -> new IllegalStateException("Piece must exist on the board"));
+                .orElseThrow(() ->
+                        new IllegalStateException("Piece must exist on the board"));
 
         if (!movedPiece.equals(move.getMovedPiece())) {
             throw new IllegalArgumentException("Moved pieces do not match");
         }
 
-        Optional<Piece> capturedPiece = getPiece(move.getTo());
+        if (move.getMoveType() == MoveType.CASTLE) {
+            applyCastle(move, movedPiece);
+            return;
+        }
+
+        boolean enPassant = move.getMoveType() == MoveType.EN_PASSANT;
+        Location capturedLocation = enPassant
+                ? move.getCapturedLocation().orElseThrow(() ->
+                        new IllegalArgumentException("En passant requires a captured location"))
+                : move.getTo();
+        if (enPassant && getPiece(move.getTo()).isPresent()) {
+            throw new IllegalArgumentException("En passant destination must be empty");
+        }
+
+        if (enPassant && !capturedLocation.equals(
+                new Location(move.getFrom().getRow(), move.getTo().getCol()))) {
+            throw new IllegalArgumentException("En passant captured location does not match");
+        }
+
+        Optional<Piece> capturedPiece = getPiece(capturedLocation);
 
         if (!capturedPiece.equals(move.getCapturedPiece())) {
             throw new IllegalArgumentException("Captured pieces do not match");
         }
 
+        if (enPassant && capturedPiece.orElseThrow().getColor() == movedPiece.getColor()) {
+            throw new IllegalArgumentException("En passant requires an opposing pawn");
+        }
+
+        Piece resultingPiece = move.getPromotion().isPresent()
+                ? move.getResultingPiece() : movedPiece;
+
         setPiece(move.getFrom(), null);
-        setPiece(move.getTo(), movedPiece);
+        if (enPassant) {
+            setPiece(capturedLocation, null);
+        }
+        setPiece(move.getTo(), resultingPiece);
+    }
+
+    private void applyCastle(Move move, Piece king) {
+        RookMovement rookMovement = move.getRookMovement().orElseThrow(() ->
+                new IllegalArgumentException("Castling requires rook movement"));
+        validateCastlingGeometry(move, rookMovement, king.getColor());
+        Piece rook = getPiece(rookMovement.getFrom()).orElseThrow(() ->
+                new IllegalArgumentException("Castling requires a rook"));
+        if (!(rook instanceof Rook) || rook.getColor() != king.getColor()) {
+            throw new IllegalArgumentException("Castling requires a friendly rook");
+        }
+        if (getPiece(move.getTo()).isPresent() || getPiece(rookMovement.getTo()).isPresent()) {
+            throw new IllegalArgumentException("Castling destinations must be empty");
+        }
+
+        setPiece(move.getFrom(), null);
+        setPiece(rookMovement.getFrom(), null);
+        setPiece(move.getTo(), king);
+        setPiece(rookMovement.getTo(), rook);
+    }
+
+    private void validateCastlingGeometry(Move move, RookMovement rookMovement,
+                                          PieceColor color) {
+        int row = color == WHITE ? 7 : 0;
+        boolean kingside = move.getTo().getCol() == 6;
+        if (!move.getFrom().equals(new Location(row, 4))
+                || !move.getTo().equals(new Location(row, kingside ? 6 : 2))
+                || !rookMovement.getFrom().equals(new Location(row, kingside ? 7 : 0))
+                || !rookMovement.getTo().equals(new Location(row, kingside ? 5 : 3))) {
+            throw new IllegalArgumentException("Invalid castling geometry");
+        }
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {

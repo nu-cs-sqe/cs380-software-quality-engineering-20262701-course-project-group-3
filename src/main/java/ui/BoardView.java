@@ -2,6 +2,9 @@ package ui;
 
 import domain.Location;
 import domain.piece.Piece;
+import domain.piece.PieceType;
+import domain.state.Move;
+import domain.state.Status;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -14,8 +17,10 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
+import java.util.List;
+import java.util.Map;
 
-public final class BoardView extends JPanel {
+public final class BoardView extends JPanel implements GameStateListener {
     private static final int BOARD_SIZE = 8;
     private static final int PREFERRED_TILE_SIZE = 50; // initial window size
     private static final Color LIGHT_SQUARE_COLOR = new Color(240, 217, 181);
@@ -26,9 +31,11 @@ public final class BoardView extends JPanel {
     private static final double CAPTURE_RING_RATIO = 0.9; // outer diameter as a fraction of a tile
     private static final float CAPTURE_RING_STROKE_RATIO
             = 0.08f; // stroke width as a fraction of a tile
+    private static final double LAST_MOVE_BORDER_RATIO = 0.0625;
+    private static final Color CHECK_COLOR = new Color(198, 40, 40);
 
-    private int selectedRow = -1;
-    private int selectedCol = -1;
+    private static final Color LAST_MOVE_COLOR =
+            new Color(255, 215, 64);
 
     private final BoardController boardController;
 
@@ -37,6 +44,19 @@ public final class BoardView extends JPanel {
         setPreferredSize(new Dimension(preferredSide, preferredSide));
         this.boardController = boardController;
         addMouseListener(new BoardMouseListener());
+        boardController.addListener(this);
+    }
+
+    @Override
+    public void onGameStatusChanged(Status status) {
+        repaint();
+    }
+
+    @Override
+    public void onMoveMade(List<Move> moveHistory,
+                           Map<PieceType, Integer> piecesCapturedByWhitePlayer,
+                           Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
+        repaint();
     }
 
     private int tileSize() {
@@ -73,7 +93,9 @@ public final class BoardView extends JPanel {
 
         drawBoard(g2, tile, ox, oy);
         drawSelectedSquare(g2, tile, ox, oy);
-        drawPieces(g2, tile, ox, oy); // after selected square so piece image is on top
+        drawLastMove(g2, tile, ox, oy);
+        drawPieces(g2, tile, ox, oy);
+        drawCheckedKing(g2, tile, ox, oy);
         drawLegalDestinations(g2, tile, ox, oy);
 
         g2.dispose();
@@ -89,19 +111,68 @@ public final class BoardView extends JPanel {
         }
     }
 
-    private void drawSelectedSquare(Graphics2D g, int tile, int ox, int oy) {
-        if (selectedRow < 0 || selectedCol < 0) {
-            return;
-        }
-        g.setColor(SELECTED_SQUARE_COLOR);
-        g.fillRect(ox + selectedCol * tile, oy + selectedRow * tile, tile, tile);
+    private void drawSelectedSquare(
+            Graphics2D g, int tile, int ox, int oy) {
+
+        boardController.getSelectedLocation().ifPresent(location -> {
+            g.setColor(SELECTED_SQUARE_COLOR);
+
+            g.fillRect(
+                    ox + location.getCol() * tile,
+                    oy + location.getRow() * tile,
+                    tile, tile);
+        });
     }
 
-    private void drawPieces(Graphics2D g, int tile, int ox, int oy){
+    private void drawLastMove(
+            Graphics2D g, int tile, int ox, int oy) {
+
+        boardController.getLastMove().ifPresent(move -> {
+            g.setColor(LAST_MOVE_COLOR);
+
+            drawLastMoveSquare(g, move.getFrom(), tile, ox, oy);
+            drawLastMoveSquare(g, move.getTo(), tile, ox, oy);
+        });
+    }
+
+    private void drawLastMoveSquare(
+            Graphics2D g, Location location,
+            int tile, int ox, int oy) {
+
+        int x = ox + location.getCol() * tile;
+        int y = oy + location.getRow() * tile;
+
+        int thickness = Math.max(1, (int) (tile * LAST_MOVE_BORDER_RATIO));
+
+        g.fillRect(x, y, tile, thickness);
+        g.fillRect(x, y + tile - thickness, tile, thickness);
+        g.fillRect(x, y, thickness, tile);
+        g.fillRect(x + tile - thickness, y, thickness, tile);
+    }
+
+    private void drawCheckedKing(Graphics2D g, int tile, int ox, int oy) {
+        if (tile < 8) {
+            return;
+        }
+        boardController.getCheckedKingLocation().ifPresent(location -> {
+            int thickness = Math.max(1, tile / 20);
+            int inset = 2 * thickness;
+            int x = ox + location.getCol() * tile + inset;
+            int y = oy + location.getRow() * tile + inset;
+            int side = tile - 2 * inset;
+            g.setColor(CHECK_COLOR);
+            g.fillRect(x, y, side, thickness);
+            g.fillRect(x, y + side - thickness, side, thickness);
+            g.fillRect(x, y, thickness, side);
+            g.fillRect(x + side - thickness, y, thickness, side);
+        });
+    }
+
+    private void drawPieces(Graphics2D g, int tile, int ox, int oy) {
 
         Piece[][] boardSnapshot = boardController.getBoardSnapshot();
 
-        for(int r = 0; r < BOARD_SIZE; r++) {
+        for (int r = 0; r < BOARD_SIZE; r++) {
             for (int c = 0; c < BOARD_SIZE; c++) {
                 Piece piece = boardSnapshot[r][c];
                 if (piece != null) {
@@ -113,8 +184,6 @@ public final class BoardView extends JPanel {
     }
 
     private void drawLegalDestinations(Graphics2D g, int tile, int ox, int oy) {
-        Piece[][] snapshot = boardController.getBoardSnapshot();
-
         // filled dot (quiet moves)
         int dotDiameter = (int) (tile * LEGAL_MOVE_DOT_RATIO);
         int dotInset = (tile - dotDiameter) / 2;
@@ -131,7 +200,7 @@ public final class BoardView extends JPanel {
         for (Location dest : boardController.getLegalDestinations()) {
             int row = dest.getRow();
             int col = dest.getCol();
-            boolean isCapture = snapshot[row][col] != null;
+            boolean isCapture = boardController.isCaptureDestination(dest);
 
             if (isCapture) {
                 g.setStroke(new BasicStroke(strokeWidth));
@@ -164,15 +233,10 @@ public final class BoardView extends JPanel {
                 return;
             }
 
-            selectedCol = x / tile;
-            selectedRow = y / tile;
+            int col = x / tile;
+            int row = y / tile;
 
-            // selectedRow < 0 and selectedCol < 0 will always be true, so no need to check
-            if (selectedRow >= 8 || selectedCol >= 8) {
-                return;
-            }
-
-            boardController.handleSquareClick(new Location(selectedRow, selectedCol));
+            boardController.handleSquareClick(new Location(row, col));
 
             repaint();
         }

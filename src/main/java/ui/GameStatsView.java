@@ -8,6 +8,7 @@ import domain.piece.PieceType;
 import domain.state.Move;
 import domain.state.Status;
 
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -45,13 +46,21 @@ public final class GameStatsView implements GameStateListener {
     public JLabel currentPlayerLabel;
     public JLabel gameStatusLabel;
 
+    private final JButton claimDrawButton = new JButton();
     private final GameClock clock;
+    private final BoardController controller;
+    private final String whitePlayerName;
+    private final String blackPlayerName;
+    private Status status = Status.IN_PROGRESS;
     private final JLabel whiteClockLabel;
     private final JLabel blackClockLabel;
     private Timer clockRefreshTimer;
 
     private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
+    private final JButton resignButton = new JButton(
+            I18n.get().t("gameStatsView.resignButton"));
+
     private final ScalingPanel historyPanel = new ScalingPanel(Color.WHITE) {
         @Override
         double computeScale(Container parent) {
@@ -73,7 +82,7 @@ public final class GameStatsView implements GameStateListener {
     static final double HISTORY_TO_BOARD_RATIO = 0.5; // history width relative to board side
 
     void startClockUpdates() {
-        if (!clock.isTimed()) {
+        if (!clock.isTimed() || status != Status.IN_PROGRESS) {
             return;
         }
 
@@ -105,12 +114,19 @@ public final class GameStatsView implements GameStateListener {
      * <p> Creates the player panels and history panel.
      */
     public GameStatsView(String player1Name, String player2Name, GameClock clock) {
+        this(player1Name, player2Name, clock, null);
+    }
 
+    public GameStatsView(String player1Name, String player2Name, GameClock clock,
+                         BoardController controller) {
         if (clock == null) {
             throw new IllegalArgumentException("Game clock cannot be null.");
         }
 
         this.clock = clock;
+        this.controller = controller;
+        whitePlayerName = player1Name;
+        blackPlayerName = player2Name;
 
         // Black (top)
         blackClockLabel = new JLabel(I18n.get().t("gameStatsView.clockLabel",
@@ -121,7 +137,7 @@ public final class GameStatsView implements GameStateListener {
 
         // White (bottom)
         whiteClockLabel = new JLabel(I18n.get().t("gameStatsView.clockLabel",
-                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK))));
+                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.WHITE))));
         whiteClockLabel.setName("whiteClockLabel");
         JLabel player1Label = new JLabel(I18n.get().t("gameStatsView.player1Name", player1Name));
         whitePanel.init(player1Label, whiteClockLabel);
@@ -130,6 +146,14 @@ public final class GameStatsView implements GameStateListener {
         gameStatusLabel = new JLabel();
         historyPanel.addFooterLabel(currentPlayerLabel, 14);
         historyPanel.addFooterLabel(gameStatusLabel, 14);
+        claimDrawButton.setText(I18n.get().t("gameStatsView.claimDraw"));
+        claimDrawButton.setName("claimDrawButton");
+        claimDrawButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        if (controller != null) {
+            claimDrawButton.addActionListener(event -> controller.claimFiftyMoveDraw());
+        }
+        historyPanel.add(claimDrawButton);
+        updateClaimButton();
 
         moveGrid.setOpaque(false);
 
@@ -146,6 +170,14 @@ public final class GameStatsView implements GameStateListener {
         moveScrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
         moveScrollPane.setPreferredSize(new java.awt.Dimension(1, 1));
         historyPanel.add(moveScrollPane);
+
+        resignButton.addActionListener(event -> {
+            if (controller != null && status == Status.IN_PROGRESS) {
+                controller.resign();
+            }
+        });
+
+        historyPanel.add(resignButton);
     }
 
     /**
@@ -153,10 +185,17 @@ public final class GameStatsView implements GameStateListener {
      * Must be called on the Swing Event Dispatch Thread.
      */
     void refreshClocks() {
-        whiteClockLabel.setText("Time: "
-                + ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.WHITE)));
-        blackClockLabel.setText("Time: "
-                + ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK)));
+        if (controller != null) {
+            controller.checkTimeout();
+        }
+        updateClockLabels();
+    }
+
+    private void updateClockLabels() {
+        whiteClockLabel.setText(I18n.get().t("gameStatsView.clockLabel",
+                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.WHITE))));
+        blackClockLabel.setText(I18n.get().t("gameStatsView.clockLabel",
+                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK))));
     }
 
 
@@ -194,11 +233,63 @@ public final class GameStatsView implements GameStateListener {
      * <p> Updates the current status label when the game status changes
      */
     public void onGameStatusChanged(Status status) {
-        String gameStatusString = status == Status.COMPLETE
-                ? I18n.get().t("gameState.complete")
-                : I18n.get().t("gameState.inProgress");
+        this.status = status;
+        updateClaimButton();
+        updateStatusLabel();
+        if (status != Status.IN_PROGRESS) {
+            stopClockUpdates();
+            updateClockLabels();
+        }
 
-        gameStatusLabel.setText(I18n.get().t("gameStatsView.gameStatusLabel", gameStatusString));
+    }
+
+    private void updateStatusLabel() {
+        gameStatusLabel.setText(I18n.get().t("gameStatsView.gameStatusLabel", statusText(status)));
+    }
+
+    private String statusText(Status gameStatus) {
+        I18n i18n = I18n.get();
+        if (gameStatus == Status.TIMEOUT && controller != null) {
+            return controller.getWinner()
+                    .map(color -> i18n.t("gameState.timeoutWin", playerName(color)))
+                    .orElseGet(() -> i18n.t("gameState.timeoutDraw"));
+        }
+        if (gameStatus == Status.CHECKMATE && controller != null) {
+            return controller.getWinner()
+                    .map(color -> i18n.t("gameState.checkmate", playerName(color)))
+                    .orElseGet(() -> i18n.t("gameState.complete"));
+        }
+        if (gameStatus == Status.RESIGNATION && controller != null) {
+            return controller.getWinner()
+                    .map(color -> i18n.t("gameState.resignation", playerName(color)))
+                    .orElseGet(() -> i18n.t("gameState.resignationDraw"));
+        }
+        if (gameStatus == Status.STALEMATE) {
+            return i18n.t("gameState.stalemate");
+        }
+        if (gameStatus == Status.INSUFFICIENT_MATERIAL) {
+            return i18n.t("gameState.insufficientMaterial");
+        }
+        if (gameStatus == Status.FIFTY_MOVE_DRAW) {
+            return i18n.t("gameState.fiftyMoveDraw");
+        }
+        if (gameStatus == Status.SEVENTY_FIVE_MOVE_DRAW) {
+            return i18n.t("gameState.seventyFiveMoveDraw");
+        }
+        if (gameStatus == Status.IN_PROGRESS && controller != null
+                && controller.getCheckedKingLocation().isPresent()) {
+            return i18n.t("gameState.check");
+        }
+        return gameStatus == Status.IN_PROGRESS
+                ? i18n.t("gameState.inProgress") : i18n.t("gameState.complete");
+    }
+
+    private void updateClaimButton() {
+        claimDrawButton.setEnabled(controller != null && controller.canClaimFiftyMoveDraw());
+    }
+
+    private String playerName(PieceColor color) {
+        return color == PieceColor.WHITE ? whitePlayerName : blackPlayerName;
     }
 
     /**
@@ -207,6 +298,7 @@ public final class GameStatsView implements GameStateListener {
      */
     @Override
     public void onTurnChanged(String activePlayerName) {
+        updateClaimButton();
         currentPlayerLabel.setText(I18n.get()
                 .t("gameStatsView.currentPlayerLabel", activePlayerName));
     }
@@ -218,6 +310,7 @@ public final class GameStatsView implements GameStateListener {
     public void onMoveMade(List<Move> moveHistory,
                            Map<PieceType, Integer> piecesCapturedByWhitePlayer,
                            Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
+        updateStatusLabel();
         moveGrid.removeAll();
 
         for (int i = 0; i < moveHistory.size(); i++) {
