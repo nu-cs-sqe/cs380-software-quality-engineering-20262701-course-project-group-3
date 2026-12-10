@@ -944,20 +944,45 @@ public class BoardTest {
         });
     }
 
-    @Test
-    void applyMove_CastleMove() {
+    @ParameterizedTest
+    @MethodSource("castlingPositions")
+    void applyMove_ValidCastling_MovesKingAndRook(
+            PieceColor color, int row, int kingCol, int rookFromCol, int rookToCol) {
         Board board = new Board(false);
-        Location kingStart = new Location(0, 4);
-        Location kingEnd = new Location(0, 6);
-        King king = new King(WHITE);
-        board.setPiece(kingStart, king);
-        board.setPiece(new Location(0, 7), new Rook(WHITE));
+        Location kingFrom = new Location(row, 4);
+        Location kingTo = new Location(row, kingCol);
+        Location rookFrom = new Location(row, rookFromCol);
+        Location rookTo = new Location(row, rookToCol);
+        King king = new King(color);
+        Rook rook = new Rook(color);
+        Location unrelated = new Location(3, 4);
+        Knight knight = new Knight(BLACK);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, rook);
+        board.setPiece(unrelated, knight);
 
-        RookMovement rookMovement = new RookMovement(new Location(0, 7), new Location(0, 5));
-        Move move = new Move(kingStart, kingEnd, king, null, null,
-                MoveType.CASTLE, rookMovement);
+        Piece[][] expected = board.getSnapshot();
+        expected[row][4] = null;
+        expected[row][rookFromCol] = null;
+        expected[row][kingCol] = king;
+        expected[row][rookToCol] = rook;
 
-        assertThrows(UnsupportedOperationException.class, () -> board.applyMove(move));
+        Move move = new Move(kingFrom, kingTo, new King(color), null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+        board.applyMove(move);
+
+        assertSame(king, board.getPiece(kingTo).orElseThrow());
+        assertSame(rook, board.getPiece(rookTo).orElseThrow());
+        assertSame(knight, board.getPiece(unrelated).orElseThrow());
+        assertBoardSnapshotEquals(expected, board.getSnapshot());
+    }
+
+    private static Stream<Arguments> castlingPositions() {
+        return Stream.of(
+                Arguments.of(WHITE, 7, 6, 7, 5),
+                Arguments.of(WHITE, 7, 2, 0, 3),
+                Arguments.of(BLACK, 0, 6, 7, 5),
+                Arguments.of(BLACK, 0, 2, 0, 3));
     }
 
     @Test

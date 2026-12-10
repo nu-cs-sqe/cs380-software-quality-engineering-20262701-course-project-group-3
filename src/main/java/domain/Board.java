@@ -10,6 +10,7 @@ import domain.piece.King;
 import domain.piece.PieceColor;
 import domain.state.Move;
 import domain.state.MoveType;
+import domain.state.RookMovement;
 
 import java.util.Optional;
 
@@ -104,17 +105,17 @@ public class Board {
     }
 
     public void applyMove(Move move) {
-        if (move.getMoveType() == MoveType.CASTLE) {
-            throw new UnsupportedOperationException(
-                    "Castling is not supported yet");
-        }
-
         Piece movedPiece = getPiece(move.getFrom())
                 .orElseThrow(() ->
                         new IllegalStateException("Piece must exist on the board"));
 
         if (!movedPiece.equals(move.getMovedPiece())) {
             throw new IllegalArgumentException("Moved pieces do not match");
+        }
+
+        if (move.getMoveType() == MoveType.CASTLE) {
+            applyCastle(move, movedPiece);
+            return;
         }
 
         boolean enPassant = move.getMoveType() == MoveType.EN_PASSANT;
@@ -149,6 +150,18 @@ public class Board {
             setPiece(capturedLocation, null);
         }
         setPiece(move.getTo(), resultingPiece);
+    }
+
+    private void applyCastle(Move move, Piece king) {
+        RookMovement rookMovement = move.getRookMovement().orElseThrow(() ->
+                new IllegalArgumentException("Castling requires rook movement"));
+        Piece rook = getPiece(rookMovement.getFrom()).orElseThrow(() ->
+                new IllegalArgumentException("Castling requires a rook"));
+
+        setPiece(move.getFrom(), null);
+        setPiece(rookMovement.getFrom(), null);
+        setPiece(move.getTo(), king);
+        setPiece(rookMovement.getTo(), rook);
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {
