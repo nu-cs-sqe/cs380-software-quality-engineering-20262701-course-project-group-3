@@ -1,5 +1,5 @@
 # BVA Analysis for Move
-# Author: Sebastian Pacheco
+# Author: Sebastian Pacheco, Larry Ling
 
 **Scope:** Move representation, move types, optional capture and promotion metadata, and validation of incompatible states. Actual move execution, castling, en passant, and promotion mechanics will be implemented in later features.
 

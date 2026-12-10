@@ -1,5 +1,5 @@
 # BVA Analysis for Board
-**Author**: Raymond Gu
+**Author**: Raymond Gu, Larry Ling
 
 **Scope:** The `Board` class stores chess pieces in an 8×8 grid. It is responsible for initializing the standard starting position and providing access to pieces on specific squares. It should also support constructing empty boards so that individual piece movement can be tested under different board configurations.
 
