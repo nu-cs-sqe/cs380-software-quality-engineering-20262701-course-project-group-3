@@ -324,11 +324,11 @@ These cases concern initialization mentioned by the instructor. They should be t
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC100: White kingside castling | Eligible e1-g1 with h1-f1; both kings present, empty corridor | Legal destination and single CASTLE candidate; one successful move, both original pieces relocated, correct rook metadata and no capture or promotion; both White rights lost | :x: |
-| TC101: White queenside castling | Eligible e1-c1 with a1-d1; both kings present, empty corridor | Same as TC100 with queenside coordinates | :x: |
-| TC102: Black kingside castling | Eligible e8-g8 with h8-f8 on Black turn | Same as TC100 for Black; fullmove increments | :x: |
-| TC103: Black queenside castling | Eligible e8-c8 with a8-d8 on Black turn | Same as TC102 with queenside coordinates | :x: |
-| TC104: Move bookkeeping | For each color, castle with a pending en passant target from opponent double step; also test a castle with nonzero halfmove clock | History grows by one, capture maps unchanged, halfmove increments, fullmove increments only for Black, en passant cleared, opponent to move; status reflects resulting position | :x: |
+| TC100: White kingside castling | Eligible e1-g1 with h1-f1; both kings present, empty corridor | Legal destination and single CASTLE candidate; one successful move, both original pieces relocated, correct rook metadata and no capture or promotion; both White rights lost | :white_check_mark: |
+| TC101: White queenside castling | Eligible e1-c1 with a1-d1; both kings present, empty corridor | Same as TC100 with queenside coordinates | :white_check_mark: |
+| TC102: Black kingside castling | Eligible e8-g8 with h8-f8 on Black turn | Same as TC100 for Black; fullmove increments | :white_check_mark: |
+| TC103: Black queenside castling | Eligible e8-c8 with a8-d8 on Black turn | Same as TC102 with queenside coordinates | :white_check_mark: |
+| TC104: Move bookkeeping | For each color, castle with a pending en passant target from opponent double step; also test a castle with nonzero halfmove clock | History grows by one, capture maps unchanged, halfmove increments, fullmove increments only for Black, en passant cleared, opponent to move; status reflects resulting position | :white_check_mark: |
 | TC105: Ordinary move classification | Call createMove on non-king two-file move, king one-file move, king off home origin, or wrong-rank/wrong-file destination (direct construction only for nonlegal geometry) | No CASTLE metadata for non-castling geometry; ordinary legal moves remain NORMAL | :white_check_mark: |
 | TC106: Unavailable historical rights | King or eligible rook moved and returned; or original rook captured and replaced by another rook; otherwise empty safe corridor | Affected castling destination absent; ILLEGAL_MOVE; available opposite side remains legal when only one right lost; state unchanged | :x: |
 | TC107: King away from home | King on wrong rank or wrong file with rights still true in a defensive fixture; attempt two-file move | No castling destination; ILLEGAL_MOVE; state unchanged | :x: |

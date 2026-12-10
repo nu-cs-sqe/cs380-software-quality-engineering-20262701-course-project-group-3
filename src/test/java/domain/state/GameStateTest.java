@@ -4031,6 +4031,77 @@ class GameStateTest {
         assertEquals(Status.IN_PROGRESS, state.getStatus());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 7, 5, 1", "WHITE, 7, 2, 0, 3, 1",
+                "BLACK, 0, 6, 7, 5, 1", "BLACK, 0, 2, 0, 3, 1",
+                "WHITE, 7, 6, 7, 5, 0", "WHITE, 7, 2, 0, 3, 0",
+                "BLACK, 0, 6, 7, 5, 0", "BLACK, 0, 2, 0, 3, 0"})
+    void makeMove_ValidCastling_UpdatesBoardAndGameState(
+            PieceColor color, int row, int kingCol, int rookFrom, int rookTo, int pendingTarget) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        if (pendingTarget == 1) {
+            PieceColor opponent = oppositeCastlingColor(color);
+            int pawnRow = opponent == WHITE ? 6 : 1;
+            int pawnTo = opponent == WHITE ? 4 : 3;
+            board.setPiece(new Location(pawnRow, 1), new Pawn(opponent));
+            if (color == WHITE) {
+                playCastlingRightsWaitingMove(board, state, WHITE, false);
+            }
+            assertSuccessfulMove(board, state, pawnRow, 1, pawnTo, 1);
+            assertBookkeeping(state, 0, color == WHITE ? 2 : 1,
+                    Optional.of(new Location((pawnRow + pawnTo) / 2, 1)));
+        } else {
+            playCastlingRightsWaitingMove(board, state, WHITE, false);
+            if (color == WHITE) {
+                playCastlingRightsWaitingMove(board, state, BLACK, false);
+            }
+            assertBookkeeping(state, color == WHITE ? 2 : 1,
+                    color == WHITE ? 2 : 1, Optional.empty());
+        }
+
+        Location from = new Location(row, 4);
+        Location to = new Location(row, kingCol);
+        Location rookSource = new Location(row, rookFrom);
+        Location rookDestination = new Location(row, rookTo);
+        Piece king = board.getPiece(from).orElseThrow();
+        Piece rook = board.getPiece(rookSource).orElseThrow();
+        Piece[][] expected = board.getSnapshot();
+        expected[row][4] = null;
+        expected[row][rookFrom] = null;
+        expected[row][kingCol] = king;
+        expected[row][rookTo] = rook;
+        List<Move> history = new ArrayList<>(state.getMoveHistory());
+        Map<PieceType, Integer> whiteCaptures = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> blackCaptures = state.getPiecesCapturedByBlackPlayer();
+        int halfmove = state.getHalfmoveClock();
+        int fullmove = state.getFullmoveNumber();
+
+        assertTrue(state.getLegalDestinations(board, from).contains(to));
+        MoveResult result = state.makeMove(board, from, to);
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        Move move = result.getMove().orElseThrow();
+        assertEquals(MoveType.CASTLE, move.getMoveType());
+        assertEquals(from, move.getFrom());
+        assertEquals(to, move.getTo());
+        assertSame(king, move.getMovedPiece());
+        assertEquals(new RookMovement(rookSource, rookDestination), move.getRookMovement().orElseThrow());
+        assertTrue(move.getCapturedPiece().isEmpty());
+        assertTrue(move.getPromotion().isEmpty());
+        assertTrue(move.getCapturedLocation().isEmpty());
+        assertSame(king, board.getPiece(to).orElseThrow());
+        assertSame(rook, board.getPiece(rookDestination).orElseThrow());
+        assertBoardUnchanged(expected, board.getSnapshot());
+        history.add(move);
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(whiteCaptures, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(blackCaptures, state.getPiecesCapturedByBlackPlayer());
+        assertBookkeeping(state, halfmove + 1, fullmove + (color == BLACK ? 1 : 0), Optional.empty());
+        assertEquals(color == WHITE ? "Bob" : "Alice", state.getActivePlayerName());
+        assertRightsForColor(state, color, false, false);
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());

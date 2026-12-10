@@ -219,14 +219,41 @@ public class GameState {
         return capturedPiece instanceof Pawn && capturedPiece.getColor() != piece.getColor();
     }
 
-    private List<Location> getPseudoLegalDestinations(
+    List<Location> getPseudoLegalDestinations(
             Board board, Piece piece, Location from) {
         List<Location> destinations = new ArrayList<>(
                 piece.getPseudoLegalDestinations(board, from));
         if (enPassantTarget != null && isEnPassantCapture(board, piece, from, enPassantTarget)) {
             destinations.add(enPassantTarget);
         }
+        if (isCastlingKingAtHome(piece, from)) {
+            addCastlingDestination(board, piece, from, true, destinations);
+            addCastlingDestination(board, piece, from, false, destinations);
+        }
         return destinations;
+    }
+
+    private void addCastlingDestination(Board board, Piece king, Location from,
+                                        boolean kingside, List<Location> destinations) {
+        if (!hasCastlingRight(king.getColor(), kingside)) {
+            return;
+        }
+
+        Location to = new Location(from.getRow(), kingside ? 6 : 2);
+        RookMovement rookMovement = castlingRookMovement(to);
+        Piece rook = board.getPiece(rookMovement.getFrom()).orElse(null);
+        if (!(rook instanceof Rook) || rook.getColor() != king.getColor()) {
+            return;
+        }
+
+        int firstCol = kingside ? 5 : 1;
+        int lastCol = kingside ? 6 : 3;
+        for (int col = firstCol; col <= lastCol; col++) {
+            if (board.getPiece(new Location(from.getRow(), col)).isPresent()) {
+                return;
+            }
+        }
+        destinations.add(to);
     }
 
     List<Move> createCandidates(
