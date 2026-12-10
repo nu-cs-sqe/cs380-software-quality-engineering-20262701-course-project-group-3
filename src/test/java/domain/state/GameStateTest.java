@@ -2961,6 +2961,78 @@ class GameStateTest {
         assertEquals(List.of(move), gameState.getMoveHistory());
     }
 
+    @Test
+    void makeMove_WhitePromotion_UpdatesBookkeeping() {
+        assertWhitePromotionBookkeeping(false);
+        assertWhitePromotionBookkeeping(true);
+    }
+
+    private void assertWhitePromotionBookkeeping(
+            boolean existingEnPassantTarget) {
+
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(new Location(7, 1), new Knight(WHITE));
+
+        if (existingEnPassantTarget) {
+            board.setPiece(new Location(1, 3), new Pawn(BLACK));
+        } else {
+            board.setPiece(new Location(0, 1), new Knight(BLACK));
+        }
+
+        // White plays Nb1-c3.
+        assertSuccessfulMove(board, gameState, 7, 1, 5, 2);
+
+        if (existingEnPassantTarget) {
+            // Black plays d7-d5, setting the en passant target.
+            assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+            assertBookkeeping(gameState, 0, 2,
+                    Optional.of(new Location(2, 3)));
+        } else {
+            // Black plays Nb8-c6, increasing the halfmove clock.
+            assertSuccessfulMove(board, gameState, 0, 1, 2, 2);
+
+            assertBookkeeping(gameState, 2, 2, Optional.empty());
+        }
+
+        assertEquals("White", gameState.getActivePlayerName());
+
+        List<Move> previousHistory = gameState.getMoveHistory();
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.QUEEN);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move promotion = result.getMove().orElseThrow();
+
+        assertBookkeeping(gameState, 0, 2, Optional.empty());
+
+        List<Move> history = gameState.getMoveHistory();
+
+        assertEquals(previousHistory.size() + 1, history.size());
+        assertEquals(previousHistory,
+                history.subList(0, previousHistory.size()));
+
+        assertEquals(promotion, history.get(previousHistory.size()));
+
+        assertEquals(PieceType.PAWN,
+                promotion.getMovedPiece().getType());
+
+        assertEquals(PieceType.QUEEN,
+                promotion.getPromotion().orElseThrow());
+
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(new Queen(WHITE), board.getPiece(to).orElseThrow());
+        assertTrue(board.getPiece(from).isEmpty());
+    }
+
     private Board createPromotionEndgameBoard() {
         Board board = new Board(false);
 
