@@ -988,6 +988,11 @@ public class BoardTest {
         assertPromotion(WHITE, 1, 0, PieceType.BISHOP, Bishop.class);
     }
 
+    @Test
+    void applyMove_WhitePawnPromotesToKnight_ReplacesPawn() {
+        assertPromotion(WHITE, 1, 0, PieceType.KNIGHT, Knight.class);
+    }
+
     private void assertPromotion(
             PieceColor color,
             int fromRow,

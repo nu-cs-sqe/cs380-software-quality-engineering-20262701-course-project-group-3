@@ -146,6 +146,8 @@ public class Board {
                 return new Rook(color);
             case BISHOP:
                 return new Bishop(color);
+            case KNIGHT:
+                return new Knight(color);
             default:
                 throw new IllegalArgumentException("Invalid promotion piece");
         }
