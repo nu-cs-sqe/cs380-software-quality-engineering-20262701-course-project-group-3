@@ -88,6 +88,10 @@ public class BoardController {
         return accepted;
     }
 
+    public Optional<Location> getCheckedKingLocation() {
+        return gameState.getCheckedKingLocation(board);
+    }
+
     public Optional<PieceColor> getWinner() {
         return gameState.getWinner();
     }

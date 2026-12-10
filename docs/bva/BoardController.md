@@ -110,4 +110,4 @@ positive, exact-zero and overdue deadlines; live versus terminal.
 
 | Test case                  | System under test                                                                               | Expected output                                                                  | Implemented? |
 | -------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------ |
-| TC29: Current checked king | Real controller clicks give check, reject an unrelated click and resolve check for either color | Current active king only; no query side effects; selection and history unchanged | :x:          |
+| TC29: Current checked king | Real controller clicks give check, reject an unrelated click and resolve check for either color | Current active king only; no query side effects; selection and history unchanged | :white_check_mark:          |
