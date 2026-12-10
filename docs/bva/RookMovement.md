@@ -15,6 +15,6 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC03: Identical or equivalent metadata | Compare object to itself and independent RookMovement with equal coordinates | Equals true; equal objects have equal hash codes | :x: |
-| TC04: Different metadata | Compare with only from different or only to different | Equals false | :x: |
-| TC05: Nonmatching object | Compare with null or unrelated type | Equals false | :x: |
+| TC03: Identical or equivalent metadata | Compare object to itself and independent RookMovement with equal coordinates | Equals true; equal objects have equal hash codes | :white_check_mark: |
+| TC04: Different metadata | Compare with only from different or only to different | Equals false | :white_check_mark: |
+| TC05: Nonmatching object | Compare with null or unrelated type | Equals false | :white_check_mark: |

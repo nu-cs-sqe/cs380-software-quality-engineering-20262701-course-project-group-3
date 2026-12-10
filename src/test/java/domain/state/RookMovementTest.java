@@ -26,4 +26,23 @@ class RookMovementTest {
         assertThrows(NullPointerException.class, () -> new RookMovement(null, valid));
         assertThrows(NullPointerException.class, () -> new RookMovement(valid, null));
     }
+
+    @Test
+    void equals_RookMovementPartitions_ReturnsExpectedResult() {
+        Location from = new Location(7, 7);
+        Location to = new Location(7, 5);
+        RookMovement original = new RookMovement(from, to);
+        RookMovement equivalent = new RookMovement(new Location(7, 7), new Location(7, 5));
+        assertTrue(original.equals(original));
+        assertEquals(original, equivalent);
+        assertEquals(original.hashCode(), equivalent.hashCode());
+        RookMovement differentSource = new RookMovement(new Location(7, 0), to);
+        RookMovement differentDestination = new RookMovement(from, new Location(7, 3));
+        assertFalse(original.equals(differentSource));
+        assertFalse(original.equals(differentDestination));
+        assertNotEquals(original.hashCode(), differentSource.hashCode());
+        assertNotEquals(original.hashCode(), differentDestination.hashCode());
+        assertFalse(original.equals(null));
+        assertFalse(original.equals(from));
+    }
 }
