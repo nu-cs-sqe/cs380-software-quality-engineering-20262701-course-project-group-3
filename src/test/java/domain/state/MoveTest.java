@@ -708,4 +708,26 @@ public class MoveTest {
                 new RookMovement(new Location(row, rookFrom), new Location(row, rookTo)));
         assertEquals(notation, move.toAlgebraicNotation());
     }
+
+    @Test
+    void equals_CastlingMoves_ComparesRookMovement() {
+        Location from = new Location(7, 4);
+        Location to = new Location(7, 6);
+        Piece king = new King(PieceColor.WHITE);
+        RookMovement metadata = new RookMovement(new Location(7, 7), new Location(7, 5));
+        Move original = new Move(from, to, king, null, null, MoveType.CASTLE, metadata);
+        Move equivalent = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 7), new Location(7, 5)));
+        Move differentSource = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 0), new Location(7, 5)));
+        Move differentDestination = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(7, 7), new Location(7, 3)));
+        Move absent = new Move(from, to, king, null, null, MoveType.CASTLE);
+        assertEquals(original, equivalent);
+        assertEquals(original.hashCode(), equivalent.hashCode());
+        assertFalse(original.equals(differentSource));
+        assertFalse(original.equals(differentDestination));
+        assertFalse(original.equals(absent));
+        assertFalse(absent.equals(original));
+    }
 }
