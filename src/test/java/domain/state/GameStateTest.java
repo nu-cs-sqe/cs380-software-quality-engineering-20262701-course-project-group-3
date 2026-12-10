@@ -3732,6 +3732,47 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
+    @Test
+    void evaluatePosition_EnPassantIsOnlyCheckEvasion_RemainsInProgress() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        Location king = new Location(4, 4);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+
+        board.setPiece(new Location(5, 4), new King(WHITE));
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(new Location(4, 2), new King(BLACK));
+        board.setPiece(new Location(0, 5), new Rook(BLACK));
+        board.setPiece(new Location(2, 7), new Bishop(BLACK));
+        board.setPiece(new Location(1, 3), new Pawn(BLACK));
+
+        assertSuccessfulMove(board, gameState, 5, 4, 4, 4);
+        assertFalse(board.isKingAttacked(WHITE));
+        assertSuccessfulMove(board, gameState, 1, 3, 3, 3);
+
+        assertTrue(board.isKingAttacked(WHITE));
+        assertOnlyEnPassantAvailable(board, gameState, king, from, to);
+        assertSuccessfulEnPassant(board, gameState, WHITE, from, to, "e5xd6");
+        assertFalse(board.isKingAttacked(WHITE));
+    }
+
+    private static void assertOnlyEnPassantAvailable(
+            Board board, GameState gameState,
+            Location king, Location from, Location to) {
+        assertEquals(Optional.of(to), gameState.getEnPassantTarget());
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertTrue(gameState.getLegalDestinations(board, king).isEmpty());
+        assertEquals(List.of(to), gameState.getLegalDestinations(board, from));
+        assertTrue(gameState.hasLegalMove(board, WHITE));
+
+        Piece[][] before = board.getSnapshot();
+        gameState.evaluatePosition(board);
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
