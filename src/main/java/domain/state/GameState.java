@@ -372,6 +372,9 @@ public class GameState {
             status = Status.CHECKMATE;
         } else if (!inCheck && !hasLegalMoves) {
             status = Status.STALEMATE;
+        } else if (board.hasInsufficientMatingMaterial(PieceColor.WHITE)
+                && board.hasInsufficientMatingMaterial(PieceColor.BLACK)) {
+            status = Status.INSUFFICIENT_MATERIAL;
         } else {
             status = Status.IN_PROGRESS;
         }

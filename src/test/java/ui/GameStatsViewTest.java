@@ -568,6 +568,8 @@ class GameStatsViewTest {
             if (draw) {
                 board.setPiece(new Location(7, 4), new King(PieceColor.WHITE));
                 board.setPiece(new Location(0, 4), new King(PieceColor.BLACK));
+                board.setPiece(new Location(3, 6), new Queen(
+                        blackFlags ? PieceColor.BLACK : PieceColor.WHITE));
             }
             BoardController controller = new BoardController(board, state);
             GameStatsView view = new GameStatsView("Alex", "Taylor", clock, controller);

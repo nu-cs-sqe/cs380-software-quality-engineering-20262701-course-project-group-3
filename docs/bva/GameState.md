@@ -73,7 +73,7 @@ the corresponding public functionality becomes available.
 | TC03: Position results in stalemate                | Set up a stalemate position and call `evaluatePosition()`                                                                | Status is set to `STALEMATE` because the side to move is not in check and has no legal moves            | ✅            |
 | TC04: King is in check but has legal moves         | Set up a position where the side to move is in check but has at least one legal move, then call `evaluatePosition()`     | Status is set to `IN_PROGRESS` because at least one legal response exists                               | ✅            |
 | TC05: Position is not in check and has legal moves | Set up a position where the side to move is not in check and has at least one legal move, then call `evaluatePosition()` | Status is set to `IN_PROGRESS`                                                                          | ✅            |
-| TC06: Check status is derived from the board       | Use a position with sufficient material; evaluate before and after placing the checking queen                              | The method detects check using `isKingAttacked()` rather than relying on a separately stored check flag | :x:            |
+| TC06: Check status is derived from the board       | Use a position with sufficient material; evaluate before and after placing the checking queen                              | The method detects check using `isKingAttacked()` rather than relying on a separately stored check flag | :white_check_mark:            |
 
 ### Method under test: `makeMove()`
 
@@ -433,7 +433,7 @@ Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unsp
 | TC123: Positive and untimed polling         | Timed positive (including 1 ns); untimed; call checkTimeout                                                      | No transition; IN_PROGRESS; no winner; untimed no read                                          | :white_check_mark: |
 | TC124: White flags                          | Standard board, White reaches zero; poll                                                                         | TIMEOUT; BLACK winner; White zero; Black frozen; no history/turn change                         | :white_check_mark: |
 | TC125: Black flags                          | White completes move after 2 s; Black reaches zero; poll                                                         | TIMEOUT; WHITE winner; White frozen at 58 s for one-minute control                              | :white_check_mark: |
-| TC126: Timeout draw                         | Live position: nonflagging bare king or minor(s) unable to mate; flagging side sufficient; both colors                       | TIMEOUT; no winner; frozen clocks                                                               | :x: |
+| TC126: Timeout draw                         | Live position: nonflagging bare king or minor(s) unable to mate; flagging side sufficient; both colors                       | TIMEOUT; no winner; frozen clocks                                                               | :white_check_mark: |
 | TC127: Supported material win               | Nonflagging side two knights or single minor with supporting opposing material                                   | TIMEOUT; nonflagging side winner; position remains live with sufficient material                                 | :white_check_mark: |
 | TC128: Repeated timeout / existing terminal | Repeat polling after TIMEOUT, CHECKMATE, STALEMATE, COMPLETE; advance source                                     | No transition, read or result change                                                            | :white_check_mark: |
 | TC129: Expired entry precedence             | At exact deadline or overdue attempt legal move, empty source, wrong color, illegal destination or bad promotion | GAME_OVER with no move; timeout recorded before validation; state atomic                        | :white_check_mark: |
@@ -453,11 +453,11 @@ Optional<PieceColor>; TIMEOUT with empty winner is a draw; COMPLETE retains unsp
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC141 | Bare kings; K+B/K; K+N/K, either color | INSUFFICIENT_MATERIAL; no winner | :x: |
-| TC142 | Only same-complex bishops on both sides, including extra bishops | Draw; actual square parity used | :x: |
-| TC143 | Only White insufficient; only Black insufficient (rook or pawn on other side) | IN_PROGRESS for both directions | :x: |
-| TC144 | Both sufficient; K+NN/K; opposite-complex bishops; mixed minors | IN_PROGRESS if legal replies exist | :x: |
-| TC145 | Standard start and checked king with replies and sufficient material | IN_PROGRESS; no board or history change | :x: |
+| TC141 | Bare kings; K+B/K; K+N/K, either color | INSUFFICIENT_MATERIAL; no winner | :white_check_mark: |
+| TC142 | Only same-complex bishops on both sides, including extra bishops | Draw; actual square parity used | :white_check_mark: |
+| TC143 | Only White insufficient; only Black insufficient (rook or pawn on other side) | IN_PROGRESS for both directions | :white_check_mark: |
+| TC144 | Both sufficient; K+NN/K; opposite-complex bishops; mixed minors | IN_PROGRESS if legal replies exist | :white_check_mark: |
+| TC145 | Standard start and checked king with replies and sufficient material | IN_PROGRESS; no board or history change | :white_check_mark: |
 
 ## Task 20 — Stage 1: `evaluatePosition_ExistingTerminalResult_PreservesOutcome`
 

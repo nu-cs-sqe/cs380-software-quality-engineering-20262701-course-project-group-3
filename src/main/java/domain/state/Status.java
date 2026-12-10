@@ -5,5 +5,6 @@ public enum Status {
     CHECKMATE,
     STALEMATE,
     COMPLETE,
-    TIMEOUT;
+    TIMEOUT,
+    INSUFFICIENT_MATERIAL;
 }

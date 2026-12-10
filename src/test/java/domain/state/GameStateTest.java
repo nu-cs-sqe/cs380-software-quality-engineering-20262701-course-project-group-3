@@ -778,6 +778,8 @@ class GameStateTest {
 
         GameState gameState = new GameState("White", "Black");
 
+        // Keep the initial position live under material adjudication.
+        board.setPiece(new Location(5, 7), new Rook(BLACK));
         // Initially, White is not in check
         gameState.evaluatePosition(board);
 
@@ -4563,6 +4565,9 @@ class GameStateTest {
         board.setPiece(new Location(7, 4), new King(WHITE));
         board.setPiece(new Location(0, 4), new King(BLACK));
         placeTimeoutMaterial(board, opponent, flagging, material);
+        if (draw && !material.equals("KING")) {
+            board.setPiece(new Location(3, 6), new Queen(flagging));
+        }
         LongSupplier source = mockTimeSource(123L);
         GameClock clock = new GameClock(1, source);
         GameState state = new GameState("Alice", "Bob", clock);
@@ -5096,5 +5101,84 @@ class GameStateTest {
             assertEquals(board.getPiece(to),
                     candidate.getCapturedPiece());
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BARE, true", "WHITE_BISHOP, true", "BLACK_BISHOP, true",
+        "WHITE_KNIGHT, true", "BLACK_KNIGHT, true", "SAME_BISHOPS, true",
+        "WHITE_ROOK, false", "BLACK_PAWN, false", "TWO_KNIGHTS, false",
+        "OPPOSITE_BISHOPS, false", "MIXED_MINORS, false", "START, false",
+        "CHECK, false"})
+    void evaluatePosition_MatingMaterialPartitions_AdjudicatesBothSides(
+            String material, boolean draw) {
+        Board board = materialPosition(material);
+        GameState state = new GameState("White", "Black");
+        Piece[][] before = board.getSnapshot();
+        assertTrue(state.hasLegalMove(board, WHITE));
+        if (material.equals("CHECK")) {
+            assertTrue(board.isKingAttacked(WHITE));
+        }
+        state.evaluatePosition(board);
+        assertEquals(draw ? Status.INSUFFICIENT_MATERIAL : Status.IN_PROGRESS,
+                state.getStatus());
+        assertEquals(draw, state.isGameOver());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertEquals("White", state.getActivePlayerName());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
+    private static Board materialPosition(String material) {
+        Board board = new Board(material.equals("START"));
+        if (material.equals("START")) {
+            return board;
+        }
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        switch (material) {
+            case "BARE":
+                break;
+            case "WHITE_BISHOP":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                break;
+            case "BLACK_BISHOP":
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "WHITE_KNIGHT":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                break;
+            case "BLACK_KNIGHT":
+                board.setPiece(new Location(3, 1), new Knight(BLACK));
+                break;
+            case "SAME_BISHOPS":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                board.setPiece(new Location(5, 3), new Bishop(WHITE));
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "WHITE_ROOK":
+                board.setPiece(new Location(4, 1), new Rook(WHITE));
+                break;
+            case "BLACK_PAWN":
+                board.setPiece(new Location(3, 1), new Pawn(BLACK));
+                break;
+            case "TWO_KNIGHTS":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                board.setPiece(new Location(4, 3), new Knight(WHITE));
+                break;
+            case "OPPOSITE_BISHOPS":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                board.setPiece(new Location(3, 2), new Bishop(BLACK));
+                break;
+            case "MIXED_MINORS":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "CHECK":
+                board.setPiece(new Location(4, 4), new Rook(BLACK));
+                break;
+            default:
+                throw new IllegalArgumentException(material);
+        }
+        return board;
     }
 }

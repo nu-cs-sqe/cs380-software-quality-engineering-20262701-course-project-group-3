@@ -89,6 +89,8 @@ class BoardControllerTest {
     @Test
     void handleSquareClick_PromotionSelected_AppliesSelectedPiece() {
         Board board = createPromotionBoard();
+        // Preserve a live position after the knight underpromotion.
+        board.setPiece(new Location(3, 6), new Rook(BLACK));
         GameState gameState = new GameState("White", "Black");
 
         PromotionChooser chooser =
@@ -279,6 +281,8 @@ class BoardControllerTest {
     @Test
     void handleSquareClick_TimedPromotion_ClockRunsDuringSelection() {
         Board board = createPromotionBoard();
+        // Preserve a live position after the knight underpromotion.
+        board.setPiece(new Location(3, 6), new Rook(BLACK));
 
         LongSupplier timeSource =
                 EasyMock.mock(LongSupplier.class);
