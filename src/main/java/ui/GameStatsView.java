@@ -62,7 +62,6 @@ public final class GameStatsView implements GameStateListener {
             PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
     };
 
-    private final Map<String, Image> spriteCache = new HashMap<>();
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
     private final JScrollPane moveScrollPane;
 
@@ -189,13 +188,9 @@ public final class GameStatsView implements GameStateListener {
                 continue;
             }
 
-            Image sprite = loadSprite(capturedColor, type);
-            if (sprite == null) {
-                continue;
-            }
+            JLabel icon = new JLabel(new ImageIcon(
+                    SpriteCache.getScaled(capturedColor, type, CAPTURED_ICON_SIZE)));
 
-            JLabel icon = new JLabel(new ImageIcon(sprite.getScaledInstance(
-                    CAPTURED_ICON_SIZE, CAPTURED_ICON_SIZE, Image.SCALE_SMOOTH)));
             if (count > 1) {
                 icon.setText("x" + count);
                 icon.setFont(panel.capturedTitle.getFont());
@@ -208,19 +203,6 @@ public final class GameStatsView implements GameStateListener {
 
         row.revalidate();
         row.repaint();
-    }
-
-    private Image loadSprite(PieceColor color, PieceType type) {
-        String path = "sprites/" + color.name().toLowerCase() + "_"
-                + type.name().toLowerCase() + ".png";
-
-        return spriteCache.computeIfAbsent(path, p -> {
-            try (InputStream in = GameStatsView.class.getClassLoader().getResourceAsStream(p)) {
-                return in == null ? null : ImageIO.read(in);
-            } catch (IOException e) {
-                return null;
-            }
-        });
     }
 
     /**

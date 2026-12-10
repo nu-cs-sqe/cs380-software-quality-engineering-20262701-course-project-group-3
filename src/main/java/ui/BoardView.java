@@ -3,9 +3,7 @@ package ui;
 import domain.Location;
 import domain.piece.Piece;
 import domain.piece.PieceColor;
-import domain.piece.PieceType;
 
-import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -15,13 +13,8 @@ import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class BoardView extends JPanel {
     private static final int BOARD_SIZE = 8;
@@ -38,15 +31,11 @@ public final class BoardView extends JPanel {
     private int selectedRow = -1;
     private int selectedCol = -1;
 
-    private Map<PieceType, Image> whitePieceSprites;
-    private Map<PieceType, Image> blackPieceSprites;
-
     private BoardController boardController;
 
     public BoardView(BoardController boardController) {
         int preferredSide = BOARD_SIZE * PREFERRED_TILE_SIZE;
         setPreferredSize(new Dimension(preferredSide, preferredSide));
-        loadPieceSprites();
         this.boardController = boardController;
         addMouseListener(new BoardMouseListener());
     }
@@ -101,43 +90,6 @@ public final class BoardView extends JPanel {
         }
     }
 
-    private void loadPieceSprites(){
-
-        whitePieceSprites = new HashMap<>();
-        blackPieceSprites = new HashMap<>();
-
-        loadOnePieceImage(PieceType.PAWN, PieceColor.WHITE, "sprites/white_pawn.png");
-        loadOnePieceImage(PieceType.ROOK, PieceColor.WHITE, "sprites/white_rook.png");
-        loadOnePieceImage(PieceType.KNIGHT, PieceColor.WHITE, "sprites/white_knight.png");
-        loadOnePieceImage(PieceType.BISHOP, PieceColor.WHITE, "sprites/white_bishop.png");
-        loadOnePieceImage(PieceType.QUEEN, PieceColor.WHITE, "sprites/white_queen.png");
-        loadOnePieceImage(PieceType.KING, PieceColor.WHITE, "sprites/white_king.png");
-
-        loadOnePieceImage(PieceType.PAWN, PieceColor.BLACK, "sprites/black_pawn.png");
-        loadOnePieceImage(PieceType.ROOK, PieceColor.BLACK, "sprites/black_rook.png");
-        loadOnePieceImage(PieceType.KNIGHT, PieceColor.BLACK, "sprites/black_knight.png");
-        loadOnePieceImage(PieceType.BISHOP, PieceColor.BLACK, "sprites/black_bishop.png");
-        loadOnePieceImage(PieceType.QUEEN, PieceColor.BLACK, "sprites/black_queen.png");
-        loadOnePieceImage(PieceType.KING, PieceColor.BLACK, "sprites/black_king.png");
-    }
-
-    private void loadOnePieceImage(PieceType type, PieceColor color, String imagePath){
-        InputStream imageInputStream = getClass().getClassLoader().getResourceAsStream(imagePath);
-        BufferedImage image = null;
-
-        try {
-            image = ImageIO.read(imageInputStream);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        if (color.equals(PieceColor.BLACK)) {
-            blackPieceSprites.put(type, image);
-        } else {
-            this.whitePieceSprites.put(type, image);
-        }
-    }
-
     private void drawSelectedSquare(Graphics2D g, int tile, int ox, int oy) {
         if (selectedRow < 0 || selectedCol < 0) {
             return;
@@ -154,9 +106,7 @@ public final class BoardView extends JPanel {
             for (int c = 0; c < BOARD_SIZE; c++) {
                 Piece piece = boardSnapshot[r][c];
                 if (piece != null) {
-                    Image pieceImage = piece.getColor() == PieceColor.WHITE ?
-                        whitePieceSprites.get(piece.getType()) :
-                        blackPieceSprites.get(piece.getType());
+                    Image pieceImage = SpriteCache.get(piece.getColor(), piece.getType());
                     g.drawImage(pieceImage, ox + c * tile, oy + r * tile, tile, tile, this);
                 }
             }
