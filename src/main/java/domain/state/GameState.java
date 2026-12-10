@@ -352,6 +352,9 @@ public class GameState {
     }
 
     public void evaluatePosition(Board board) {
+        if (isGameOver()) {
+            return;
+        }
         updatePositionStatus(board);
         if (isGameOver()) {
             clock.pause();
@@ -508,7 +511,7 @@ public class GameState {
 
         ArrayList<Location> legalDestinations = new ArrayList<>();
 
-        if (board.getPiece(from).isEmpty()) {
+        if (isGameOver() || board.getPiece(from).isEmpty()) {
             return legalDestinations;
         }
 

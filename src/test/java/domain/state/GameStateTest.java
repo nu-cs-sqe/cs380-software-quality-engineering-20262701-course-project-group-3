@@ -4946,6 +4946,41 @@ class GameStateTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"TIMEOUT", "CHECKMATE", "STALEMATE", "COMPLETE"})
+    void evaluatePosition_TerminalGame_PreservesResultAndDisablesSelection(Status terminal) {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+        if (terminal == Status.TIMEOUT) {
+            setTime(source, 60_000_000_123L);
+            assertTrue(state.checkTimeout(board));
+        } else {
+            setTime(source, 2_000_000_123L);
+            state.setStatus(terminal);
+        }
+        Optional<PieceColor> winner = state.getWinner();
+        Piece[][] before = board.getSnapshot();
+        Location from = new Location(6, 4);
+        Location to = new Location(4, 4);
+        EasyMock.reset(source);
+        EasyMock.replay(source);
+        assertTrue(state.getLegalDestinations(board, from).isEmpty());
+        assertTrue(state.hasLegalMove(board, WHITE));
+        assertFalse(state.filterLegal(board, WHITE, state.createCandidates(board, from, to)).isEmpty());
+        state.evaluatePosition(board);
+        assertEquals(terminal, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertTrue(state.isGameOver());
+        assertFalse(state.checkTimeout(board));
+        assertRejectedMovePreservesState(board, state, from, to, MoveResult.Status.GAME_OVER);
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertRemaining(clock, terminal == Status.TIMEOUT ? 0L : 58L, 60L);
+        EasyMock.verify(source);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
