@@ -9,7 +9,6 @@ import domain.state.Move;
 import domain.state.Status;
 
 import javax.swing.JButton;
-import javax.swing.Box;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.Color;
