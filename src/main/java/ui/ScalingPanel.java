@@ -25,7 +25,7 @@ class ScalingPanel extends JPanel {
     static final double MIN_SCALE = 0.5;
 
     private static final int BASE_SIZE = 400;
-    private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
+    static final Color BACKGROUND_COLOR = new Color(104, 76, 150); // NU Purple 80
 
     private final List<JComponent> labels = new ArrayList<>();
     private final List<Integer> baseSizes = new ArrayList<>();

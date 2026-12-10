@@ -42,6 +42,7 @@ import java.util.Objects;
 public final class GameStatsView implements GameStateListener {
     private static final int HISTORY_BASE_WIDTH = 200;
     private static final int MOVE_FONT_SIZE = 14;
+    private static final Color PLAYER_BACKGROUND_COLOR = new Color(230, 220, 245);
 
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
     private final JScrollPane moveScrollPane;
@@ -70,7 +71,7 @@ public final class GameStatsView implements GameStateListener {
     private Runnable newGameAction;
     private Runnable rematchAction;
 
-    private final PlayerPanel whitePanel = new PlayerPanel(Color.WHITE, PieceColor.BLACK);
+    private final PlayerPanel whitePanel = new PlayerPanel(Color.BLACK, PieceColor.BLACK);
     private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
     private final JButton resignButton = new JButton(
             I18n.get().t("gameStatsView.resignButton"));
@@ -198,6 +199,10 @@ public final class GameStatsView implements GameStateListener {
         whitePlayerName = player1Name;
         blackPlayerName = player2Name;
 
+        // Both player panels use a light background for captured-piece contrast.
+        blackPanel.setBackground(PLAYER_BACKGROUND_COLOR);
+        whitePanel.setBackground(PLAYER_BACKGROUND_COLOR);
+
         // Black (top)
         blackClockLabel = new JLabel(I18n.get().t("gameStatsView.clockLabel",
                 ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK))));
@@ -307,12 +312,14 @@ public final class GameStatsView implements GameStateListener {
      */
     public JPanel createContentPanel(Component boardView) {
         JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(ScalingPanel.BACKGROUND_COLOR);
 
         content.add(blackPanel, BorderLayout.NORTH);
 
         JPanel center = new JPanel(
                 new MainView.BoardWithHistoryLayout(boardView, historyPanel)
         );
+        center.setBackground(ScalingPanel.BACKGROUND_COLOR);
         center.add(boardView);
         center.add(historyPanel);
         content.add(center, BorderLayout.CENTER);
