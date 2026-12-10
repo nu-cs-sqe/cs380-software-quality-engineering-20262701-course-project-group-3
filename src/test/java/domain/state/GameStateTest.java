@@ -4002,6 +4002,35 @@ class GameStateTest {
         assertCastlingRights(state, true, true, true, true);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 7, 5, 0", "WHITE, 7, 2, 0, 3, 7",
+                "BLACK, 0, 6, 7, 5, 0", "BLACK, 0, 2, 0, 3, 7"})
+    void leavesKingAttacked_CastlingCandidate_SimulatesBothPieces(
+            PieceColor color, int row, int kingCol, int rookFrom, int rookTo, int attackerCol) {
+        Board board = new Board(false);
+        GameState state = new GameState("Alice", "Bob");
+        Location from = new Location(row, 4);
+        Location to = new Location(row, kingCol);
+        King king = new King(color);
+        board.setPiece(from, king);
+        board.setPiece(new Location(row, rookFrom), new Rook(color));
+        board.setPiece(new Location(row, attackerCol), new Rook(oppositeCastlingColor(color)));
+        board.setPiece(new Location(7 - row, 4), new King(oppositeCastlingColor(color)));
+        Piece[][] before = board.getSnapshot();
+        Move move = new Move(from, to, king, null, null, MoveType.CASTLE,
+                new RookMovement(new Location(row, rookFrom), new Location(row, rookTo)));
+
+        // This deliberately starts in check: this method tests the final position only.
+        assertTrue(board.isKingAttacked(color));
+        assertFalse(state.leavesKingAttacked(board, color, move));
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertCastlingRights(state, true, true, true, true);
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertBookkeeping(state, 0, 1, Optional.empty());
+        assertEquals("Alice", state.getActivePlayerName());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());

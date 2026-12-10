@@ -108,6 +108,11 @@ public class GameState {
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
         Board simulatedBoard = board.copy();
 
+        if (move.getMoveType() == MoveType.CASTLE) {
+            simulatedBoard.applyMove(move);
+            return simulatedBoard.isKingAttacked(mover);
+        }
+
         // Remove the piece from its original position
         simulatedBoard.setPiece(move.getFrom(), null);
 
