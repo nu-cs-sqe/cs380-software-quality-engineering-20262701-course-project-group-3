@@ -555,12 +555,13 @@ positive, exact-zero and overdue deadlines; live versus terminal.
 
 ## Task 23: Check and Game Result Display
 
-**Scope:** Nonterminal check indication and localized terminal results. Check does not change game status or clock ownership.
+**Scope:** Nonterminal check indication and localized terminal results. Check does not change game status or clock
+ownership.
 
 ### Method under test: `getCheckedKingLocation(Board board)`
 
-| Test case                          | System under test                                                   | Expected output                                                                            | Implemented? |
-| ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------ |
-| TC166: Safe or missing active king | Standard start or defensive board without active king               | Empty; no mutation or clock read                                                           | :white_check_mark:          |
-| TC167: Active king in check        | White and Black checked positions; rejected move and legal response | Correct location; rejection preserves check; legal response clears it; no query time reads | :white_check_mark:          |
-| TC168: Terminal position           | Checked board with each terminal status                             | Empty; existing status and winner retained; no time reads                                  | :white_check_mark:          |
+| Test case                          | System under test                                                   | Expected output                                                                            | Implemented?       |
+|------------------------------------|---------------------------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------|
+| TC166: Safe or missing active king | Standard start or defensive board without active king               | Empty; no mutation or clock read                                                           | :white_check_mark: |
+| TC167: Active king in check        | White and Black checked positions; rejected move and legal response | Correct location; rejection preserves check; legal response clears it; no query time reads | :white_check_mark: |
+| TC168: Terminal position           | Checked board with each terminal status                             | Empty; existing status and winner retained; no time reads                                  | :white_check_mark: |
