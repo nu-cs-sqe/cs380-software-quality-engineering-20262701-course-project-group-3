@@ -30,6 +30,13 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingUtilities;
 import java.awt.GridLayout;
 import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.SwingConstants;
+import java.awt.Image;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
 
 /**
  * <u>GameStatsView</u>
@@ -50,7 +57,12 @@ public final class GameStatsView implements GameStateListener {
     private static final Color BACKGROUND_COLOR = new Color(172, 125, 110);
     private static final int HISTORY_BASE_WIDTH = 200;
     private static final int MOVE_FONT_SIZE = 14;
+    private static final int CAPTURED_ICON_SIZE = 18;
+    private static final PieceType[] CAPTURED_DISPLAY_ORDER = {
+            PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
+    };
 
+    private final Map<String, Image> spriteCache = new HashMap<>();
     private final JPanel moveGrid = new JPanel(new GridLayout(0, 3, 8, 2));
     private final JScrollPane moveScrollPane;
 
@@ -162,6 +174,56 @@ public final class GameStatsView implements GameStateListener {
     }
 
     /**
+     * Rebuilds a player's captured-pieces row. The pieces a player has captured
+     * are the opponent's color, so capturedColor is the color of the sprites to draw.
+     */
+    private void renderCaptured(PlayerPanel panel, Map<PieceType, Integer> captured,
+                                PieceColor capturedColor) {
+        JPanel row = panel.captured;
+        row.removeAll();
+        row.add(panel.capturedTitle);
+
+        for (PieceType type : CAPTURED_DISPLAY_ORDER) {
+            int count = captured.getOrDefault(type, 0);
+            if (count <= 0) {
+                continue;
+            }
+
+            Image sprite = loadSprite(capturedColor, type);
+            if (sprite == null) {
+                continue;
+            }
+
+            JLabel icon = new JLabel(new ImageIcon(sprite.getScaledInstance(
+                    CAPTURED_ICON_SIZE, CAPTURED_ICON_SIZE, Image.SCALE_SMOOTH)));
+            if (count > 1) {
+                icon.setText("x" + count);
+                icon.setFont(panel.capturedTitle.getFont());
+                icon.setForeground(panel.textColor);
+                icon.setHorizontalTextPosition(SwingConstants.RIGHT);
+                icon.setIconTextGap(2);
+            }
+            row.add(icon);
+        }
+
+        row.revalidate();
+        row.repaint();
+    }
+
+    private Image loadSprite(PieceColor color, PieceType type) {
+        String path = "sprites/" + color.name().toLowerCase() + "_"
+                + type.name().toLowerCase() + ".png";
+
+        return spriteCache.computeIfAbsent(path, p -> {
+            try (InputStream in = GameStatsView.class.getClassLoader().getResourceAsStream(p)) {
+                return in == null ? null : ImageIO.read(in);
+            } catch (IOException e) {
+                return null;
+            }
+        });
+    }
+
+    /**
      * Returns whether the GUI clock refresh timer is running.
      */
     boolean isClockUpdatesRunning() {
@@ -243,6 +305,9 @@ public final class GameStatsView implements GameStateListener {
             var bar = moveScrollPane.getVerticalScrollBar();
             bar.setValue(bar.getMaximum());
         });
+
+        renderCaptured(whitePanel, piecesCapturedByWhitePlayer, PieceColor.BLACK);
+        renderCaptured(blackPanel, piecesCapturedByBlackPlayer, PieceColor.WHITE);
     }
 
     private JLabel moveCell(String text, boolean bold) {
@@ -399,6 +464,7 @@ public final class GameStatsView implements GameStateListener {
      */
     private static class PlayerPanel extends ScalingPanel {
         final JPanel captured = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        JLabel capturedTitle;
 
         /**
          * <u>PlayerPanel</u>
@@ -417,8 +483,7 @@ public final class GameStatsView implements GameStateListener {
             style(nameLabel, 10, textColor);
             style(clockLabel, 10, textColor);
 
-            // TODO: List each player's captured pieces
-            JLabel capturedTitle = new JLabel(I18n.get().t("gameStatsView.capturedLabel"));
+            capturedTitle = new JLabel(I18n.get().t("gameStatsView.capturedLabel"));
             style(capturedTitle, 10, textColor);
             captured.add(capturedTitle);
             captured.setAlignmentX(Component.LEFT_ALIGNMENT);
