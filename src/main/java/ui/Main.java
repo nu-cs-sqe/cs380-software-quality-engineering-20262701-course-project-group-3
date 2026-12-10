@@ -30,26 +30,34 @@ public class Main {
         return clock;
     }
 
+    static Session createSession(String white, String black, TimeControl timeControl,
+                                 LongSupplier nanoTimeSource) {
+        return new Session(white, black, timeControl, nanoTimeSource);
+    }
+
+    static final class Session {
+        final Board board;
+        final GameClock clock;
+        final GameState state;
+        final BoardController controller;
+        final GameStatsView statsView;
+        final BoardView boardView;
+
+        Session(String white, String black, TimeControl timeControl, LongSupplier nanoTimeSource) {
+            board = new Board(true);
+            clock = createStartedClock(timeControl, nanoTimeSource);
+            state = new GameState(white, black, clock);
+            controller = new BoardController(board, state);
+            statsView = new GameStatsView(white, black, clock, controller);
+            controller.addListener(statsView);
+            boardView = new BoardView(controller);
+        }
+    }
+
     private static void startGame(String player1Name, String player2Name, TimeControl timeControl) {
-        Board board = new Board(true);
-
-        GameClock clock = createStartedClock(
-                timeControl, System::nanoTime);
-
-        GameState gameState = new GameState(
-                player1Name, player2Name, clock);
-
-        BoardController controller = new BoardController(board, gameState);
-
-        GameStatsView statsView = new GameStatsView(
-                player1Name, player2Name, clock, controller);
-
-        controller.addListener(statsView);
-
-        BoardView boardView = new BoardView(controller);
-        MainView mainView = new MainView(boardView, statsView, timeControl);
-
+        Session session = createSession(player1Name, player2Name, timeControl, System::nanoTime);
+        MainView mainView = new MainView(session.boardView, session.statsView, timeControl);
         mainView.setVisible(true);
-        statsView.startClockUpdates();
+        session.statsView.startClockUpdates();
     }
 }
