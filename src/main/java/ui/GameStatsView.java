@@ -236,6 +236,9 @@ public final class GameStatsView implements GameStateListener {
         if (gameStatus == Status.STALEMATE) {
             return i18n.t("gameState.stalemate");
         }
+        if (gameStatus == Status.INSUFFICIENT_MATERIAL) {
+            return i18n.t("gameState.insufficientMaterial");
+        }
         return gameStatus == Status.IN_PROGRESS
                 ? i18n.t("gameState.inProgress") : i18n.t("gameState.complete");
     }

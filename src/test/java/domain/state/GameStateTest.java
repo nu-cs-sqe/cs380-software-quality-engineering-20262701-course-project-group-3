@@ -778,6 +778,8 @@ class GameStateTest {
 
         GameState gameState = new GameState("White", "Black");
 
+        // Keep the initial position live under material adjudication.
+        board.setPiece(new Location(5, 7), new Rook(BLACK));
         // Initially, White is not in check
         gameState.evaluatePosition(board);
 
@@ -4563,6 +4565,9 @@ class GameStateTest {
         board.setPiece(new Location(7, 4), new King(WHITE));
         board.setPiece(new Location(0, 4), new King(BLACK));
         placeTimeoutMaterial(board, opponent, flagging, material);
+        if (draw && !material.equals("KING")) {
+            board.setPiece(new Location(3, 6), new Queen(flagging));
+        }
         LongSupplier source = mockTimeSource(123L);
         GameClock clock = new GameClock(1, source);
         GameState state = new GameState("Alice", "Bob", clock);
@@ -5096,5 +5101,254 @@ class GameStateTest {
             assertEquals(board.getPiece(to),
                     candidate.getCapturedPiece());
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BARE, true", "WHITE_BISHOP, true", "BLACK_BISHOP, true",
+        "WHITE_KNIGHT, true", "BLACK_KNIGHT, true", "SAME_BISHOPS, true",
+        "WHITE_ROOK, false", "BLACK_PAWN, false", "TWO_KNIGHTS, false",
+        "OPPOSITE_BISHOPS, false", "MIXED_MINORS, false", "START, false",
+        "CHECK, false"})
+    void evaluatePosition_MatingMaterialPartitions_AdjudicatesBothSides(
+            String material, boolean draw) {
+        Board board = materialPosition(material);
+        GameState state = new GameState("White", "Black");
+        Piece[][] before = board.getSnapshot();
+        assertTrue(state.hasLegalMove(board, WHITE));
+        if (material.equals("CHECK")) {
+            assertTrue(board.isKingAttacked(WHITE));
+        }
+        state.evaluatePosition(board);
+        assertEquals(draw ? Status.INSUFFICIENT_MATERIAL : Status.IN_PROGRESS,
+                state.getStatus());
+        assertEquals(draw, state.isGameOver());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertEquals("White", state.getActivePlayerName());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
+    private static Board materialPosition(String material) {
+        Board board = new Board(material.equals("START"));
+        if (material.equals("START")) {
+            return board;
+        }
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 4), new King(BLACK));
+        switch (material) {
+            case "BARE":
+                break;
+            case "WHITE_BISHOP":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                break;
+            case "BLACK_BISHOP":
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "WHITE_KNIGHT":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                break;
+            case "BLACK_KNIGHT":
+                board.setPiece(new Location(3, 1), new Knight(BLACK));
+                break;
+            case "SAME_BISHOPS":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                board.setPiece(new Location(5, 3), new Bishop(WHITE));
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "WHITE_ROOK":
+                board.setPiece(new Location(4, 1), new Rook(WHITE));
+                break;
+            case "BLACK_PAWN":
+                board.setPiece(new Location(3, 1), new Pawn(BLACK));
+                break;
+            case "TWO_KNIGHTS":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                board.setPiece(new Location(4, 3), new Knight(WHITE));
+                break;
+            case "OPPOSITE_BISHOPS":
+                board.setPiece(new Location(4, 2), new Bishop(WHITE));
+                board.setPiece(new Location(3, 2), new Bishop(BLACK));
+                break;
+            case "MIXED_MINORS":
+                board.setPiece(new Location(4, 1), new Knight(WHITE));
+                board.setPiece(new Location(3, 1), new Bishop(BLACK));
+                break;
+            case "CHECK":
+                board.setPiece(new Location(4, 4), new Rook(BLACK));
+                break;
+            default:
+                throw new IllegalArgumentException(material);
+        }
+        return board;
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CHECKMATE", "STALEMATE", "TIMEOUT", "INSUFFICIENT_MATERIAL"})
+    void evaluatePosition_ExistingTerminalResult_PreservesOutcome(Status terminal) {
+        LongSupplier source = EasyMock.mock(LongSupplier.class);
+        if (terminal == Status.TIMEOUT) {
+            EasyMock.expect(source.getAsLong()).andReturn(123L);
+            EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(false);
+        if (terminal == Status.TIMEOUT) {
+            board = new Board(true);
+            clock.start();
+            assertTrue(state.checkTimeout(board));
+        } else if (terminal == Status.INSUFFICIENT_MATERIAL) {
+            board = materialPosition("BARE");
+            state.evaluatePosition(board);
+        } else {
+            board.setPiece(new Location(0, 0), new King(WHITE));
+            board.setPiece(new Location(2, 2), new King(BLACK));
+            board.setPiece(terminal == Status.CHECKMATE
+                    ? new Location(1, 1) : new Location(1, 2), new Queen(BLACK));
+            state.evaluatePosition(board);
+        }
+        assertEquals(terminal, state.getStatus());
+        Optional<PieceColor> winner = terminal == Status.CHECKMATE || terminal == Status.TIMEOUT
+                ? Optional.of(BLACK) : Optional.empty();
+        assertEquals(winner, state.getWinner());
+        Board other = terminal == Status.INSUFFICIENT_MATERIAL
+                ? new Board(true) : materialPosition("BARE");
+        Piece[][] before = other.getSnapshot();
+        state.evaluatePosition(other);
+        state.evaluatePosition(other);
+        assertEquals(terminal, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertTrue(state.hasLegalMove(other, WHITE));
+        Location from = new Location(7, 4);
+        Location to = new Location(6, 4);
+        assertTrue(state.getLegalDestinations(other, from).isEmpty());
+        assertEquals(MoveResult.Status.GAME_OVER, state.makeMove(other, from, to).getStatus());
+        assertFalse(state.checkTimeout(other));
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertBoardUnchanged(before, other.getSnapshot());
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, ROOK, 1", "BLACK, ROOK, 1", "WHITE, PAWN, 0", "BLACK, PAWN, 0",
+        "WHITE, BISHOP, 0", "BLACK, BISHOP, 0", "WHITE, KNIGHT, 0", "BLACK, KNIGHT, 0",
+        "WHITE, QUEEN, 0", "BLACK, QUEEN, 0", "WHITE, PROMOTE_ROOK, 0",
+        "BLACK, PROMOTE_ROOK, 0", "WHITE, EVALUATE, 0", "WHITE, EVALUATE, 1"})
+    void makeMove_LastSufficientMaterialRemoved_RecordsTerminalMove(
+            PieceColor mover, String scenario, int minutes) {
+        if (scenario.equals("EVALUATE")) {
+            assertMaterialEvaluationFreezes(minutes);
+        } else if (scenario.equals("ROOK") || scenario.equals("PAWN")) {
+            assertMaterialCapture(mover, scenario.equals("ROOK"), minutes);
+        } else {
+            PieceType promotion = scenario.equals("PROMOTE_ROOK")
+                    ? PieceType.ROOK : PieceType.valueOf(scenario);
+            assertMaterialPromotion(mover, promotion);
+        }
+    }
+
+    private static void assertMaterialEvaluationFreezes(int minutes) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        if (minutes > 0) {
+            EasyMock.expect(source.getAsLong()).andReturn(123L);
+            EasyMock.expect(source.getAsLong()).andReturn(7_000_000_123L);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(minutes, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = materialPosition("BARE");
+        clock.start();
+        state.evaluatePosition(board);
+        assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertRemaining(clock, minutes > 0 ? 53L : -1L, minutes > 0 ? 60L : -1L);
+        state.evaluatePosition(board);
+        assertFalse(state.checkTimeout(board));
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertRemaining(clock, minutes > 0 ? 53L : -1L, minutes > 0 ? 60L : -1L);
+        EasyMock.verify(source);
+    }
+
+    private static void assertMaterialCapture(PieceColor mover, boolean rook, int minutes) {
+        PieceColor opponent = mover == WHITE ? BLACK : WHITE;
+        int row = mover == WHITE ? 0 : 7;
+        Location from = new Location(rook ? (mover == WHITE ? 1 : 6) : 4, 6);
+        Location to = new Location(rook ? row : 4, 7);
+        Board board = new Board(false);
+        board.setPiece(from, new King(mover));
+        board.setPiece(new Location(row, 0), new King(opponent));
+        Piece captured = rook ? new Rook(opponent) : new Pawn(opponent);
+        board.setPiece(to, captured);
+        // In the pawn case a lone bishop remains after capture.
+        if (!rook) {
+            board.setPiece(new Location(mover == WHITE ? 5 : 2, 2), new Bishop(mover));
+        }
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        if (minutes > 0) {
+            EasyMock.expect(source.getAsLong()).andReturn(123L);
+            EasyMock.expect(source.getAsLong()).andReturn(2_000_000_123L);
+            EasyMock.expect(source.getAsLong()).andReturn(60_000_000_122L);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(minutes, source);
+        GameState state = new GameState("White", "Black", clock);
+        if (mover == BLACK) {
+            assertSuccessfulMove(board, state, 7, 0, 6, 0);
+        }
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        clock.start();
+        int before = state.getMoveHistory().size();
+        MoveResult result = state.makeMove(board, from, to);
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        Move move = result.getMove().orElseThrow();
+        assertEquals(Optional.of(captured), move.getCapturedPiece());
+        assertEquals(move, state.getMoveHistory().get(before));
+        assertEquals(before + 1, state.getMoveHistory().size());
+        assertTrue(board.getPiece(from).isEmpty());
+        assertEquals(new King(mover), board.getPiece(to).orElseThrow());
+        assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertEquals(opponent == WHITE ? "White" : "Black", state.getActivePlayerName());
+        assertBookkeeping(state, 0, mover == BLACK ? 2 : 1, Optional.empty());
+        for (PieceType type : PieceType.values()) {
+            assertEquals(type == captured.getType() ? 1 : 0, state.getCapturedPieceCount(mover, type));
+            assertEquals(0, state.getCapturedPieceCount(opponent, type));
+        }
+        assertFalse(state.hasCastlingRight(mover, true));
+        assertFalse(state.hasCastlingRight(mover, false));
+        assertEquals(!rook && mover == WHITE, state.hasCastlingRight(opponent, true));
+        assertEquals(mover == WHITE, state.hasCastlingRight(opponent, false));
+        assertRemaining(clock, minutes == 0 ? -1L : mover == WHITE ? 1L : 60L,
+                minutes == 0 ? -1L : mover == BLACK ? 1L : 60L);
+        Piece[][] finalBoard = board.getSnapshot();
+        assertEquals(MoveResult.Status.GAME_OVER, state.makeMove(board, to, from).getStatus());
+        assertFalse(state.checkTimeout(board));
+        state.evaluatePosition(board);
+        assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+        assertBoardUnchanged(finalBoard, board.getSnapshot());
+        assertEquals(before + 1, state.getMoveHistory().size());
+        EasyMock.verify(source);
+    }
+
+    private static void assertMaterialPromotion(PieceColor mover, PieceType promotion) {
+        Board board = new Board(false);
+        board.setPiece(new Location(7, 0), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+        Location from = new Location(mover == WHITE ? 1 : 6, 4);
+        Location to = new Location(mover == WHITE ? 0 : 7, 4);
+        board.setPiece(from, new Pawn(mover));
+        GameState state = new GameState("White", "Black");
+        if (mover == BLACK) {
+            assertSuccessfulMove(board, state, 7, 0, 6, 0);
+        }
+        assertEquals(MoveResult.Status.SUCCESS, state.makeMove(board, from, to, promotion).getStatus());
+        assertEquals(promotion, board.getPiece(to).orElseThrow().getType());
+        assertEquals(mover, board.getPiece(to).orElseThrow().getColor());
+        boolean draw = promotion == PieceType.BISHOP || promotion == PieceType.KNIGHT;
+        assertEquals(draw ? Status.INSUFFICIENT_MATERIAL : Status.IN_PROGRESS, state.getStatus());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertBookkeeping(state, 0, mover == BLACK ? 2 : 1, Optional.empty());
+        assertEquals(mover == BLACK ? 2 : 1, state.getMoveHistory().size());
     }
 }

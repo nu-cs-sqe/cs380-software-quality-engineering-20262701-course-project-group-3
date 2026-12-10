@@ -7,6 +7,8 @@ import domain.TimeControl;
 import domain.piece.PieceColor;
 import domain.piece.King;
 import domain.piece.Queen;
+import domain.piece.Rook;
+import domain.piece.PieceType;
 import domain.state.Status;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -18,6 +20,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JLabel;
+import javax.swing.ImageIcon;
 import java.util.Locale;
 
 import domain.state.GameState;
@@ -568,6 +571,8 @@ class GameStatsViewTest {
             if (draw) {
                 board.setPiece(new Location(7, 4), new King(PieceColor.WHITE));
                 board.setPiece(new Location(0, 4), new King(PieceColor.BLACK));
+                board.setPiece(new Location(3, 6), new Queen(
+                        blackFlags ? PieceColor.BLACK : PieceColor.WHITE));
             }
             BoardController controller = new BoardController(board, state);
             GameStatsView view = new GameStatsView("Alex", "Taylor", clock, controller);
@@ -663,6 +668,77 @@ class GameStatsViewTest {
                 assertEquals(prefix + "00:01", namedLabel(view, "whiteClockLabel"));
                 assertEquals(prefix + "01:00", namedLabel(view, "blackClockLabel"));
                 assertTrue(hasLabelContaining(view, state.getMoveHistory().get(0).toAlgebraicNotation()));
+            } finally {
+                view.stopClockUpdates();
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"en, 0", "fr, 0", "en, 1", "fr, 1"})
+    void onGameStatusChanged_MaterialDraw_DisplaysLocalizedResult(String language, int minutes) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(Locale.forLanguageTag(language));
+            LongSupplier source = mockTimeSource(123L);
+            GameClock clock = new GameClock(minutes, source);
+            GameState state = new GameState("Alex", "Taylor", clock);
+            Board board = new Board(false);
+            Location from = new Location(1, 6);
+            Location to = new Location(0, 7);
+            board.setPiece(from, new King(PieceColor.WHITE));
+            board.setPiece(to, new Rook(PieceColor.BLACK));
+            board.setPiece(new Location(0, 0), new King(PieceColor.BLACK));
+            BoardController controller = new BoardController(board, state);
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock, controller);
+            controller.addListener(view);
+            try {
+                clock.start();
+                view.startClockUpdates();
+                assertEquals(minutes > 0, view.isClockUpdatesRunning());
+                setTime(source, 60_000_000_122L);
+                controller.handleSquareClick(from);
+                controller.handleSquareClick(to);
+                assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+                assertEquals(java.util.Optional.empty(), controller.getWinner());
+                assertEquals(1, state.getMoveHistory().size());
+                String expected = language.equals("fr")
+                        ? "État de la partie : Matériel insuffisant : partie nulle"
+                        : "Game Status: Insufficient material: draw";
+                assertEquals(expected, view.gameStatusLabel.getText());
+                String prefix = language.equals("fr") ? "Temps : " : "Time: ";
+                String untimed = language.equals("fr") ? "Sans limite de temps" : "Untimed";
+                String white = prefix + (minutes > 0 ? "00:01" : untimed);
+                String black = prefix + (minutes > 0 ? "01:00" : untimed);
+                assertEquals(white, namedLabel(view, "whiteClockLabel"));
+                assertEquals(black, namedLabel(view, "blackClockLabel"));
+                assertFalse(view.isClockUpdatesRunning());
+                view.startClockUpdates();
+                assertFalse(view.isClockUpdatesRunning());
+                EasyMock.reset(source);
+                EasyMock.replay(source);
+                view.refreshClocks();
+                assertEquals(expected, view.gameStatusLabel.getText());
+                assertEquals(white, namedLabel(view, "whiteClockLabel"));
+                assertEquals(black, namedLabel(view, "blackClockLabel"));
+                assertTrue(hasLabelContaining(view, state.getMoveHistory().get(0).toAlgebraicNotation()));
+                for (Component component : allComponents(view)) {
+                    if (component instanceof PlayerPanel) {
+                        PlayerPanel panel = (PlayerPanel) component;
+                        if (panel.capturedColor == PieceColor.BLACK) {
+                            assertEquals(2, panel.captured.getComponentCount());
+                            JLabel icon = (JLabel) panel.captured.getComponent(1);
+                            int size = icon.getIcon().getIconWidth();
+                            assertSame(SpriteCache.getScaled(PieceColor.BLACK, PieceType.ROOK, size),
+                                    ((ImageIcon) icon.getIcon()).getImage());
+                        } else {
+                            assertEquals(1, panel.captured.getComponentCount());
+                        }
+                    }
+                }
+                EasyMock.verify(source);
             } finally {
                 view.stopClockUpdates();
                 I18n.get().setLocale(previous);
