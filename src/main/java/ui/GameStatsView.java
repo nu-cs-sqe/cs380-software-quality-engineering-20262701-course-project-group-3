@@ -77,6 +77,16 @@ public final class GameStatsView implements GameStateListener {
             double widthScale = (parent.getWidth() - board) / (double) HISTORY_BASE_WIDTH;
             return Math.max(MIN_SCALE, Math.min(super.computeScale(parent), widthScale));
         }
+
+        @Override
+        protected void onScaleChanged(double scale) {
+            float size = Math.round(MOVE_FONT_SIZE * scale);
+            for (Component cell : moveGrid.getComponents()) {
+                cell.setFont(cell.getFont().deriveFont(size));
+            }
+            moveGrid.revalidate();
+            moveGrid.repaint();
+        }
     };
     static final double HISTORY_TO_BOARD_RATIO = 0.5; // history width relative to board side
 

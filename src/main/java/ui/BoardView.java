@@ -30,7 +30,7 @@ public final class BoardView extends JPanel {
     private int selectedRow = -1;
     private int selectedCol = -1;
 
-    private BoardController boardController;
+    private final BoardController boardController;
 
     public BoardView(BoardController boardController) {
         int preferredSide = BOARD_SIZE * PREFERRED_TILE_SIZE;
@@ -166,8 +166,6 @@ public final class BoardView extends JPanel {
 
             selectedCol = x / tile;
             selectedRow = y / tile;
-
-            // FIXME: perform input validation
 
             // selectedRow < 0 and selectedCol < 0 will always be true, so no need to check
             if (selectedRow >= 8 || selectedCol >= 8) {
