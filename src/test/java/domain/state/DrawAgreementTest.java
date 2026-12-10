@@ -2,13 +2,17 @@ package domain.state;
 
 import domain.Board;
 import domain.GameClock;
+import domain.Location;
 import domain.piece.PieceColor;
+import domain.piece.Piece;
+import domain.piece.PieceType;
 import org.easymock.EasyMock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.LongSupplier;
 
 import static domain.piece.PieceColor.BLACK;
@@ -110,6 +114,54 @@ class DrawAgreementTest {
 
     private static PieceColor opposite(PieceColor color) {
         return color == WHITE ? BLACK : WHITE;
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 0, true, false", "WHITE, -1, true, false",
+        "BLACK, 0, true, false", "BLACK, -1, true, false",
+        "WHITE, 0, false, false", "WHITE, -1, false, false",
+        "BLACK, 0, false, false", "BLACK, -1, false, false",
+        "WHITE, 0, true, true", "BLACK, 0, false, true",
+        "WHITE, -1, false, true", "BLACK, -1, true, true"})
+    void agreeDraw_ExpiredDeadline_PreservesTimeoutPrecedence(PieceColor active, int remaining,
+                                                              boolean canMate, boolean paused) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        expectDeadline(source, active, remaining);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        playTimedSetup(state, board, clock, active);
+        if (!canMate) {
+            // Defensive material fixture: leave the nonflagging king only.
+            removeNonKingMaterial(board, opposite(active));
+        }
+        if (paused) {
+            clock.pause();
+        }
+        List<Object> before = position(state, board);
+        assertFalse(state.agreeDraw(board));
+        assertEquals(Status.TIMEOUT, state.getStatus());
+        assertTrue(state.isGameOver());
+        assertEquals(canMate ? Optional.of(opposite(active)) : Optional.empty(), state.getWinner());
+        assertTrue(state.getResignedColor().isEmpty());
+        assertEquals(before, position(state, board));
+        assertEquals(0L, clock.getRemainingSeconds(active));
+        assertEquals(active == WHITE ? 57L : 58L, clock.getRemainingSeconds(opposite(active)));
+        assertFalse(state.agreeDraw(board));
+        EasyMock.verify(source);
+    }
+
+    private static void removeNonKingMaterial(Board board, PieceColor color) {
+        Piece[][] pieces = board.getSnapshot();
+        for (int row = 0; row < pieces.length; row++) {
+            for (int col = 0; col < pieces[row].length; col++) {
+                Piece piece = pieces[row][col];
+                if (piece != null && piece.getColor() == color && piece.getType() != PieceType.KING) {
+                    board.setPiece(new Location(row, col), null);
+                }
+            }
+        }
     }
 
     private static List<Object> position(GameState state, Board board) {
