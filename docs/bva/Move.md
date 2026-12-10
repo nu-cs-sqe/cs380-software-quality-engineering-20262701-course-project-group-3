@@ -120,7 +120,7 @@
 | Test case                                      | System under test                        | Expected output                     | Implemented? |
 |------------------------------------------------|------------------------------------------|-------------------------------------|--------------|
 | TC39: White adjacent nonfinal rank with choice | White pawn e6-e7=Q (row 1)               | IllegalArgumentException            | :white_check_mark:          |
-| TC40: Black adjacent nonfinal rank with choice | Black pawn e3-e2=Q (row 6)               | IllegalArgumentException            | :x:          |
+| TC40: Black adjacent nonfinal rank with choice | Black pawn e3-e2=Q (row 6)               | IllegalArgumentException            | :white_check_mark:          |
 | TC41: White opposite back rank                 | White pawn e2-e1=Q (row 7)               | IllegalArgumentException            | :x:          |
 | TC42: Black opposite back rank                 | Black pawn e7-e8=Q (row 0)               | IllegalArgumentException            | :x:          |
 | TC43: White final rank without choice          | White pawn e7-e8, promotion null         | IllegalArgumentException            | :x:          |
