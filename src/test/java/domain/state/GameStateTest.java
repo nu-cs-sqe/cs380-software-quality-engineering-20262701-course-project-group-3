@@ -4410,6 +4410,30 @@ class GameStateTest {
         assertRemaining(clock, color == WHITE ? 178L : 177L, color == BLACK ? 178L : 177L);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 6, 0", "WHITE, 7, 6, 1", "WHITE, 7, 2, 0", "WHITE, 7, 2, 1",
+        "BLACK, 0, 6, 0", "BLACK, 0, 6, 1", "BLACK, 0, 2, 0", "BLACK, 0, 2, 1"})
+    void makeMove_RejectedCastling_DoesNotSwitchClock(
+            PieceColor color, int row, int destinationCol, int attacked) {
+        LongSupplier timeSource = mockTimeSource(0L);
+        GameClock clock = new GameClock(3, timeSource);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = createCastleSafetyBoard(state, color, row, destinationCol);
+        int transitCol = (4 + destinationCol) / 2;
+        if (attacked == 1) {
+            board.setPiece(new Location(3, transitCol), new Rook(oppositeCastlingColor(color)));
+        } else {
+            board.setPiece(new Location(row, transitCol), new Knight(color));
+        }
+        clock.start();
+        assertRejectedMovePreservesClock(board, state, clock, timeSource,
+                new Location(row, 4), new Location(row, destinationCol),
+                MoveResult.Status.ILLEGAL_MOVE, 2_000_000_000L);
+        assertCastlingRights(state, true, true, true, true);
+        setTime(timeSource, 5_000_000_000L);
+        assertRemaining(clock, color == WHITE ? 175L : 180L, color == BLACK ? 175L : 180L);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());

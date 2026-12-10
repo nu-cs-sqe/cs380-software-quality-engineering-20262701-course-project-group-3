@@ -350,7 +350,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | TC118: Simulation and query independence | Call leavesKingAttacked, filterLegal, getLegalDestinations, hasLegalMove for both colors including inactive color, and evaluatePosition on eligible position already IN_PROGRESS | Legal queries do not consume rights or change board/history/counters/active player/captures/clock; evaluation reports IN_PROGRESS | :white_check_mark: |
 | TC119: Resulting position evaluated | Castle relocates rook to give check or mate to opponent; use a legal checking castle with opponent replies, and a mating castle if a reachable fixture is available | Board shows opponent checked; status IN_PROGRESS if replies exist; CHECKMATE if no replies; never incorrectly stalemate | :white_check_mark: |
 | TC120: Successful timed castling | Real running GameClock with EasyMock time source; castle after elapsed time; verify timestamp read once and advance time | Both pieces, rights, history, counters and active player updated before switch; mover charged once, only opponent clock runs afterward | :white_check_mark: |
-| TC121: Rejected timed castling | Real running GameClock with EasyMock time source; attempt blocked or attacked castle at fixed elapsed time | No timestamp read during rejection; all rights, board, state and clock ownership unchanged; mover continues running | :x: |
+| TC121: Rejected timed castling | Real running GameClock with EasyMock time source; attempt blocked or attacked castle at fixed elapsed time | No timestamp read during rejection; all rights, board, state and clock ownership unchanged; mover continues running | :white_check_mark: |
 
 ### Methods under test: `createMove(...)`, `createCandidates(...)`
 
