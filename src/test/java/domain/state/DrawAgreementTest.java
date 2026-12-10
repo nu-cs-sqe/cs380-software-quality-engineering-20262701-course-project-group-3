@@ -54,6 +54,64 @@ class DrawAgreementTest {
         EasyMock.verify(source);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void agreeDraw_PositiveDeadline_FreezesWithoutResampling(PieceColor active) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        expectDeadline(source, active, 1);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        playTimedSetup(state, board, clock, active);
+        List<Object> before = position(state, board);
+        assertTrue(state.agreeDraw(board));
+        assertEquals(Status.DRAW_AGREEMENT, state.getStatus());
+        assertTrue(state.getWinner().isEmpty());
+        assertEquals(before, position(state, board));
+        long otherSeconds = active == WHITE ? 57L : 58L;
+        assertEquals(1L, clock.getRemainingSeconds(active));
+        assertEquals(otherSeconds, clock.getRemainingSeconds(opposite(active)));
+        assertFalse(state.agreeDraw(board));
+        EasyMock.verify(source);
+
+        // Test-only restart proves exact remaining nanoseconds and unchanged ownership.
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(START + 90 * SECOND).times(2);
+        EasyMock.expect(source.getAsLong()).andReturn(START + 90 * SECOND + 1);
+        EasyMock.replay(source);
+        clock.start();
+        assertEquals(1L, clock.getRemainingSeconds(active));
+        assertEquals(otherSeconds, clock.getRemainingSeconds(opposite(active)));
+        assertEquals(0L, clock.getRemainingSeconds(active));
+        assertEquals(otherSeconds, clock.getRemainingSeconds(opposite(active)));
+        EasyMock.verify(source);
+    }
+
+    private static void expectDeadline(LongSupplier source, PieceColor active, int remaining) {
+        EasyMock.expect(source.getAsLong()).andReturn(START);
+        EasyMock.expect(source.getAsLong()).andReturn(START + 2 * SECOND).times(2);
+        if (active == WHITE) {
+            EasyMock.expect(source.getAsLong()).andReturn(START + 5 * SECOND).times(2);
+        }
+        long deadline = START + (active == WHITE ? 63 : 62) * SECOND;
+        EasyMock.expect(source.getAsLong()).andReturn(deadline - remaining);
+    }
+
+    private static void playTimedSetup(GameState state, Board board, GameClock clock,
+                                       PieceColor active) {
+        clock.start();
+        CheckFixtures.play(board, state, "e2e4");
+        if (active == WHITE) {
+            CheckFixtures.play(board, state, "e7e5");
+        }
+        assertEquals(active, state.getActiveColor());
+    }
+
+    private static PieceColor opposite(PieceColor color) {
+        return color == WHITE ? BLACK : WHITE;
+    }
+
     private static List<Object> position(GameState state, Board board) {
         return List.of(Arrays.deepToString(board.getSnapshot()), state.getActiveColor(),
                 state.getActivePlayerName(), state.getMoveHistory(),

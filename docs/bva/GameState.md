@@ -591,8 +591,8 @@ it does not authorize restarting a terminal game through the GUI.
 |-----------|-------------------|-----------------|--------------|
 | TC181: Untimed or paused positive clock | Both active colors; untimed or paused timed clock; prior legal moves and bookkeeping | True; DRAW_AGREEMENT, empty winner; no time sample or chess-state changes | :white_check_mark: |
 | TC182: Null board | Null board while live | Reject invalid input without clock sample or state changes | :white_check_mark: |
-| TC183: Positive acceptance boundary | Both active colors; 1 ns remaining; unequal balances | True; exactly one checkpoint; both balances frozen; no move or ownership change | :x: |
-| TC184: Exact frozen ownership | Test-only restart after positive acceptance; advance 1 ns | Original active clock reaches zero; other balance unchanged | :x: |
+| TC183: Positive acceptance boundary | Both active colors; 1 ns remaining; unequal balances | True; exactly one checkpoint; both balances frozen; no move or ownership change | :white_check_mark: |
+| TC184: Exact frozen ownership | Test-only restart after positive acceptance; advance 1 ns | Original active clock reaches zero; other balance unchanged | :white_check_mark: |
 | TC185: Expired acceptance boundary | Both active colors; 0 or -1 ns; nonflagging side can or cannot mate | False; TIMEOUT; appropriate winner or draw; no agreement or extra read | :x: |
 | TC186: Paused expired clock | Live domain with already exhausted and stopped clock | False; TIMEOUT; no extra time read | :x: |
 | TC187: Previously terminal | Every terminal status including agreement; actual winner fixtures where applicable | False; no read, no change to outcome, winner or chess state | :x: |
