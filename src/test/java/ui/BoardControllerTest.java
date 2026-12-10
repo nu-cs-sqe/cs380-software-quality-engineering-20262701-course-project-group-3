@@ -1198,4 +1198,23 @@ class BoardControllerTest {
         EasyMock.verify(source, listener);
     }
 
+    @ParameterizedTest
+    @CsvSource({"true", "false"})
+    void handleSquareClick_NullLocation_PreservesSelection(boolean selected) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        BoardController controller = new BoardController(board, state);
+        Location pawn = new Location(6, 4);
+        if (selected) {
+            controller.handleSquareClick(pawn);
+        }
+        Optional<Location> before = controller.getSelectedLocation();
+        List<Location> destinations = List.copyOf(controller.getLegalDestinations());
+        Piece[][] snapshot = board.getSnapshot();
+        controller.handleSquareClick(null);
+        assertEquals(before, controller.getSelectedLocation());
+        assertEquals(destinations, controller.getLegalDestinations());
+        assertNoMoveRecorded(board, state, snapshot);
+    }
+
 }

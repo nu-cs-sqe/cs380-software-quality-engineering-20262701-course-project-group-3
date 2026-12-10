@@ -144,7 +144,7 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        if (!active || checkTimeout() || gameState.isGameOver()) {
+        if (location == null || !active || checkTimeout() || gameState.isGameOver()) {
             return;
         }
 
