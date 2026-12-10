@@ -29,4 +29,4 @@ normal, en passant, promotion capture and captured promoted piece; live/terminal
 
 | Test case                     | System under test                                                | Expected output                                                         | Implemented? |
 |-------------------------------|------------------------------------------------------------------|-------------------------------------------------------------------------|--------------|
-| TC06: Captured row legibility | Resize actual game after captures on both panels; English/French | Icons, quantities and labels legible; board/history/clocks unobstructed | :x:          |
+| TC06: Captured row legibility | Resize actual game after captures on both panels; English/French | Icons, quantities and labels legible; board/history/clocks unobstructed | :white_check_mark:          |
