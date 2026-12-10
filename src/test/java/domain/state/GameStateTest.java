@@ -7,6 +7,8 @@ import domain.Location;
 import domain.piece.*;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.easymock.EasyMock;
 
 import java.util.Optional;
@@ -3463,6 +3465,26 @@ class GameStateTest {
 
         assertSuccessfulEnPassant(board, gameState, BLACK,
                 new Location(4, 3), new Location(5, 4), "d4xe3");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 3, 0, 2, 1, a5xb6", "BLACK, 4, 7, 5, 6, h4xg3"})
+    void makeMove_EnPassantAtFileBoundary_CapturesAdjacentPawn(
+            PieceColor color, int fromRow, int fromCol, int toRow, int toCol, String notation) {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(fromRow, fromCol);
+        Location to = new Location(toRow, toCol);
+        board.setPiece(from, new Pawn(color));
+
+        if (color == WHITE) {
+            prepareWhiteEnPassant(board, gameState, toCol);
+        } else {
+            board.setPiece(new Location(6, toCol), new Pawn(WHITE));
+            assertSuccessfulMove(board, gameState, 6, toCol, 4, toCol);
+        }
+
+        assertSuccessfulEnPassant(board, gameState, color, from, to, notation);
     }
 
     private static void assertNoMoveRecorded(
