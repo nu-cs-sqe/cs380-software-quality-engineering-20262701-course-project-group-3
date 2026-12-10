@@ -126,6 +126,11 @@ public class Board {
             throw new IllegalArgumentException("En passant destination must be empty");
         }
 
+        if (enPassant && !capturedLocation.equals(
+                new Location(move.getFrom().getRow(), move.getTo().getCol()))) {
+            throw new IllegalArgumentException("En passant captured location does not match");
+        }
+
         Optional<Piece> capturedPiece = getPiece(capturedLocation);
 
         if (!capturedPiece.equals(move.getCapturedPiece())) {

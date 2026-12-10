@@ -7,8 +7,11 @@ import domain.state.RookMovement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static domain.piece.PieceColor.BLACK;
 import static domain.piece.PieceColor.WHITE;
@@ -1038,6 +1041,33 @@ public class BoardTest {
                 MoveType.EN_PASSANT, null, capturedLocation);
 
         assertRejectedEnPassant(board, move);
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidEnPassantCaptures")
+    void applyMove_EnPassantWithMismatchedCapture_Throws(
+            Location capturedLocation, Piece actualCapturedPiece) {
+        Board board = new Board(false);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Pawn movingPawn = new Pawn(WHITE);
+        Pawn declaredCapturedPawn = new Pawn(BLACK);
+        board.setPiece(from, movingPawn);
+        board.setPiece(capturedLocation, actualCapturedPiece);
+
+        Move move = new Move(from, to, movingPawn, declaredCapturedPawn, null,
+                MoveType.EN_PASSANT, null, capturedLocation);
+
+        assertRejectedEnPassant(board, move);
+    }
+
+    private static Stream<Arguments> invalidEnPassantCaptures() {
+        return Stream.of(
+                Arguments.of(new Location(3, 3), null),
+                Arguments.of(new Location(3, 3), new Knight(BLACK)),
+                Arguments.of(new Location(3, 3), new Pawn(WHITE)),
+                Arguments.of(new Location(3, 2), new Pawn(BLACK)),
+                Arguments.of(new Location(4, 3), new Pawn(BLACK)));
     }
 
     @Test
