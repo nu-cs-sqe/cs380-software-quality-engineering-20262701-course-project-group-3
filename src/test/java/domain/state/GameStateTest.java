@@ -4756,6 +4756,49 @@ class GameStateTest {
         assertEquals(active, state.getActivePlayerName());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void makeMove_FinalPositiveTimestamp_CommitsExactlyOnce(PieceColor mover) {
+        long start = 123L;
+        LongSupplier source = mockTimeSource(start);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        clock.start();
+        if (mover == BLACK) {
+            start += 2_000_000_000L;
+            setTime(source, start);
+            assertSuccessfulMove(board, state, 6, 4, 4, 4);
+        }
+        Location from = new Location(mover == WHITE ? 6 : 1, 0);
+        Location to = new Location(mover == WHITE ? 4 : 3, 0);
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        long accepted = start + 59_999_999_999L;
+        EasyMock.reset(source);
+        EasyMock.expect(source.getAsLong()).andReturn(start + 2_000_000_000L);
+        EasyMock.expect(source.getAsLong()).andAnswer(() -> {
+            assertBoardUnchanged(before, board.getSnapshot());
+            assertEquals(history, state.getMoveHistory());
+            return accepted;
+        });
+        EasyMock.replay(source);
+        MoveResult result = state.makeMove(board, from, to);
+        EasyMock.verify(source);
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertEquals(Optional.empty(), state.getWinner());
+        assertEquals(history.size() + 1, state.getMoveHistory().size());
+        assertEquals(result.getMove().orElseThrow(), state.getMoveHistory().get(history.size()));
+        assertTrue(board.getPiece(from).isEmpty());
+        assertEquals(new Pawn(mover), board.getPiece(to).orElseThrow());
+        assertEquals(Optional.of(new Location((from.getRow() + to.getRow()) / 2, 0)),
+                state.getEnPassantTarget());
+        assertEquals(mover == WHITE ? "Bob" : "Alice", state.getActivePlayerName());
+        setTime(source, accepted + 3_000_000_000L);
+        assertRemaining(clock, mover == WHITE ? 1L : 55L, mover == WHITE ? 57L : 1L);
+    }
+
     private static LongSupplier mockTimeSource(long initialNanos) {
         LongSupplier timeSource = EasyMock.mock(LongSupplier.class);
         setTime(timeSource, initialNanos);
