@@ -5235,4 +5235,33 @@ class GameStateTest {
 
         EasyMock.verify(source);
     }
+
+    @Test
+    void resignTC151_RepeatedResignation_DoesNotChangeResult() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("Alice", "Bob");
+
+        MoveResult firstResult = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.RESIGNED, firstResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        // Same player attempts to resign again.
+        MoveResult secondResult = gameState.resign(board, WHITE);
+
+        assertEquals(MoveResult.Status.ALREADY_OVER, secondResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+
+        // The other player also attempts to resign.
+        MoveResult thirdResult = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.ALREADY_OVER, thirdResult.getStatus());
+        assertEquals(Status.RESIGNATION, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+        assertEquals(Optional.of(WHITE), gameState.getResignedColor());
+    }
 }
