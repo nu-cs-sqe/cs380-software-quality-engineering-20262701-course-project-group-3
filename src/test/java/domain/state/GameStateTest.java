@@ -3889,6 +3889,24 @@ class GameStateTest {
         assertRightsForColor(state, color, col != 7, col != 0);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, 7, 1, 6, 1, ROOK", "BLACK, 0, 1, 1, 1, ROOK",
+                "WHITE, 5, 0, 5, 1, ROOK", "BLACK, 2, 7, 2, 6, ROOK",
+                "WHITE, 7, 0, 5, 1, KNIGHT", "BLACK, 0, 7, 2, 6, KNIGHT",
+                "WHITE, 6, 2, 4, 3, KNIGHT", "BLACK, 1, 2, 3, 3, KNIGHT"})
+    void makeMove_UnrelatedPieceMoves_PreservesRights(
+            PieceColor color, int fromRow, int fromCol, int toRow, int toCol, PieceType type) {
+        Board board = createCastlingRightsBoard();
+        GameState state = new GameState("Alice", "Bob");
+        // Corner knights deliberately model an inconsistent board with unused rights.
+        Piece piece = type == PieceType.ROOK ? new Rook(color) : new Knight(color);
+        board.setPiece(new Location(fromRow, fromCol), piece);
+        startCastlingRightsTurn(board, state, color);
+
+        assertSuccessfulMove(board, state, fromRow, fromCol, toRow, toCol);
+        assertCastlingRights(state, true, true, true, true);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
