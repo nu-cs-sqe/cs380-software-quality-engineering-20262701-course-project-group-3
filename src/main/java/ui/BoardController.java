@@ -148,6 +148,11 @@ public class BoardController {
             return;
         }
 
+        if (location.equals(selectedLocation)) {
+            clearSelection();
+            return;
+        }
+
         if (selectedLocation != null
                 && legalDestinations.contains(location)) {
 

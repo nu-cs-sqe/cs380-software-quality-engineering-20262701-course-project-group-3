@@ -1250,4 +1250,36 @@ class BoardControllerTest {
         EasyMock.verify(listener);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void handleSquareClick_RepeatedSource_DeselectsWithoutMoving(PieceColor color) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        if (color == BLACK) {
+            assertTrue(state.makeMove(board, new Location(6, 4), new Location(4, 4)).isSuccess());
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        Piece[][] snapshot = board.getSnapshot();
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        Location pawn = new Location(color == WHITE ? 6 : 1, 0);
+        Location knight = new Location(color == WHITE ? 7 : 0, 1);
+        controller.handleSquareClick(pawn);
+        assertEquals(Optional.of(pawn), controller.getSelectedLocation());
+        controller.handleSquareClick(knight);
+        assertEquals(Optional.of(knight), controller.getSelectedLocation());
+        assertEquals(2, controller.getLegalDestinations().size());
+        controller.handleSquareClick(knight);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(color, state.getActiveColor());
+        assertCastleControllerSnapshot(snapshot, controller);
+        EasyMock.verify(listener);
+    }
+
 }
