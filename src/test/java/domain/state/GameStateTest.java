@@ -5104,7 +5104,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC141_WhiteResigns_BlackWins() {
+    void resignTC169_WhiteResigns_BlackWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5118,7 +5118,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC142_BlackResigns_WhiteWins() {
+    void resignTC170_BlackResigns_WhiteWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5134,7 +5134,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC143_NonActivePlayerResigns_ActivePlayerWins() {
+    void resignTC171_NonActivePlayerResigns_ActivePlayerWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5150,7 +5150,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC144_OpponentCannotMate_ResultsInDraw() {
+    void resignTC172_OpponentCannotMate_ResultsInDraw() {
         Board board = new Board(false);
 
         // White has only a king.
@@ -5173,7 +5173,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC145_ResignersMaterialIsIrrelevant() {
+    void resignTC173_ResignersMaterialIsIrrelevant() {
         Board board = new Board(false);
 
         // White has only a king.
@@ -5196,7 +5196,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC147_PositiveClock_DoesNotRecordTimeout() {
+    void resignTC174_PositiveClock_DoesNotRecordTimeout() {
         LongSupplier source = mockTimeSource(0L);
         GameClock clock = new GameClock(1, source);
         GameState gameState = new GameState("Alice", "Bob", clock);
@@ -5218,7 +5218,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC149_OverdueWhiteClock_OtherPlayerResigns() {
+    void resignTC175_OverdueWhiteClock_OtherPlayerResigns() {
         LongSupplier source = mockTimeSource(0L);
         GameClock clock = new GameClock(1, source);
         GameState gameState = new GameState("Alice", "Bob", clock);
@@ -5242,7 +5242,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC151_RepeatedResignation_DoesNotChangeResult() {
+    void resignTC176_RepeatedResignation_DoesNotChangeResult() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
