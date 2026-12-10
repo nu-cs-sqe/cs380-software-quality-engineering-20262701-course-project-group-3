@@ -2798,6 +2798,51 @@ class GameStateTest {
         assertFalse(board.isKingAttacked(WHITE));
     }
 
+    @Test
+    void makeMove_InvalidPromotionContext_ReturnsCorrectStatus() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location blackFrom = new Location(6, 4);
+        Location blackTo = new Location(7, 4);
+
+        Location whiteFrom = new Location(1, 4);
+        Location whiteTo = new Location(0, 4);
+
+        board.setPiece(blackFrom, new Pawn(BLACK));
+
+        // Wrong player
+        assertRejectedPromotionPreservesState(
+                board, gameState,
+                MoveResult.Status.NOT_YOUR_PIECE,
+                () -> gameState.makeMove(
+                        board, blackFrom, blackTo, PieceType.QUEEN));
+
+        // Empty source
+        assertRejectedPromotionPreservesState(
+                board, gameState,
+                MoveResult.Status.NO_PIECE,
+                () -> gameState.makeMove(
+                        board, whiteFrom, whiteTo, PieceType.QUEEN));
+
+        board.setPiece(whiteFrom, new Pawn(WHITE));
+
+        // Terminal game states
+        for (Status status : List.of(
+                Status.COMPLETE,
+                Status.CHECKMATE,
+                Status.STALEMATE)) {
+
+            gameState.setStatus(status);
+
+            assertRejectedPromotionPreservesState(
+                    board, gameState,
+                    MoveResult.Status.GAME_OVER,
+                    () -> gameState.makeMove(
+                            board, whiteFrom, whiteTo, PieceType.QUEEN));
+        }
+    }
+
     private void assertIllegalPromotionDestination(
             Location from, Location to, Piece occupant) {
 
