@@ -235,15 +235,16 @@ public final class GameStatsView implements GameStateListener {
     public void onGameStatusChanged(Status status) {
         this.status = status;
         updateClaimButton();
-        String gameStatusString = statusText(status);
-        gameStatusLabel.setText(
-                I18n.get().t("gameStatsView.gameStatusLabel", gameStatusString));
-
+        updateStatusLabel();
         if (status != Status.IN_PROGRESS) {
             stopClockUpdates();
             updateClockLabels();
         }
 
+    }
+
+    private void updateStatusLabel() {
+        gameStatusLabel.setText(I18n.get().t("gameStatsView.gameStatusLabel", statusText(status)));
     }
 
     private String statusText(Status gameStatus) {
@@ -275,6 +276,10 @@ public final class GameStatsView implements GameStateListener {
         if (gameStatus == Status.SEVENTY_FIVE_MOVE_DRAW) {
             return i18n.t("gameState.seventyFiveMoveDraw");
         }
+        if (gameStatus == Status.IN_PROGRESS && controller != null
+                && controller.getCheckedKingLocation().isPresent()) {
+            return i18n.t("gameState.check");
+        }
         return gameStatus == Status.IN_PROGRESS
                 ? i18n.t("gameState.inProgress") : i18n.t("gameState.complete");
     }
@@ -305,6 +310,7 @@ public final class GameStatsView implements GameStateListener {
     public void onMoveMade(List<Move> moveHistory,
                            Map<PieceType, Integer> piecesCapturedByWhitePlayer,
                            Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
+        updateStatusLabel();
         moveGrid.removeAll();
 
         for (int i = 0; i < moveHistory.size(); i++) {
