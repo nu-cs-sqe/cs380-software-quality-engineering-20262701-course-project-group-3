@@ -113,7 +113,7 @@ public class GameState {
         }
 
         // Place the moved piece at its destination
-        simulatedBoard.setPiece(move.getTo(), move.getMovedPiece());
+        simulatedBoard.setPiece(move.getTo(), move.getResultingPiece());
 
         // Check whether the mover's king is attacked
         return simulatedBoard.isKingAttacked(mover);
@@ -157,6 +157,22 @@ public class GameState {
                 promotion, MoveType.NORMAL);
     }
 
+    List<Move> createCandidates(
+            Board board, Location from, Location to) {
+
+        Piece piece = board.getPiece(from).orElseThrow();
+
+        if (!Move.requiresPromotion(piece, to)) {
+            return List.of(createMove(board, from, to));
+        }
+
+        return List.of(
+                createMove(board, from, to, PieceType.QUEEN),
+                createMove(board, from, to, PieceType.ROOK),
+                createMove(board, from, to, PieceType.BISHOP),
+                createMove(board, from, to, PieceType.KNIGHT));
+    }
+
     public boolean hasLegalMove(Board board, PieceColor color) {
         Piece[][] pieces = board.getSnapshot();
 
@@ -165,37 +181,25 @@ public class GameState {
                 Location from = new Location(row, col);
                 Piece piece = pieces[row][col];
 
-                // Skip empty squares and pieces belonging to the other player
                 if (piece == null || piece.getColor() != color) {
                     continue;
                 }
 
-                // Generate pseudo-legal destinations for this piece
                 List<Location> destinations =
                         piece.getPseudoLegalDestinations(board, from);
 
                 for (Location to : destinations) {
-                    // Create a candidate move
-                    Piece capturedPiece = board.getPiece(to).orElse(null);
+                    for (Move candidate :
+                            createCandidates(board, from, to)) {
 
-                    Move candidate = new Move(
-                            from,
-                            to,
-                            piece,
-                            capturedPiece,
-                            null,
-                            MoveType.NORMAL
-                    );
-
-                    // Return immediately when a legal move is found
-                    if (!leavesKingAttacked(board, color, candidate)) {
-                        return true;
+                        if (!leavesKingAttacked(board, color, candidate)) {
+                            return true;
+                        }
                     }
                 }
             }
         }
 
-        // No legal moves were found
         return false;
     }
 
@@ -298,7 +302,9 @@ public class GameState {
         }
     }
 
-    public List<Location> getLegalDestinations(Board board, Location from) {
+    public List<Location> getLegalDestinations(
+            Board board, Location from) {
+
         ArrayList<Location> legalDestinations = new ArrayList<>();
 
         if (board.getPiece(from).isEmpty()) {
@@ -311,17 +317,22 @@ public class GameState {
             return legalDestinations;
         }
 
-        List<Location> pseudoLegalDestinations = piece.getPseudoLegalDestinations(board, from);
+        List<Location> pseudoLegalDestinations =
+                piece.getPseudoLegalDestinations(board, from);
+
         List<Move> candidates = new ArrayList<>();
 
         for (Location to : pseudoLegalDestinations) {
-            Move move = createMove(board, from, to);
-            candidates.add(move);
+            candidates.addAll(createCandidates(board, from, to));
         }
 
-        List<Move> filteredMoves = filterLegal(board, activeColor, candidates);
+        List<Move> filteredMoves =
+                filterLegal(board, activeColor, candidates);
+
         for (Move move : filteredMoves) {
-            legalDestinations.add(move.getTo());
+            if (!legalDestinations.contains(move.getTo())) {
+                legalDestinations.add(move.getTo());
+            }
         }
 
         return legalDestinations;

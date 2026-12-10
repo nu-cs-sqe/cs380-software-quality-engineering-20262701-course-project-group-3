@@ -6,6 +6,7 @@ import domain.piece.King;
 import domain.piece.Pawn;
 import domain.piece.Piece;
 import domain.piece.PieceType;
+import domain.piece.PieceColor;
 
 import domain.piece.Queen;
 import domain.piece.Rook;
@@ -133,6 +134,14 @@ public final class Move {
                 throw new IllegalArgumentException(
                         "Invalid promotion piece");
         }
+    }
+
+    public static boolean requiresPromotion(
+            Piece piece, Location to) {
+
+        return piece instanceof Pawn
+                && to.getRow() ==
+                (piece.getColor() == PieceColor.WHITE ? 0 : 7);
     }
 
     public MoveType getMoveType() {

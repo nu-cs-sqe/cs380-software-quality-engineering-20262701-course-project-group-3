@@ -2254,6 +2254,31 @@ class GameStateTest {
         assertBoardUnchanged(before, board.getSnapshot());
     }
 
+    @Test
+    void getLegalDestinations_WhitePromotion_ReturnsUniqueDestinations() {
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location forward = new Location(0, 4);
+        Location capture = new Location(0, 5);
+
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(capture, new Rook(BLACK));
+
+        Piece[][] before = board.getSnapshot();
+
+        assertPromotionCandidates(gameState, board, from, forward);
+        assertPromotionCandidates(gameState, board, from, capture);
+
+        assertEquals(
+                List.of(forward, capture),
+                gameState.getLegalDestinations(board, from));
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
@@ -2386,5 +2411,47 @@ class GameStateTest {
         assertEquals("Alice", gameState.getActivePlayerName());
         assertTrue(gameState.getMoveHistory().isEmpty());
         assertRemaining(clock, 178L, 180L);
+    }
+
+    private Board createPromotionBoard() {
+        Board board = new Board(false);
+
+        board.setPiece(new Location(5, 0), new King(WHITE));
+        board.setPiece(new Location(0, 7), new King(BLACK));
+
+        return board;
+    }
+
+    private void assertPromotionCandidates(
+            GameState gameState, Board board,
+            Location from, Location to) {
+
+        List<PieceType> expectedTypes = List.of(
+                PieceType.QUEEN,
+                PieceType.ROOK,
+                PieceType.BISHOP,
+                PieceType.KNIGHT);
+
+        List<Move> candidates =
+                gameState.createCandidates(board, from, to);
+
+        assertEquals(4, candidates.size());
+
+        for (int i = 0; i < expectedTypes.size(); i++) {
+            Move candidate = candidates.get(i);
+
+            assertEquals(from, candidate.getFrom());
+            assertEquals(to, candidate.getTo());
+            assertEquals(MoveType.NORMAL, candidate.getMoveType());
+
+            assertEquals(expectedTypes.get(i),
+                    candidate.getPromotion().orElseThrow());
+
+            assertSame(board.getPiece(from).orElseThrow(),
+                    candidate.getMovedPiece());
+
+            assertEquals(board.getPiece(to),
+                    candidate.getCapturedPiece());
+        }
     }
 }
