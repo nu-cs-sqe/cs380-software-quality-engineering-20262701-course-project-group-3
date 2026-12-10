@@ -507,6 +507,17 @@ public class MoveTest {
         }
     }
 
+    @Test
+    void toAlgebraicNotation_QuietPromotion_ReturnsPromotionNotation() {
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 4),
+                new Pawn(PieceColor.WHITE),
+                null, PieceType.QUEEN, MoveType.NORMAL);
+
+        assertEquals("e7-e8=Q", move.toAlgebraicNotation());
+    }
+
     private void assertResultingPromotion(
             PieceColor color,
             PieceType promotion,

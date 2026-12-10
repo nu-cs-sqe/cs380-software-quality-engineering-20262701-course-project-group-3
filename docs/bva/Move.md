@@ -139,6 +139,6 @@
 
 | Test case                              | System under test                  | Expected output     | Implemented? |
 |----------------------------------------|------------------------------------|---------------------|--------------|
-| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :x:          |
+| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark:          |
 | TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :x:          |
 | TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :x:          |
