@@ -121,7 +121,7 @@ public final class GameStatsView implements GameStateListener {
 
         // White (bottom)
         whiteClockLabel = new JLabel(I18n.get().t("gameStatsView.clockLabel",
-                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.BLACK))));
+                ClockTimeFormatter.format(clock.getRemainingSeconds(PieceColor.WHITE))));
         whiteClockLabel.setName("whiteClockLabel");
         JLabel player1Label = new JLabel(I18n.get().t("gameStatsView.player1Name", player1Name));
         whitePanel.init(player1Label, whiteClockLabel);

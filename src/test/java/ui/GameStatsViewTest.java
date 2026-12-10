@@ -535,4 +535,17 @@ class GameStatsViewTest {
             return null;
         });
     }
+
+    @Test
+    void constructor_UnequalClockTimes_DisplaysCorrectColors() {
+        onEnglishEventThread(() -> {
+            LongSupplier source = mockTimeSource(0L);
+            GameClock clock = new GameClock(1, source);
+            clock.start();
+            setTime(source, 7_000_000_000L);
+            clock.pause();
+            GameStatsView view = new GameStatsView("Alex", "Taylor", clock);
+            assertClockLabels(view, "00:53", "01:00");
+        });
+    }
 }
