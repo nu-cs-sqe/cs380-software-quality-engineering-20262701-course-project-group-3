@@ -145,6 +145,16 @@ public class GameState {
         return !isGameOver() && halfmoveClock >= 100;
     }
 
+    /** Claims a draw only after a non-expired checkpoint and 100 completed halfmoves. */
+    public boolean claimFiftyMoveDraw(Board board) {
+        if (checkTimeout(board) || !canClaimFiftyMoveDraw()) {
+            return false;
+        }
+        clock.freezeAtCheckpoint();
+        status = Status.FIFTY_MOVE_DRAW;
+        return true;
+    }
+
     public int getHalfmoveClock() {
         return halfmoveClock;
     }

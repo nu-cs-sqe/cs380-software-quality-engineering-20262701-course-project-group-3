@@ -5670,4 +5670,94 @@ class GameStateTest {
                 : Status.IN_PROGRESS, state.getStatus());
     }
 
+
+    @ParameterizedTest
+    @CsvSource({"100, 1, IN_PROGRESS", "101, 1, IN_PROGRESS", "100, 0, IN_PROGRESS",
+        "101, -1, IN_PROGRESS", "102, 0, IN_PROGRESS", "99, 0, IN_PROGRESS", "99, -1, IN_PROGRESS",
+        "99, 1, IN_PROGRESS", "100, -2, IN_PROGRESS", "101, -2, IN_PROGRESS",
+        "149, -2, IN_PROGRESS", "100, -2, CHECKMATE", "100, -2, STALEMATE",
+        "100, -2, TIMEOUT", "100, -2, COMPLETE", "100, -2, INSUFFICIENT_MATERIAL",
+        "100, -2, FIFTY_MOVE_DRAW", "150, -2, SEVENTY_FIVE_MOVE_DRAW"})
+    void claimFiftyMoveDraw_DeadlinePartitions_PreservesState(int count, int remaining, Status prior) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        long start = 123L;
+        if (remaining >= -1) {
+            EasyMock.expect(source.getAsLong()).andReturn(start);
+            EasyMock.expect(source.getAsLong()).andReturn(start + 60_000_000_000L - remaining);
+            if (remaining > 0) {
+                if (count == 99) {
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 60_000_000_000L);
+                } else {
+                    // Test-only restart after all terminal assertions proves ownership.
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 90_000_000_000L);
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 90_000_000_001L);
+                }
+            }
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(remaining == -2 ? 0 : 1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        if (count == 100 && remaining == -2 && prior == Status.IN_PROGRESS) {
+            assertSuccessfulMove(board, state, 6, 4, 4, 4);
+            assertSuccessfulMove(board, state, 1, 3, 3, 3);
+            assertSuccessfulMove(board, state, 4, 4, 3, 3);
+        }
+        MoveCountFixtures.advanceTo(board, state, count);
+        if (count == 102) {
+            // A live flagging side with a rook; the nonflagging side cannot mate.
+            board = new Board(false);
+            board.setPiece(new Location(7, 7), new King(WHITE));
+            board.setPiece(new Location(0, 0), new King(BLACK));
+            board.setPiece(new Location(7, 6), new Rook(WHITE));
+        }
+        if (prior != Status.IN_PROGRESS) {
+            state.setStatus(prior);
+        }
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        Map<PieceType, Integer> white = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> black = state.getPiecesCapturedByBlackPlayer();
+        int fullmove = state.getFullmoveNumber();
+        String active = state.getActivePlayerName();
+        clock.start();
+        boolean accepted = prior == Status.IN_PROGRESS && count >= 100
+                && (remaining > 0 || remaining == -2);
+        boolean expired = prior == Status.IN_PROGRESS && (remaining == 0 || remaining == -1);
+        assertEquals(accepted, state.claimFiftyMoveDraw(board));
+        Status expected = accepted ? Status.FIFTY_MOVE_DRAW : expired ? Status.TIMEOUT : prior;
+        assertEquals(expected, state.getStatus());
+        assertEquals(active, state.getActivePlayerName());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(white, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(black, state.getPiecesCapturedByBlackPlayer());
+        assertBookkeeping(state, count, fullmove, Optional.empty());
+        assertCastlingRights(state, true, true, true, true);
+        if (expired) {
+            assertEquals(count == 102 ? Optional.empty()
+                    : Optional.of(active.equals("White") ? BLACK : WHITE), state.getWinner());
+        } else if (accepted) {
+            assertTrue(state.getWinner().isEmpty());
+        }
+        if (state.isGameOver()) {
+            assertFalse(state.claimFiftyMoveDraw(board));
+            assertFalse(state.canClaimFiftyMoveDraw());
+            assertFalse(state.checkTimeout(board));
+            assertEquals(expected, state.getStatus());
+            assertEquals(MoveResult.Status.GAME_OVER, state.makeMove(board,
+                    new Location(6, 4), new Location(5, 4)).getStatus());
+        }
+        long activeSeconds = remaining == -2 ? -1L : accepted ? 1L : 0L;
+        long otherSeconds = remaining == -2 ? -1L : 60L;
+        assertRemaining(clock, active.equals("White") ? activeSeconds : otherSeconds,
+                active.equals("Black") ? activeSeconds : otherSeconds);
+        if (accepted && remaining > 0) {
+            clock.start();
+            assertRemaining(clock, active.equals("White") ? 0L : 60L,
+                    active.equals("Black") ? 0L : 60L);
+        }
+        EasyMock.verify(source);
+    }
+
 }

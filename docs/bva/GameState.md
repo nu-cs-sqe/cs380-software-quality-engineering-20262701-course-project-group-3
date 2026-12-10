@@ -536,11 +536,11 @@ selection and confirmation are covered at the end.
 
 | Test case                           | System under test                                                                   | Expected output                                                                                     | Implemented? |
 | ----------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------ |
-| TC161: Accepted claim at final 1 ns | Eligible active White/Black, 1 ns positive at claim, next hypothetical time overdue | Accepted; FIFTY_MOVE_DRAW; one sample; no turn switch; complete state unchanged except status/clock | :x:          |
-| TC162: Expired claim precedence     | Eligible or ineligible claim at exact deadline or 1 ns overdue                      | TIMEOUT has precedence; claim not accepted; winner or draw follows directional material             | :x:          |
-| TC163: Ineligible positive claim    | Ineligible live claim at H=99 before expiry                                         | False; still live and running; no mutation except checkpoint debit                                  | :x:          |
-| TC164: Untimed claim                | Eligible untimed claim at H=100/101/149; prior capture retained                     | Accepted; no reads, no move/history/turn/counter changes                                            | :x:          |
-| TC165: Terminal claim immutability  | Claim after any terminal status; repeat accepted claim                              | False; no read or result change; no further gameplay                                                | :x:          |
+| TC161: Accepted claim at final 1 ns | Eligible active White/Black, 1 ns positive at claim, next hypothetical time overdue | Accepted; FIFTY_MOVE_DRAW; one sample; no turn switch; complete state unchanged except status/clock | :white_check_mark:          |
+| TC162: Expired claim precedence     | Eligible or ineligible claim at exact deadline or 1 ns overdue                      | TIMEOUT has precedence; claim not accepted; winner or draw follows directional material             | :white_check_mark:          |
+| TC163: Ineligible positive claim    | Ineligible live claim at H=99 before expiry                                         | False; still live and running; no mutation except checkpoint debit                                  | :white_check_mark:          |
+| TC164: Untimed claim                | Eligible untimed claim at H=100/101/149; prior capture retained                     | Accepted; no reads, no move/history/turn/counter changes                                            | :white_check_mark:          |
+| TC165: Terminal claim immutability  | Claim after any terminal status; repeat accepted claim                              | False; no read or result change; no further gameplay                                                | :white_check_mark:          |
 
 <!-- End Task 21 BVA. -->
 <!-- Case IDs above remain reserved. -->
