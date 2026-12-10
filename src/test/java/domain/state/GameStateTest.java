@@ -2771,6 +2771,33 @@ class GameStateTest {
                 null);
     }
 
+    @Test
+    void makeMove_PromotionExposesKing_RejectsWithoutMutation() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        board.setPiece(new Location(7, 4), new King(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+
+        board.setPiece(from, new Pawn(WHITE));
+        board.setPiece(new Location(0, 4), new Rook(BLACK));
+        board.setPiece(to, new Knight(BLACK));
+
+        assertFalse(board.isKingAttacked(WHITE));
+
+        assertTrue(board.getPiece(from).orElseThrow()
+                .getPseudoLegalDestinations(board, from)
+                .contains(to));
+
+        assertIllegalPromotion(
+                board, gameState, from, to, PieceType.KNIGHT);
+
+        assertFalse(board.isKingAttacked(WHITE));
+    }
+
     private void assertIllegalPromotionDestination(
             Location from, Location to, Piece occupant) {
 
