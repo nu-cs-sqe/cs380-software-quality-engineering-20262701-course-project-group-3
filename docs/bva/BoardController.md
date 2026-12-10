@@ -71,3 +71,14 @@ EasyMock time, chooser and listeners. Distinguish listener registration from tra
 | TC22: Reentrant promotion timeout       | Mock chooser calls controller.checkTimeout at deadline before returning choice or empty | Single status event; no second event or stale selection; no move                                                           | :white_check_mark:                |
 | TC23: In-time promotion regression      | Chooser advances time but returns before deadline                                       | One successful promotion; correct charge and notifications; no terminal status event                                       | :white_check_mark:                |
 | TC24: In-time cancellation regression   | Chooser cancels at positive time                                                        | No move/turn/status event; source stays selected and clock continues                                                       | :white_check_mark:                |
+
+## Task 20 — Stage 2: `handleSquareClick_MaterialDraw_NotifiesAfterFinalCapture`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC25 | Final capture through selected source and destination; strict listener | Turn then move then one status; selection cleared; last move/captures retained | :x: |
+| TC26 | Further clicks/poll; late listener after draw | No transition events; late listener initial turn/status only | :x: |
+
+<!-- End Task 20 BVA. -->
+<!-- Case IDs above remain reserved. -->
+<!-- Later task sections append below. -->
