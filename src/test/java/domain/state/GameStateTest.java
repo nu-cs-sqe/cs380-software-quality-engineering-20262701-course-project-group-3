@@ -2329,6 +2329,45 @@ class GameStateTest {
         assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
+    @Test
+    void getLegalDestinations_EdgePromotion_ReturnsValidDestinations() {
+        assertEdgePromotionDestinations(WHITE, 1, 0, 0, 1);
+        assertEdgePromotionDestinations(BLACK, 6, 7, 7, 6);
+    }
+
+    private void assertEdgePromotionDestinations(
+            PieceColor color,
+            int fromRow, int fromCol,
+            int toRow, int captureCol) {
+
+        Board board = createPromotionBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(fromRow, fromCol);
+        Location forward = new Location(toRow, fromCol);
+        Location capture = new Location(toRow, captureCol);
+
+        PieceColor opponent = color == WHITE ? BLACK : WHITE;
+
+        board.setPiece(from, new Pawn(color));
+        board.setPiece(capture, new Rook(opponent));
+
+        if (color == BLACK) {
+            assertSuccessfulMove(board, gameState, 5, 0, 4, 0);
+        }
+
+        Piece[][] before = board.getSnapshot();
+
+        assertPromotionCandidates(gameState, board, from, forward);
+        assertPromotionCandidates(gameState, board, from, capture);
+
+        assertEquals(
+                List.of(forward, capture),
+                gameState.getLegalDestinations(board, from));
+
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
 
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
