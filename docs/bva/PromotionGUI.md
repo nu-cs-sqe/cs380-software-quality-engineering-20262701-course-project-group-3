@@ -1,7 +1,10 @@
 # BVA Analysis for Pawn Promotion GUI
+
 # Author: Sebastian Pacheco
 
-**Scope:** Automated Swing component tests where practical; actual modal interaction and visual rendering require manual verification. Use SwingTestSupport.onEventThread for Swing tests. Timeout enforcement belongs to Task 19; this feature never pauses or resets a clock to show the dialog.
+**Scope:** Automated Swing component tests where practical; actual modal interaction and visual rendering require manual
+verification. Use SwingTestSupport.onEventThread for Swing tests. Timeout enforcement belongs to Task 19; this feature
+never pauses or resets a clock to show the dialog.
 
 ### Method under test: Promotion dialog / `BoardView` / `GameStatsView.onMoveMade(...)`
 
@@ -24,7 +27,7 @@
 
 **Manual integration partitions:** timeout during modal choice; choice versus cancel; no new timer.
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC13: Manual late promotion choice | Keep promotion dialog open until clock expires; choose a piece | Timeout visible; no promotion; board, history, captures and last move retained; selection cleared | :white_check_mark: |
-| TC14: Manual late promotion cancellation | Keep promotion dialog open until clock expires; cancel/close | Same terminal result, no false move or turn, no stale-selection exception | :white_check_mark: |
+| Test case                                | System under test                                              | Expected output                                                                                   | Implemented?       |
+|------------------------------------------|----------------------------------------------------------------|---------------------------------------------------------------------------------------------------|--------------------|
+| TC13: Manual late promotion choice       | Keep promotion dialog open until clock expires; choose a piece | Timeout visible; no promotion; board, history, captures and last move retained; selection cleared | :white_check_mark: |
+| TC14: Manual late promotion cancellation | Keep promotion dialog open until clock expires; cancel/close   | Same terminal result, no false move or turn, no stale-selection exception                         | :white_check_mark: |
