@@ -155,6 +155,7 @@ public class Board {
     private void applyCastle(Move move, Piece king) {
         RookMovement rookMovement = move.getRookMovement().orElseThrow(() ->
                 new IllegalArgumentException("Castling requires rook movement"));
+        validateCastlingGeometry(move, rookMovement, king.getColor());
         Piece rook = getPiece(rookMovement.getFrom()).orElseThrow(() ->
                 new IllegalArgumentException("Castling requires a rook"));
 
@@ -162,6 +163,18 @@ public class Board {
         setPiece(rookMovement.getFrom(), null);
         setPiece(move.getTo(), king);
         setPiece(rookMovement.getTo(), rook);
+    }
+
+    private void validateCastlingGeometry(Move move, RookMovement rookMovement,
+                                          PieceColor color) {
+        int row = color == WHITE ? 7 : 0;
+        boolean kingside = move.getTo().getCol() == 6;
+        if (!move.getFrom().equals(new Location(row, 4))
+                || !move.getTo().equals(new Location(row, kingside ? 6 : 2))
+                || !rookMovement.getFrom().equals(new Location(row, kingside ? 7 : 0))
+                || !rookMovement.getTo().equals(new Location(row, kingside ? 5 : 3))) {
+            throw new IllegalArgumentException("Invalid castling geometry");
+        }
     }
 
     public boolean attackedByPawn(Location square, PieceColor attackerColor) {

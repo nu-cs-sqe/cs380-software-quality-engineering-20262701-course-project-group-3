@@ -1005,6 +1005,42 @@ public class BoardTest {
         assertBoardSnapshotEquals(before, board.getSnapshot());
     }
 
+    @ParameterizedTest
+    @MethodSource("invalidCastlingGeometry")
+    void applyMove_InconsistentCastlingGeometry_Throws(
+            Location kingFrom, Location kingTo, Location rookFrom, Location rookTo) {
+        Board board = new Board(false);
+        King king = new King(WHITE);
+        board.setPiece(kingFrom, king);
+        board.setPiece(rookFrom, new Rook(WHITE));
+        board.setPiece(new Location(3, 4), new Knight(BLACK));
+
+        Move move = new Move(kingFrom, kingTo, king, null, null,
+                MoveType.CASTLE, new RookMovement(rookFrom, rookTo));
+
+        assertRejectedCastling(board, move);
+    }
+
+    private static Stream<Arguments> invalidCastlingGeometry() {
+        Location e1 = new Location(7, 4);
+        Location g1 = new Location(7, 6);
+        Location h1 = new Location(7, 7);
+        Location f1 = new Location(7, 5);
+        return Stream.of(
+                Arguments.of(new Location(6, 4), g1, h1, f1),
+                Arguments.of(new Location(7, 3), g1, h1, f1),
+                Arguments.of(e1, new Location(6, 6), h1, f1),
+                Arguments.of(e1, new Location(7, 5), h1, f1),
+                Arguments.of(e1, new Location(7, 3), new Location(7, 0),
+                        new Location(7, 3)),
+                Arguments.of(e1, g1, new Location(6, 7), f1),
+                Arguments.of(e1, g1, new Location(7, 0), f1),
+                Arguments.of(e1, g1, h1, new Location(6, 5)),
+                Arguments.of(e1, g1, h1, new Location(7, 3)),
+                Arguments.of(e1, g1, h1, g1),
+                Arguments.of(e1, g1, h1, e1));
+    }
+
     @Test
     void applyMove_WhiteEnPassant_CapturesAdjacentPawn() {
         assertEnPassantCapture(WHITE, BLACK,
