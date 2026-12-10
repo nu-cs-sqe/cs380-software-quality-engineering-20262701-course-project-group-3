@@ -2395,6 +2395,41 @@ class GameStateTest {
         assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
     }
 
+    @Test
+    void hasLegalMove_OnlyPromotionAvailable_ReturnsTrue() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location whiteKing = new Location(7, 0);
+        Location pawn = new Location(1, 7);
+        Location promotion = new Location(0, 7);
+
+        board.setPiece(whiteKing, new King(WHITE));
+        board.setPiece(pawn, new Pawn(WHITE));
+        board.setPiece(new Location(6, 2), new King(BLACK));
+        board.setPiece(new Location(5, 1), new Bishop(BLACK));
+
+        Piece[][] before = board.getSnapshot();
+
+        assertFalse(board.isKingAttacked(WHITE));
+
+        assertTrue(
+                gameState.getLegalDestinations(board, whiteKing).isEmpty());
+
+        assertEquals(
+                List.of(promotion),
+                gameState.getLegalDestinations(board, pawn));
+
+        assertTrue(gameState.hasLegalMove(board, WHITE));
+
+        gameState.evaluatePosition(board);
+
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertNoMoveRecorded(gameState, Status.IN_PROGRESS);
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
