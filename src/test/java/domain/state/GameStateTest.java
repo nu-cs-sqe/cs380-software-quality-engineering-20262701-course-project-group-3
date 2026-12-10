@@ -2901,6 +2901,47 @@ class GameStateTest {
         assertBookkeeping(gameState, 2, 3, Optional.empty());
     }
 
+    @Test
+    void makeMove_QueenPromotionResultsInCheckmate() {
+        Board board = createPromotionEndgameBoard();
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 2);
+        Location to = new Location(0, 2);
+
+        assertFalse(board.isKingAttacked(BLACK));
+        assertEquals(Status.IN_PROGRESS, gameState.getStatus());
+
+        MoveResult result = gameState.makeMove(
+                board, from, to, PieceType.QUEEN);
+
+        assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+
+        Move move = result.getMove().orElseThrow();
+
+        assertEquals(PieceType.QUEEN, move.getPromotion().orElseThrow());
+        assertEquals(new Queen(WHITE), board.getPiece(to).orElseThrow());
+        assertTrue(board.getPiece(from).isEmpty());
+
+        assertTrue(board.isKingAttacked(BLACK));
+        assertFalse(gameState.hasLegalMove(board, BLACK));
+
+        assertEquals(Status.CHECKMATE, gameState.getStatus());
+        assertEquals("Black", gameState.getActivePlayerName());
+        assertEquals(List.of(move), gameState.getMoveHistory());
+    }
+
+    private Board createPromotionEndgameBoard() {
+        Board board = new Board(false);
+
+        board.setPiece(new Location(2, 1), new King(WHITE));
+        board.setPiece(new Location(1, 2), new Pawn(WHITE));
+        board.setPiece(new Location(1, 3), new Knight(WHITE));
+        board.setPiece(new Location(0, 0), new King(BLACK));
+
+        return board;
+    }
+
     private void assertIllegalPromotionDestination(
             Location from, Location to, Piece occupant) {
 
