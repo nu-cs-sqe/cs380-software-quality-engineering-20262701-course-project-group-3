@@ -193,5 +193,5 @@
 | TC42: Bishops on one complex | One or more candidate bishops; opposing same-complex bishops, optionally R/Q; no pawns or knights | true; includes promoted bishops | :white_check_mark: |
 | TC43: Opposite bishop complexes | Candidate bishop pair on different complexes, or opposing bishop on other complex | false | :white_check_mark: |
 | TC44: Bishop with pawn or knight | Candidate bishop; any pawn or knight on either side, excluding candidate major/pawn shortcut when isolating bishop branch | false | :white_check_mark: |
-| TC45: Major or pawn | Candidate owns rook, queen or pawn; parameterize each and both colors | false | :x: |
-| TC46: Mixed minor pieces | Candidate bishop and knight versus K | false | :x: |
+| TC45: Major or pawn | Candidate owns rook, queen or pawn; parameterize each and both colors | false | :white_check_mark: |
+| TC46: Mixed minor pieces | Candidate bishop and knight versus K | false | :white_check_mark: |

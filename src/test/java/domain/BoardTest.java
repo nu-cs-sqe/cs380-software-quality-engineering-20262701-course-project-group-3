@@ -1451,6 +1451,20 @@ public class BoardTest {
         assertBoardSnapshotEquals(before, board.getSnapshot());
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, ROOK, NONE", "BLACK, ROOK, NONE", "WHITE, QUEEN, NONE",
+        "BLACK, QUEEN, NONE", "WHITE, PAWN, NONE", "BLACK, PAWN, NONE",
+        "WHITE, BISHOP, KNIGHT", "BLACK, KNIGHT, BISHOP",
+        "WHITE, BISHOP, PAWN", "BLACK, KNIGHT, QUEEN"})
+    void hasInsufficientMatingMaterial_MajorPawnOrMixedMinors_DoesNotProveImpossible(
+            PieceColor color, String first, String second) {
+        Board board = matingMaterialBoard(color, first, second, "NONE", "NONE", false);
+        Piece[][] before = board.getSnapshot();
+
+        assertFalse(board.hasInsufficientMatingMaterial(color));
+        assertBoardSnapshotEquals(before, board.getSnapshot());
+    }
+
     private Board matingMaterialBoard(PieceColor color, String first, String second,
                                       String opponentFirst, String opponentSecond,
                                       boolean oppositeComplex) {
