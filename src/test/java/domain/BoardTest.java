@@ -992,6 +992,12 @@ public class BoardTest {
     }
 
     @Test
+    void applyMove_BlackEnPassant_CapturesAdjacentPawn() {
+        assertEnPassantCapture(BLACK, WHITE,
+                new Location(4, 3), new Location(5, 4), new Location(4, 4));
+    }
+
+    @Test
     void applyMove_WhitePawnPromotesToQueen_ReplacesPawn() {
         assertPromotion(WHITE, 1, 0, PieceType.QUEEN, Queen.class);
     }
