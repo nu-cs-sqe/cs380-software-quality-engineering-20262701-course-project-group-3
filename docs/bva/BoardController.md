@@ -125,3 +125,13 @@ ownership.
 | TC32: Declined or dismissed offer | Live selection; callback false | False; no status event, no clock pause; selection and game retained | :white_check_mark: |
 | TC33: Stale confirmation | Terminal before offer, or timeout/move during callback, or recursive offer attempt | No extra dialog on terminal/reentrant call; stale consent cannot change current result or position; no duplicate status | :white_check_mark: |
 | TC34: Repeated terminal action | Attempt offer again after a newly agreed draw or timeout | False; no callback, sample or additional event | :white_check_mark: |
+
+## Task 26: New Game and Rematch
+
+### Methods under test: `deactivate()` and subsequent controller actions
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC35: Deactivated controller | Live selected piece; untimed or paused exact expiry; deactivate repeatedly; attempt moves, resign, claim, offer, timeout and add listener | No mutation, new callback, or clock sample; selection cleared | :x: |
+| TC36: Stale draw consent | Deactivation during confirmation, then accept | No agreement or event | :x: |
+| TC37: Stale promotion choice | Deactivation during promotion chooser, then choose piece | No move, capture or event | :x: |
