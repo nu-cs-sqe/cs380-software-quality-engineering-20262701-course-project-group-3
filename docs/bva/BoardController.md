@@ -101,3 +101,13 @@ positive, exact-zero and overdue deadlines; live versus terminal.
 | TC27: Accepted status-only claim | Eligible selected position; successful claim                                   | One status event, no turn/move; selection cleared; prior last move retained | :white_check_mark: |
 | TC28: Rejected claim or timeout  | Ineligible positive claim; expired ineligible/eligible claim; already terminal | No event if live; one TIMEOUT event if new timeout; no duplicate events     | :white_check_mark: |
 
+## Task 23: Check and Game Result Display
+
+**Scope:** Nonterminal check indication and localized terminal results. Check does not change game status or clock
+ownership.
+
+### Method under test: `getCheckedKingLocation()`
+
+| Test case                  | System under test                                                                               | Expected output                                                                  | Implemented?       |
+|----------------------------|-------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|--------------------|
+| TC29: Current checked king | Real controller clicks give check, reject an unrelated click and resolve check for either color | Current active king only; no query side effects; selection and history unchanged | :white_check_mark: |

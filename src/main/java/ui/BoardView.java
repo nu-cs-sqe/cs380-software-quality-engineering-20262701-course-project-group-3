@@ -2,6 +2,8 @@ package ui;
 
 import domain.Location;
 import domain.piece.Piece;
+import domain.piece.PieceType;
+import domain.state.Move;
 import domain.state.Status;
 
 import javax.swing.JPanel;
@@ -15,6 +17,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.BasicStroke;
 import java.awt.Stroke;
+import java.util.List;
+import java.util.Map;
 
 public final class BoardView extends JPanel implements GameStateListener {
     private static final int BOARD_SIZE = 8;
@@ -28,6 +32,7 @@ public final class BoardView extends JPanel implements GameStateListener {
     private static final float CAPTURE_RING_STROKE_RATIO
             = 0.08f; // stroke width as a fraction of a tile
     private static final double LAST_MOVE_BORDER_RATIO = 0.0625;
+    private static final Color CHECK_COLOR = new Color(198, 40, 40);
 
     private static final Color LAST_MOVE_COLOR =
             new Color(255, 215, 64);
@@ -44,6 +49,13 @@ public final class BoardView extends JPanel implements GameStateListener {
 
     @Override
     public void onGameStatusChanged(Status status) {
+        repaint();
+    }
+
+    @Override
+    public void onMoveMade(List<Move> moveHistory,
+                           Map<PieceType, Integer> piecesCapturedByWhitePlayer,
+                           Map<PieceType, Integer> piecesCapturedByBlackPlayer) {
         repaint();
     }
 
@@ -83,6 +95,7 @@ public final class BoardView extends JPanel implements GameStateListener {
         drawSelectedSquare(g2, tile, ox, oy);
         drawLastMove(g2, tile, ox, oy);
         drawPieces(g2, tile, ox, oy);
+        drawCheckedKing(g2, tile, ox, oy);
         drawLegalDestinations(g2, tile, ox, oy);
 
         g2.dispose();
@@ -135,6 +148,24 @@ public final class BoardView extends JPanel implements GameStateListener {
         g.fillRect(x, y + tile - thickness, tile, thickness);
         g.fillRect(x, y, thickness, tile);
         g.fillRect(x + tile - thickness, y, thickness, tile);
+    }
+
+    private void drawCheckedKing(Graphics2D g, int tile, int ox, int oy) {
+        if (tile < 8) {
+            return;
+        }
+        boardController.getCheckedKingLocation().ifPresent(location -> {
+            int thickness = Math.max(1, tile / 20);
+            int inset = 2 * thickness;
+            int x = ox + location.getCol() * tile + inset;
+            int y = oy + location.getRow() * tile + inset;
+            int side = tile - 2 * inset;
+            g.setColor(CHECK_COLOR);
+            g.fillRect(x, y, side, thickness);
+            g.fillRect(x, y + side - thickness, side, thickness);
+            g.fillRect(x, y, thickness, side);
+            g.fillRect(x + side - thickness, y, thickness, side);
+        });
     }
 
     private void drawPieces(Graphics2D g, int tile, int ox, int oy) {
