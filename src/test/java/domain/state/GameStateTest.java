@@ -3513,6 +3513,23 @@ class GameStateTest {
                 MoveResult.Status.ILLEGAL_MOVE);
     }
 
+    @Test
+    void makeMove_ExpiredEnPassantTarget_RejectsCapture() {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        board.setPiece(from, new Pawn(WHITE));
+        prepareWhiteEnPassant(board, gameState, 3);
+        assertTrue(gameState.getLegalDestinations(board, from).contains(to));
+
+        assertSuccessfulMove(board, gameState, 7, 5, 7, 4);
+        assertTrue(gameState.getEnPassantTarget().isEmpty());
+        assertSuccessfulMove(board, gameState, 0, 7, 0, 6);
+
+        assertIllegalEnPassant(board, gameState, from, to);
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
