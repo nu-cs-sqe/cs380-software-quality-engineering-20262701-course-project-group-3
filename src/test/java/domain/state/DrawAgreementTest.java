@@ -9,6 +9,7 @@ import domain.piece.PieceType;
 import org.easymock.EasyMock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Arrays;
 import java.util.List;
@@ -161,6 +162,82 @@ class DrawAgreementTest {
                     board.setPiece(new Location(row, col), null);
                 }
             }
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = "IN_PROGRESS", mode = EnumSource.Mode.EXCLUDE)
+    void agreeDraw_TerminalActions_PreserveOriginalResult(Status terminal) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        boolean timed = terminal == Status.TIMEOUT;
+        if (timed) {
+            EasyMock.expect(source.getAsLong()).andReturn(START);
+            EasyMock.expect(source.getAsLong()).andReturn(START + 60 * SECOND);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(timed ? 1 : 0, source);
+        GameState state = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+        establishTerminal(state, board, clock, terminal);
+        assertEquals(terminal, state.getStatus());
+        assertTrue(state.isGameOver());
+        Optional<PieceColor> winner = state.getWinner();
+        Optional<PieceColor> resigned = state.getResignedColor();
+        List<Object> before = position(state, board);
+        long whiteSeconds = clock.getRemainingSeconds(WHITE);
+        long blackSeconds = clock.getRemainingSeconds(BLACK);
+
+        assertFalse(state.agreeDraw(board));
+        assertFalse(state.checkTimeout(board));
+        assertFalse(state.canClaimFiftyMoveDraw());
+        assertFalse(state.claimFiftyMoveDraw(board));
+        assertEquals(MoveResult.Status.ALREADY_OVER, state.resign(board, WHITE).getStatus());
+        assertEquals(MoveResult.Status.GAME_OVER,
+                state.makeMove(board, square("a2"), square("a3")).getStatus());
+        state.evaluatePosition(board);
+        assertTrue(state.getLegalDestinations(board, square("a2")).isEmpty());
+        assertTrue(state.getCheckedKingLocation(board).isEmpty());
+        assertEquals(terminal, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertEquals(resigned, state.getResignedColor());
+        assertEquals(before, position(state, board));
+        assertEquals(whiteSeconds, clock.getRemainingSeconds(WHITE));
+        assertEquals(blackSeconds, clock.getRemainingSeconds(BLACK));
+        EasyMock.verify(source);
+    }
+
+    private static void establishTerminal(GameState state, Board board, GameClock clock,
+                                          Status terminal) {
+        switch (terminal) {
+            case CHECKMATE:
+                CheckFixtures.play(board, state, "f2f3 e7e5 g2g4 d8h4");
+                assertEquals(Optional.of(BLACK), state.getWinner());
+                break;
+            case TIMEOUT:
+                clock.start();
+                assertTrue(state.checkTimeout(board));
+                assertEquals(Optional.of(BLACK), state.getWinner());
+                break;
+            case RESIGNATION:
+                assertEquals(MoveResult.Status.RESIGNED, state.resign(board, BLACK).getStatus());
+                assertEquals(Optional.of(WHITE), state.getWinner());
+                break;
+            case FIFTY_MOVE_DRAW:
+                MoveCountFixtures.advanceTo(board, state, 100);
+                assertTrue(state.claimFiftyMoveDraw(board));
+                break;
+            case SEVENTY_FIVE_MOVE_DRAW:
+                MoveCountFixtures.advanceTo(board, state, 150);
+                break;
+            case DRAW_AGREEMENT:
+                CheckFixtures.play(board, state, "e2e4 d7d5 e4d5");
+                assertTrue(state.agreeDraw(board));
+                assertTrue(state.getWinner().isEmpty());
+                break;
+            default:
+                // Defensive terminal-state fixtures: exercise the guard for every enum value.
+                state.setStatus(terminal);
+                break;
         }
     }
 

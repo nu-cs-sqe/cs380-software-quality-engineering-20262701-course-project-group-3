@@ -595,5 +595,5 @@ it does not authorize restarting a terminal game through the GUI.
 | TC184: Exact frozen ownership | Test-only restart after positive acceptance; advance 1 ns | Original active clock reaches zero; other balance unchanged | :white_check_mark: |
 | TC185: Expired acceptance boundary | Both active colors; 0 or -1 ns; nonflagging side can or cannot mate | False; TIMEOUT; appropriate winner or draw; no agreement or extra read | :white_check_mark: |
 | TC186: Paused expired clock | Live domain with already exhausted and stopped clock | False; TIMEOUT; no extra time read | :white_check_mark: |
-| TC187: Previously terminal | Every terminal status including agreement; actual winner fixtures where applicable | False; no read, no change to outcome, winner or chess state | :x: |
-| TC188: Accepted agreement remains terminal | Repeat agreement, move, claim, resign, evaluate and timeout after acceptance | Original result retained; no reads or moves; legal destinations/check empty | :x: |
+| TC187: Previously terminal | Every terminal status including agreement; actual winner fixtures where applicable | False; no read, no change to outcome, winner or chess state | :white_check_mark: |
+| TC188: Accepted agreement remains terminal | Repeat agreement, move, claim, resign, evaluate and timeout after acceptance | Original result retained; no reads or moves; legal destinations/check empty | :white_check_mark: |
