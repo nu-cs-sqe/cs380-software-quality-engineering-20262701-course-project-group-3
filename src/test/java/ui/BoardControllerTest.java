@@ -1282,4 +1282,44 @@ class BoardControllerTest {
         EasyMock.verify(listener);
     }
 
+    @ParameterizedTest
+    @CsvSource({"WHITE, false", "BLACK, false", "WHITE, true", "BLACK, true"})
+    void resign_TerminalGame_DoesNotRepeatNotification(PieceColor color, boolean agreedDraw) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        if (color == BLACK) {
+            assertTrue(state.makeMove(board, new Location(6, 4), new Location(4, 4)).isSuccess());
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        Status expected = agreedDraw ? Status.DRAW_AGREEMENT : Status.RESIGNATION;
+        listener.onGameStatusChanged(expected);
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        Piece[][] snapshot = board.getSnapshot();
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        controller.handleSquareClick(new Location(color == WHITE ? 6 : 1, 0));
+        if (agreedDraw) {
+            assertTrue(controller.offerDraw(offerer -> true));
+        } else {
+            controller.resign();
+        }
+        assertEquals(expected, state.getStatus());
+        Optional<PieceColor> winner = state.getWinner();
+        controller.resign();
+        assertEquals(expected, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertEquals(agreedDraw ? Optional.empty() : Optional.of(color), state.getResignedColor());
+        assertEquals(agreedDraw ? Optional.empty() : Optional.of(color == WHITE ? BLACK : WHITE),
+                winner);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(color, state.getActiveColor());
+        assertCastleControllerSnapshot(snapshot, controller);
+        EasyMock.verify(listener);
+    }
+
 }

@@ -235,7 +235,7 @@ public class BoardController {
     }
 
     public void resign() {
-        if (!active) {
+        if (!active || gameState.isGameOver()) {
             return;
         }
         gameState.resign(board, gameState.getActiveColor());
