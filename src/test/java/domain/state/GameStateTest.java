@@ -2220,6 +2220,40 @@ class GameStateTest {
         assertTrue(board.getPiece(to).isEmpty());
     }
 
+    @Test
+    void createMove_CapturePromotion_RetainsCapturedPiece() {
+        Board board = new Board(false);
+        GameState gameState = new GameState("White", "Black");
+
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+
+        Pawn pawn = new Pawn(WHITE);
+        Rook rook = new Rook(BLACK);
+
+        board.setPiece(from, pawn);
+        board.setPiece(to, rook);
+
+        Piece[][] before = board.getSnapshot();
+
+        Move move = gameState.createMove(
+                board, from, to, PieceType.BISHOP);
+
+        assertEquals(from, move.getFrom());
+        assertEquals(to, move.getTo());
+
+        assertSame(pawn, move.getMovedPiece());
+        assertSame(rook, move.getCapturedPiece().orElseThrow());
+
+        assertEquals(PieceType.BISHOP, move.getPromotion().orElseThrow());
+        assertEquals(MoveType.NORMAL, move.getMoveType());
+
+        assertInstanceOf(Bishop.class, move.getResultingPiece());
+        assertEquals(WHITE, move.getResultingPiece().getColor());
+
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
     /** Asserts that a rejected move left the game state exactly as a fresh game would have it. */
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {

@@ -221,7 +221,7 @@ These cases concern initialization mentioned by the instructor. They should be t
 | Test case                      | System under test                           | Expected output                                             | Implemented? |
 |--------------------------------|---------------------------------------------|-------------------------------------------------------------|--------------|
 | TC45: Selected choice retained | White pawn e7, empty e8; choice KNIGHT      | NORMAL Move; original pawn; promotion KNIGHT; empty capture | :white_check_mark:          |
-| TC46: Capture retained         | White pawn e7; Black rook f8; choice BISHOP | NORMAL Move; captured rook and BISHOP metadata              | :x:          |
+| TC46: Capture retained         | White pawn e7; Black rook f8; choice BISHOP | NORMAL Move; captured rook and BISHOP metadata              | :white_check_mark:          |
 
 ### Method under test: `getLegalDestinations(Board, Location)`, `hasLegalMove(Board, PieceColor)`, `leavesKingAttacked(...)`
 
