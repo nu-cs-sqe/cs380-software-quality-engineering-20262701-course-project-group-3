@@ -5211,4 +5211,28 @@ class GameStateTest {
 
         EasyMock.verify(source);
     }
+
+    @Test
+    void resignTC149_OverdueWhiteClock_OtherPlayerResigns() {
+        LongSupplier source = mockTimeSource(0L);
+        GameClock clock = new GameClock(1, source);
+        GameState gameState = new GameState("Alice", "Bob", clock);
+        Board board = new Board(true);
+
+        clock.start();
+
+        // White's clock expires even though Black is the one resigning.
+        setTime(source, 60_000_000_000L);
+
+        MoveResult result = gameState.resign(board, BLACK);
+
+        assertEquals(MoveResult.Status.TIMED_OUT, result.getStatus());
+        assertEquals(Status.TIMEOUT, gameState.getStatus());
+        assertEquals(Optional.of(BLACK), gameState.getWinner());
+
+        // The timeout takes precedence over Black's resignation.
+        assertEquals(Optional.empty(), gameState.getResignedColor());
+
+        EasyMock.verify(source);
+    }
 }
