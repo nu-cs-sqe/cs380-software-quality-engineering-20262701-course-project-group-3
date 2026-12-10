@@ -185,7 +185,7 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC37: Bare king | Candidate side only king; opponent bare king or any nonking material; both colors | true; board unchanged | :x: |
+| TC37: Bare king | Candidate side only king; opponent bare king or any nonking material; both colors | true; board unchanged | :white_check_mark: |
 | TC38: Single knight without help | Candidate K+N; opponent K or K+Q only (including multiple queens) | true | :white_check_mark: |
 | TC39: Single knight with help | Candidate K+N; opponent has pawn, knight, bishop or rook; parameterize each | false | :white_check_mark: |
 | TC40: Two knights | Candidate K+NN versus K | false; inability to force mate does not imply impossibility | :white_check_mark: |
