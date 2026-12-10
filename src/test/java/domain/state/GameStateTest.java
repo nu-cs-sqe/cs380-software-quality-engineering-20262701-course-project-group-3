@@ -2547,6 +2547,14 @@ class GameStateTest {
                 gameState.getFullmoveNumber());
     }
 
+    @Test
+    void makeMove_BlackPromotion_Succeeds() {
+        assertSuccessfulPromotion(BLACK, PieceType.QUEEN);
+        assertSuccessfulPromotion(BLACK, PieceType.ROOK);
+        assertSuccessfulPromotion(BLACK, PieceType.BISHOP);
+        assertSuccessfulPromotion(BLACK, PieceType.KNIGHT);
+    }
+
     private void assertEdgePromotionDestinations(
             PieceColor color,
             int fromRow, int fromCol,
