@@ -3714,6 +3714,24 @@ class GameStateTest {
         assertEquals(Optional.of(to), gameState.getEnPassantTarget());
     }
 
+    @Test
+    void leavesKingAttacked_EnPassantWithoutCapturedLocation_Throws() {
+        Board board = createEnPassantBoard();
+        GameState gameState = new GameState("Alice", "Bob");
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 3);
+        Piece pawn = new Pawn(WHITE);
+        Piece capturedPawn = new Pawn(BLACK);
+        board.setPiece(from, pawn);
+        board.setPiece(new Location(3, 3), capturedPawn);
+        Move move = new Move(from, to, pawn, capturedPawn, null, MoveType.EN_PASSANT);
+        Piece[][] before = board.getSnapshot();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> gameState.leavesKingAttacked(board, WHITE, move));
+        assertBoardUnchanged(before, board.getSnapshot());
+    }
+
     private static void assertNoMoveRecorded(
             GameState gameState, Status expectedStatus) {
         assertEquals("White", gameState.getActivePlayerName());
