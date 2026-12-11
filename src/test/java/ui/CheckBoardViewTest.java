@@ -33,15 +33,26 @@ class CheckBoardViewTest {
             play(controller, state, CheckFixtures.checkingMoves(whiteChecked));
             Location king = square(whiteChecked ? "e1" : "e8");
             controller.handleSquareClick(king);
+            assertTrue(controller.getSelectedLocation().isEmpty());
+            BufferedImage unselected = paint(view);
+            assertOutline(unselected, tile, king);
+            assertNotEquals(SELECTED_RGB, unselected.getRGB(king.getCol() * tile + 1,
+                    10 + king.getRow() * tile + 1));
+
+            Location pawn = square(whiteChecked ? "c2" : "c7");
+            controller.handleSquareClick(pawn);
             BufferedImage image = paint(view);
             assertOutline(image, tile, king);
-            // The original selection and last-move border are still drawn at the tile edge.
-            assertEquals(SELECTED_RGB, image.getRGB(king.getCol() * tile + 1,
-                    10 + king.getRow() * tile + 1));
+            assertEquals(SELECTED_RGB, image.getRGB(pawn.getCol() * tile + 1,
+                    10 + pawn.getRow() * tile + 1));
             Location last = controller.getLastMove().orElseThrow().getTo();
             assertEquals(LAST_MOVE_RGB, image.getRGB(last.getCol() * tile,
                     10 + last.getRow() * tile));
-            play(controller, state, CheckFixtures.response(whiteChecked));
+            Location response = square(whiteChecked ? "c3" : "c6");
+            assertTrue(controller.getLegalDestinations().contains(response));
+            int before = state.getMoveHistory().size();
+            controller.handleSquareClick(response);
+            assertEquals(before + 1, state.getMoveHistory().size());
             assertOutline(paint(view), tile, null);
 
             GameState mate = new GameState("White", "Black");

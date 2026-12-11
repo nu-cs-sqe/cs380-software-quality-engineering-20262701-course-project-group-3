@@ -144,7 +144,12 @@ public class BoardController {
     }
 
     public void handleSquareClick(Location location) {
-        if (!active || checkTimeout() || gameState.isGameOver()) {
+        if (location == null || !active || checkTimeout() || gameState.isGameOver()) {
+            return;
+        }
+
+        if (location.equals(selectedLocation)) {
+            clearSelection();
             return;
         }
 
@@ -192,9 +197,8 @@ public class BoardController {
             return;
         }
 
-        selectedLocation = location;
-        legalDestinations =
-                gameState.getLegalDestinations(board, location);
+        legalDestinations = gameState.getLegalDestinations(board, location);
+        selectedLocation = legalDestinations.isEmpty() ? null : location;
     }
 
     public boolean isCaptureDestination(Location location) {
@@ -231,7 +235,7 @@ public class BoardController {
     }
 
     public void resign() {
-        if (!active) {
+        if (!active || gameState.isGameOver()) {
             return;
         }
         gameState.resign(board, gameState.getActiveColor());

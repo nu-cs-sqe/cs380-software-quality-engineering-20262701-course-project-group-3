@@ -32,7 +32,8 @@ class CheckControllerTest {
         List<Location> destinations = List.copyOf(controller.getLegalDestinations());
         List<Move> history = state.getMoveHistory();
         assertEquals(Optional.of(king), controller.getCheckedKingLocation());
-        assertEquals(Optional.of(king), controller.getSelectedLocation());
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(destinations.isEmpty());
         assertEquals(destinations, controller.getLegalDestinations());
         assertTrue(Arrays.deepEquals(snapshot, controller.getBoardSnapshot()));
         assertEquals(history, state.getMoveHistory());
