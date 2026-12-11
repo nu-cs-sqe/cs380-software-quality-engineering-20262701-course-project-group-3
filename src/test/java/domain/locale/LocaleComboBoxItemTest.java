@@ -109,8 +109,8 @@ public class LocaleComboBoxItemTest {
 
     private static LocaleComboBoxItem[] expectedSupported() {
         return new LocaleComboBoxItem[] {
-                new LocaleComboBoxItem(Locale.ENGLISH),
-                new LocaleComboBoxItem(Locale.FRENCH)
+            new LocaleComboBoxItem(Locale.ENGLISH),
+            new LocaleComboBoxItem(Locale.FRENCH)
         };
     }
 }
