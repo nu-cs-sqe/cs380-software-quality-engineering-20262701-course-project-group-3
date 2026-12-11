@@ -5,12 +5,19 @@ import domain.ValidationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Properties;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LocalizationMaintenanceTest {
@@ -65,5 +72,31 @@ class LocalizationMaintenanceTest {
         assertEquals("Langue", i18n.t("language.title"));
         assertEquals("Choisir la langue", i18n.t("language.prompt"));
         assertEquals("Continuer", i18n.t("language.continue"));
+    }
+
+    @Test
+    void bundles_EnglishAndFrench_HaveMatchingKeysAndFormats() throws IOException {
+        Properties english = loadMessages("/i18n/messages.properties");
+        Properties french = loadMessages("/i18n/messages_fr.properties");
+        assertEquals(english.stringPropertyNames(), french.stringPropertyNames());
+        for (String key : english.stringPropertyNames()) {
+            String en = english.getProperty(key);
+            String fr = french.getProperty(key);
+            assertFalse(en.isBlank(), key);
+            assertFalse(fr.isBlank(), key);
+            if (en.contains("{") || fr.contains("{")) {
+                assertEquals(new MessageFormat(en, Locale.ENGLISH).getFormatsByArgumentIndex().length,
+                        new MessageFormat(fr, Locale.FRENCH).getFormatsByArgumentIndex().length, key);
+            }
+        }
+    }
+
+    private static Properties loadMessages(String path) throws IOException {
+        Properties messages = new Properties();
+        try (InputStreamReader reader = new InputStreamReader(Objects.requireNonNull(
+                LocalizationMaintenanceTest.class.getResourceAsStream(path)), StandardCharsets.UTF_8)) {
+            messages.load(reader);
+        }
+        return messages;
     }
 }
