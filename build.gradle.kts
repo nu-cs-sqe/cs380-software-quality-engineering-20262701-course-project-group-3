@@ -93,7 +93,9 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
 val badgeRuntimeClasspath = sourceSets.main.get().runtimeClasspath
 
 val additionalViewClasses = setOf(
-    "ui/TimeControlSelector"
+    "ui/TimeControlSelector",
+    "ui/SwingTestSupport",
+    "ui/SpriteCache",
 )
 
 val complexityBadge by tasks.registering {
