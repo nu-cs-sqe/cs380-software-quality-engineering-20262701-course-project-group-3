@@ -175,6 +175,32 @@ The presentation layer uses Java Swing to provide the graphical interface. The m
 | `PlayerPanel`   | Displays player-specific information, including captured pieces.     |
 | `BoardView`     | Displays the chessboard and allows players to interact with squares. |
 
+## ⦿ Coding Standards
+
+The project follows consistent Java coding conventions to improve readability, maintainability, and collaboration.
+
+### Language and Formatting
+
+- **Java Version:** The project uses Java 11.
+- **Indentation:** Use consistent indentation throughout Java source files.
+- **Naming Conventions:**
+   - Classes and interfaces use `PascalCase`.
+   - Methods and variables use `camelCase`.
+   - Constants use `UPPER_SNAKE_CASE`.
+- **Formatting:** Keep code consistently formatted and avoid unnecessarily long or complicated methods.
+- **Imports:** Use explicit imports rather than wildcard imports.
+
+### Automated Code Quality Checks
+
+The project uses automated tools to help enforce coding and quality standards:
+
+| Tool       | Purpose                                                 |
+|------------|---------------------------------------------------------|
+| Checkstyle | Enforces configured Java coding conventions.            |
+| SpotBugs   | Identifies potential bugs and suspicious code patterns. |
+| JaCoCo     | Measures automated test coverage.                       |
+| PIT        | Evaluates test effectiveness through mutation testing.  |
+
 ## ⦿ Testing
 
 ### Code Coverage
