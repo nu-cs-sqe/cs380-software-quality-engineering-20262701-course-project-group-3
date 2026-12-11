@@ -11,6 +11,10 @@ public class PlayerNameValidator {
     private static final String ALPHANUMERIC_REGEX = ".*[a-zA-Z0-9].*";
     private static final String ALLOWED_CHARACTERS_REGEX = "^[a-zA-Z0-9_. ]+$";
 
+    private PlayerNameValidator() {
+        // Static utility class; do not instantiate
+    }
+
     public static void validateLength(String player1Name, String player2Name)
             throws ValidationException {
         Map<ValidationException.Field, String> errors =
