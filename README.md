@@ -43,14 +43,14 @@ On Windows Command Prompt or PowerShell use `gradlew.bat` or `./gradlew.bat` ins
 
 Verified local baseline: [9739d6b156c0f1b0287409d7f792aa91abb559a4](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/commit/9739d6b156c0f1b0287409d7f792aa91abb559a4), December 10, 2026 (Central Time). The badges above report CI status and the latest successfully published measurements on `main`.
 
-| Measure | Baseline | Evidence |
-|---|---|---|
-| JUnit 5 / EasyMock | 1,244 passing, 0 failures, errors or skips | [Automated tests](src/test/java/) |
-| Required cyclomatic coverage | 667 / 667 covered (100%); 0 missed | [Badge calculation](build.gradle.kts) |
-| PIT raw killed-mutant score | 855 / 863 (99.07%); 0 not covered | [Mutation analysis](docs/mutation-testing.md) |
-| Surviving mutants | 8 with conditional equivalence arguments; 100% of classified non-equivalent mutants killed | [Individual justifications and scope](docs/mutation-testing.md) |
-| Checkstyle | 0 reported violations | [Team configuration](config/checkstyle/) |
-| SpotBugs | 0 reported findings at configured high-confidence threshold | [Configuration](build.gradle.kts) |
+| Measure                      | Baseline                                                                                   | Evidence                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| JUnit 5 / EasyMock           | 1,244 passing, 0 failures, errors or skips                                                 | [Automated tests](src/test/java/)                               |
+| Required cyclomatic coverage | 667 / 667 covered (100%); 0 missed                                                         | [Badge calculation](build.gradle.kts)                           |
+| PIT raw killed-mutant score  | 855 / 863 (99.07%); 0 not covered                                                          | [Mutation analysis](docs/mutation-testing.md)                   |
+| Surviving mutants            | 8 with conditional equivalence arguments; 100% of classified non-equivalent mutants killed | [Individual justifications and scope](docs/mutation-testing.md) |
+| Checkstyle                   | 0 reported violations                                                                      | [Team configuration](config/checkstyle/)                        |
+| SpotBugs                     | 0 reported findings at configured high-confidence threshold                                | [Configuration](build.gradle.kts)                               |
 
 JaCoCo's required-class calculation excludes View classes, Main, enums and the UI widget `TimeControlSelector`. PIT uses the documented proposed scope across domain and UI classes; the instructor has not independently confirmed the additional mutation exclusions or equivalence assumptions. The raw score is not adjusted to hide survivors.
 
@@ -61,40 +61,40 @@ JaCoCo's required-class calculation excludes View classes, Main, enums and the U
 ./gradlew pitest
 ```
 
-| Report | Local output |
-|---|---|
-| Unit and integration tests | `build/reports/tests/test/index.html` |
-| JaCoCo | `build/reports/jacoco/test/html/index.html` |
-| Required missed complexity | `build/badges/complexity.json` |
-| PIT | `build/reports/pitest/index.html` |
-| Checkstyle | `build/reports/checkstyle/` |
-| SpotBugs | `build/reports/spotbugs/` |
+| Report                     | Local output                                |
+| -------------------------- | ------------------------------------------- |
+| Unit and integration tests | `build/reports/tests/test/index.html`       |
+| JaCoCo                     | `build/reports/jacoco/test/html/index.html` |
+| Required missed complexity | `build/badges/complexity.json`              |
+| PIT                        | `build/reports/pitest/index.html`           |
+| Checkstyle                 | `build/reports/checkstyle/`                 |
+| SpotBugs                   | `build/reports/spotbugs/`                   |
 
 The Gradle Build and SpotBugs workflows run on pull requests and pushes to `main`. The badge workflow publishes both metric badges and archives the JaCoCo, PIT and test reports on successful runs. See [Actions](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/actions) for workflow results and report artifacts. The numerical targets and individual survivor analysis are reviewed separately; neither coverage nor raw PIT score is a mandatory Gradle threshold.
 
 ## Documentation and project evidence
 
-| Topic | Location |
-|---|---|
-| Requirements and acceptance criteria | [Game rules](docs/requirements/game-rules.md); [setup #3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [first move #36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), [complete game #86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86) |
-| Architecture and design | [System design](docs/design/README.md), [PlantUML class diagram](docs/design/chess-system-design.puml) |
-| Definition of done / boundary value analysis | [BVA conventions and class-specific cases](docs/bva/README.md), [all BVA files](docs/bva/) |
-| Unit and regression testing | [Domain tests](src/test/java/domain/), [UI tests](src/test/java/ui/) |
-| Coverage and mutation analysis | [Gradle configuration](build.gradle.kts), [equivalent-mutant analysis](docs/mutation-testing.md), [quality workflow](.github/workflows/badge.yml) |
-| Clean Code and team standards | [Coding standards](docs/coding-standards.md), [instructor feedback](docs/instructor-code-review.md), [Checkstyle rules](config/checkstyle/) |
-| Integration testing | [Captured pieces](src/test/java/ui/CapturedPiecesIntegrationTest.java), [new game and rematch](src/test/java/ui/NewGameSessionTest.java) |
-| Internationalization | [Language resources](src/main/resources/i18n/), [locale extension and BVA](docs/bva/I18n.md#adding-another-language-resource-only), [translation tests](src/test/java/domain/locale/LocalizationMaintenanceTest.java) |
-| Planning and progress | [Weekly reports](docs/weekly-reports.md), [issues](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues), [final quality audit #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111) |
-| TDD/BDD, CI and peer review | [Development process and evidence](docs/development-process.md), [commits](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/commits/main/), [pull requests](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pulls), [CI workflows](.github/workflows/) |
+| Topic                                        | Location                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requirements and acceptance criteria         | [Game rules](docs/requirements/game-rules.md); [setup #3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [first move #36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), [complete game #86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86) |
+| Architecture and design                      | [System design](docs/design/README.md), [PlantUML class diagram](docs/design/chess-system-design.puml)                                                                                                                                                                                                                                                                                                                           |
+| Definition of done / boundary value analysis | [BVA conventions and class-specific cases](docs/bva/README.md), [all BVA files](docs/bva/)                                                                                                                                                                                                                                                                                                                                       |
+| Unit and regression testing                  | [Domain tests](src/test/java/domain/), [UI tests](src/test/java/ui/)                                                                                                                                                                                                                                                                                                                                                             |
+| Coverage and mutation analysis               | [Gradle configuration](build.gradle.kts), [equivalent-mutant analysis](docs/mutation-testing.md), [quality workflow](.github/workflows/badge.yml)                                                                                                                                                                                                                                                                                |
+| Clean Code and team standards                | [Coding standards](docs/coding-standards.md), [instructor feedback](docs/instructor-code-review.md), [Checkstyle rules](config/checkstyle/)                                                                                                                                                                                                                                                                                      |
+| Integration testing                          | [Captured pieces](src/test/java/ui/CapturedPiecesIntegrationTest.java), [new game and rematch](src/test/java/ui/NewGameSessionTest.java)                                                                                                                                                                                                                                                                                         |
+| Internationalization                         | [Language resources](src/main/resources/i18n/), [locale extension and BVA](docs/bva/I18n.md#adding-another-language-resource-only), [translation tests](src/test/java/domain/locale/LocalizationMaintenanceTest.java)                                                                                                                                                                                                            |
+| Planning and progress                        | [Weekly reports](docs/weekly-reports.md), [issues](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues), [final quality audit #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111)                                                                                                                               |
+| TDD/BDD, CI and peer review                  | [Development process and evidence](docs/development-process.md), [commits](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/commits/main/), [pull requests](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pulls), [CI workflows](.github/workflows/)                                                                            |
 
 ### Integration testing
 
 Two main features have dedicated integration suites using real application components on the Swing event-dispatch thread:
 
-| Feature | Test suite | Coverage |
-|---|---|---|
+| Feature                  | Test suite                                                                           | Coverage                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Captured-piece rendering | [CapturedPiecesIntegrationTest](src/test/java/ui/CapturedPiecesIntegrationTest.java) | 8 scenarios across board, game state, controller and player/statistics panels, including normal captures, en passant, promotion and terminal results. |
-| New game and rematch | [NewGameSessionTest](src/test/java/ui/NewGameSessionTest.java) | 36 invocations covering session initialization, reset, replay actions, timers, listeners and GUI state. |
+| New game and rematch     | [NewGameSessionTest](src/test/java/ui/NewGameSessionTest.java)                       | 36 invocations covering session initialization, reset, replay actions, timers, listeners and GUI state.                                               |
 
 ### Internationalization
 

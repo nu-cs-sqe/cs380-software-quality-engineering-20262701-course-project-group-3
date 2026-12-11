@@ -15,16 +15,16 @@ PIT includes `domain.*` and `ui.*` production classes and tests. The configured 
 
 The source lines and bytecode indexes below identify the actual survivors in `build/reports/pitest/mutations.xml` for the baseline. The analysis is conditional on the supported application contract stated below.
 
-| Class and method | Line / bytecode index | Mutation | Equivalence argument |
-|---|---|---|---|
-| `domain.Board.attackedByKing` | 284 / 35 | `row + direction[0]` → `row - direction[0]` | Reflection across the row axis permutes the eight adjacent offsets; the candidate-square set is unchanged. |
-| `domain.Board.attackedByKing` | 285 / 43 | `col + direction[1]` → `col - direction[1]` | Reflection across the column axis permutes the same set. |
-| `domain.Board.attackedByKnight` | 262 / 35 | `row + offset[0]` → `row - offset[0]` | The eight knight offsets are closed under row reflection. |
-| `domain.Board.attackedByKnight` | 263 / 43 | `col + offset[1]` → `col - offset[1]` | The eight knight offsets are closed under column reflection. |
-| `domain.Board.attackedByPawn` | 241 / 59 | `col + colOffset` → `col - colOffset` | The offsets {-1, +1} are exchanged, with the same pawn row and candidate squares. |
-| `domain.piece.Pawn.getForwardDestinations` | 57 / 50 | `2 * direction` → `2 / direction` | The private helper receives only -1 or +1, so both integer expressions return -2 or +2 respectively. |
-| `ui.ScalingPanel.applyScale` | 104 / 29 | `< 0.01` → `<= 0.01` | Equality to the binary64 threshold is unreachable for production scales; see numerical argument below. |
-| `ui.ScalingPanel.getScale` | 129 / 7 | `lastScale > 0` → `lastScale >= 0` | The initial value is -1; all subsequently stored production scales are at least 0.5. Zero cannot occur. |
+| Class and method                           | Line / bytecode index | Mutation                                    | Equivalence argument                                                                                       |
+| ------------------------------------------ | --------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `domain.Board.attackedByKing`              | 284 / 35              | `row + direction[0]` → `row - direction[0]` | Reflection across the row axis permutes the eight adjacent offsets; the candidate-square set is unchanged. |
+| `domain.Board.attackedByKing`              | 285 / 43              | `col + direction[1]` → `col - direction[1]` | Reflection across the column axis permutes the same set.                                                   |
+| `domain.Board.attackedByKnight`            | 262 / 35              | `row + offset[0]` → `row - offset[0]`       | The eight knight offsets are closed under row reflection.                                                  |
+| `domain.Board.attackedByKnight`            | 263 / 43              | `col + offset[1]` → `col - offset[1]`       | The eight knight offsets are closed under column reflection.                                               |
+| `domain.Board.attackedByPawn`              | 241 / 59              | `col + colOffset` → `col - colOffset`       | The offsets {-1, +1} are exchanged, with the same pawn row and candidate squares.                          |
+| `domain.piece.Pawn.getForwardDestinations` | 57 / 50               | `2 * direction` → `2 / direction`           | The private helper receives only -1 or +1, so both integer expressions return -2 or +2 respectively.       |
+| `ui.ScalingPanel.applyScale`               | 104 / 29              | `< 0.01` → `<= 0.01`                        | Equality to the binary64 threshold is unreachable for production scales; see numerical argument below.     |
+| `ui.ScalingPanel.getScale`                 | 129 / 7               | `lastScale > 0` → `lastScale >= 0`          | The initial value is -1; all subsequently stored production scales are at least 0.5. Zero cannot occur.    |
 
 ### Board symmetry
 

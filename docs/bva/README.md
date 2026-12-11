@@ -24,14 +24,14 @@ Here are 2 formats as references. You can use any of them or a revised version o
 ### Method under test: `abc()`
 
 |             | State of the System | Expected output | Implemented?              |
-|-------------|---------------------|-----------------|---------------------------|
+| ----------- | ------------------- | --------------- | ------------------------- |
 | Test Case 1 |                     |                 | :x: or :white_check_mark: |
 | Test Case 2 |                     |                 | :x: or :white_check_mark: |
 
 ### Method under test: `efg()`
 
 |             | State of the System | Expected output | Implemented?               |
-|-------------|---------------------|-----------------|----------------------------|
+| ----------- | ------------------- | --------------- | -------------------------- |
 | Test Case 3 |                     |                 | :x: or :white_check_mark:  |
 | Test Case 4 |                     |                 | implemented in Test Case 1 |
 
@@ -61,9 +61,9 @@ Here are 2 formats as references. You can use any of them or a revised version o
 
 Use Format 1 for new and updated cases, with the following consistent headings:
 
-| Test case | System under test | Expected output | Implemented? |
-|---|---|---|---|
-| TC01: Descriptive case | Preconditions, input and boundary/equivalence partition | Exact observable outcome | :x: |
+| Test case              | System under test                                       | Expected output          | Implemented? |
+| ---------------------- | ------------------------------------------------------- | ------------------------ | ------------ |
+| TC01: Descriptive case | Preconditions, input and boundary/equivalence partition | Exact observable outcome | :x:          |
 
 Use one method heading per table (or explicitly list the related methods). Case IDs must be unique within the document. Historical method-local numbers can be retained with a method or section suffix to preserve links to existing test names (for example, `TC01-setPiece`). The complete reference is the class/document name and case ID.
 
