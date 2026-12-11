@@ -1,8 +1,8 @@
 # Mutation testing: surviving mutant analysis
 
-Baseline: `e20e629b11d8a7ffa9a0c2ce2cd5fd2fe454f902` (reports supplied after Groups 2–3 Batches 2–4).
+Baseline: `1e3c374bb1ada4b4303917359a78fde0e0d84561` (reports supplied after Group 4 Clean Code refactoring).
 
-- JUnit: 1,243 tests passed; no failures, errors or skips.
+- JUnit: 1,244 tests passed; no failures, errors or skips.
 - Required JaCoCo cyclomatic complexity: 667 covered, 0 missed (100%).
 - PIT: 863 generated, 855 killed, 8 survived, 0 not covered. Raw mutation score: 99.07%.
 - Checkstyle and SpotBugs: zero reported violations in both production and test reports.
@@ -17,14 +17,14 @@ The source lines and bytecode indexes below identify the actual survivors in `bu
 
 | Class and method | Line / bytecode index | Mutation | Equivalence argument |
 |---|---|---|---|
-| `domain.Board.attackedByKing` | 286 / 35 | `row + direction[0]` → `row - direction[0]` | Reflection across the row axis permutes the eight adjacent offsets; the candidate-square set is unchanged. |
-| `domain.Board.attackedByKing` | 287 / 43 | `col + direction[1]` → `col - direction[1]` | Reflection across the column axis permutes the same set. |
-| `domain.Board.attackedByKnight` | 264 / 35 | `row + offset[0]` → `row - offset[0]` | The eight knight offsets are closed under row reflection. |
-| `domain.Board.attackedByKnight` | 265 / 43 | `col + offset[1]` → `col - offset[1]` | The eight knight offsets are closed under column reflection. |
-| `domain.Board.attackedByPawn` | 243 / 59 | `col + colOffset` → `col - colOffset` | The offsets {-1, +1} are exchanged, with the same pawn row and candidate squares. |
+| `domain.Board.attackedByKing` | 284 / 35 | `row + direction[0]` → `row - direction[0]` | Reflection across the row axis permutes the eight adjacent offsets; the candidate-square set is unchanged. |
+| `domain.Board.attackedByKing` | 285 / 43 | `col + direction[1]` → `col - direction[1]` | Reflection across the column axis permutes the same set. |
+| `domain.Board.attackedByKnight` | 262 / 35 | `row + offset[0]` → `row - offset[0]` | The eight knight offsets are closed under row reflection. |
+| `domain.Board.attackedByKnight` | 263 / 43 | `col + offset[1]` → `col - offset[1]` | The eight knight offsets are closed under column reflection. |
+| `domain.Board.attackedByPawn` | 241 / 59 | `col + colOffset` → `col - colOffset` | The offsets {-1, +1} are exchanged, with the same pawn row and candidate squares. |
 | `domain.piece.Pawn.getForwardDestinations` | 57 / 50 | `2 * direction` → `2 / direction` | The private helper receives only -1 or +1, so both integer expressions return -2 or +2 respectively. |
-| `ui.ScalingPanel.applyScale` | 109 / 29 | `< 0.01` → `<= 0.01` | Equality to the binary64 threshold is unreachable for production scales; see numerical argument below. |
-| `ui.ScalingPanel.getScale` | 135 / 7 | `lastScale > 0` → `lastScale >= 0` | The initial value is -1; all subsequently stored production scales are at least 0.5. Zero cannot occur. |
+| `ui.ScalingPanel.applyScale` | 104 / 29 | `< 0.01` → `<= 0.01` | Equality to the binary64 threshold is unreachable for production scales; see numerical argument below. |
+| `ui.ScalingPanel.getScale` | 129 / 7 | `lastScale > 0` → `lastScale >= 0` | The initial value is -1; all subsequently stored production scales are at least 0.5. Zero cannot occur. |
 
 ### Board symmetry
 
