@@ -20,3 +20,10 @@
 - **TC6: Top right out of bounds w/ integer max** ( :white_check_mark: )
     - **State of the system**: Call `Location()` constructor with `x = Int.MAX_VALUE`, `y = Int.MAX_VALUE`
     - **Expected output**: `IllegalArgumentException` is thrown
+
+## Method: `equals()`
+
+| Test case                   | System under test                                                                  | Expected output      | Implemented? |
+|-----------------------------|------------------------------------------------------------------------------------|----------------------|--------------|
+| TC1: Null equality          | Call `equals()` on a `Location` with null                                            | Returns false        | ✅           |
+| TC2: Different class        | Call `equals()` on a `Location` with a String                                        | Returns false        | ✅           |
