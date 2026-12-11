@@ -45,6 +45,19 @@ public class MoveTest {
         assertEquals(MoveType.EN_PASSANT, move.getMoveType());
     }
 
+
+    @Test
+    void getMoveType_EnPassantMove_WithPromotion() {
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 5);
+        Piece whitePawn = new Pawn(PieceColor.WHITE);
+        Piece blackPawn = new Pawn(PieceColor.BLACK);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Move(from, to, whitePawn, blackPawn, PieceType.QUEEN, MoveType.EN_PASSANT);
+        });
+    }
+
     @Test
     void capturedPiece_NoCapture_ReturnsEmptyOptional() {
         Location from = new Location(6, 4);

@@ -14,11 +14,12 @@ execution is covered in Board.md; castling and en passant execution remain separ
 
 ### Method under test: `Move(...)` and `getMoveType()`
 
-|                       | System under test                                                 | Expected output               | Implemented?       |
-|-----------------------|-------------------------------------------------------------------|-------------------------------|--------------------|
-| TC02: Normal move     | Construct a move with `MoveType.NORMAL`; call `getMoveType()`     | Returns `MoveType.NORMAL`     | :white_check_mark: |
-| TC03: Castling move   | Construct a move with `MoveType.CASTLE`; call `getMoveType()`     | Returns `MoveType.CASTLE`     | :white_check_mark: |
-| TC04: En passant move | Construct a move with `MoveType.EN_PASSANT`; call `getMoveType()` | Returns `MoveType.EN_PASSANT` | :white_check_mark: |
+|                                 | System under test                                                                          | Expected output                   | Implemented?       |
+|---------------------------------|--------------------------------------------------------------------------------------------|-----------------------------------|--------------------|
+| TC02: Normal move               | Construct a move with `MoveType.NORMAL`; call `getMoveType()`                              | Returns `MoveType.NORMAL`         | :white_check_mark: |
+| TC03: Castling move             | Construct a move with `MoveType.CASTLE`; call `getMoveType()`                              | Returns `MoveType.CASTLE`         | :white_check_mark: |
+| TC04: En passant move           | Construct a move with `MoveType.EN_PASSANT`; call `getMoveType()`                          | Returns `MoveType.EN_PASSANT`     | :white_check_mark: |
+| TC05: En passant with promotion | Construct a move with `MoveType.EN_PASSANT`; include promotion piece; call `getMoveType()` | Throws `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `getCapturedPiece()`
 
