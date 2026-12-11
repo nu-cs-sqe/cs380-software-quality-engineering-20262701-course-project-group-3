@@ -51,6 +51,39 @@ Our implementation includes things such as:
 - Board and panel scaling when the window is resized. 
 - English and French localization.
 
+## ⦿ Setup Instructions
+Use the included Gradle Wrapper to build the application:
+
+### Build
+**macOS / Linux**:
+
+> ./gradlew build
+
+**Windows**:
+
+> gradlew.bat build
+
+### Run Application
+To launch the chess application in a graphical window, use the following:
+
+**macOS / Linux**:
+
+> ./gradlew run
+
+**Windows**:
+
+> gradlew.bat run
+
+### Running Tests
+
+**macOS / Linux**:
+
+> ./gradlew test
+
+**Windows**:
+
+> gradlew.bat test
+
 ## ⦿ Testing
 
 ### Code Coverage
