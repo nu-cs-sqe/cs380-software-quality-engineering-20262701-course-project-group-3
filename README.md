@@ -6,12 +6,12 @@
 
 ![SpotBugs](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/actions/workflows/spotbugs.yml/badge.svg?branch=main)
 
-## Contributors
+## ⦿ Contributors
 - Larry Ling
 - Raymond Gu
 - Sebastian Pacheco
 
-## Dependencies
+## ⦿ Dependencies
 - JDK 11
 - JUnit 5.10
 - Gradle 8.10
@@ -21,7 +21,38 @@
 - Checkstyle 10.21.0
 - SpotBugs Gradle Plugin 6.5.13 (SpotBugs 4.10.5)
 
-## Exceptions
+## ⦿ Project Features
+
+This project has an interactive chessboard with selectable pieces and highlighted legal moves. It supports standard chess
+piece movement including pawn promotion, castling, en passant, etc.
+
+### Game Management
+Our implementation includes things such as:
+
+- Automatic detection of checkmate and stalemate.
+- Automatic detection of draws due to insufficient mating material.
+- Resignation with winner determination.
+- Timeout handling, including insufficient mating material adjudication.
+- Game status and winner announcements.
+
+### Player Information
+Our implementation includes things such as:
+
+- Display of player names and active player.
+- Individual clocks for timed games.
+- Captured-piece tracking for both players.
+- Move history displayed in algebraic notation.
+
+### User Interface
+Our implementation includes things such as:
+
+- Graphical interface built with Java Swing. 
+- Board, player information, clocks, and move history displayed in a unified window. 
+- Board and panel scaling when the window is resized. 
+- English and French localization.
+
+## ⦿ Testing
+
 ### Code Coverage
 JaCoCo is configured to automatically generate a code coverage report when running:
 ```bash
