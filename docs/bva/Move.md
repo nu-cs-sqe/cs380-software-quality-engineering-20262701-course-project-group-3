@@ -180,3 +180,12 @@ Regression suite: `MoveNotationBoundaryTest`. This tests the value object only; 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC01-castleNotationBoundary: Equal source/destination file | Synthetic CASTLE metadata with equal files; not a legal board move | Existing notation fallback is O-O-O; Board still rejects illegal geometry | :white_check_mark: |
+
+### Method under test: `requiresPromotion(Piece, Location)` (via constructor validation)
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-promotion-required-white: White final rank | White pawn reaches row 0 without promotion | Constructor rejects missing promotion | :white_check_mark: — `MoveTest.constructor_WhiteFinalRankWithoutPromotion_ThrowsIllegalArgumentException` |
+| TC-promotion-required-black: Black final rank | Black pawn reaches row 7 without promotion | Constructor rejects missing promotion | :white_check_mark: — `MoveTest.constructor_BlackFinalRankWithoutPromotion_ThrowsIllegalArgumentException` |
+| TC-promotion-not-required: Adjacent rank | Pawn moves to adjacent non-promotion rank without promotion | Construction succeeds | :white_check_mark: — `MoveTest.constructor_AdjacentRanksWithoutPromotion_AcceptsMove` |
+| TC-promotion-non-pawn: Non-pawn final rank | Non-pawn reaches final rank without promotion | Construction succeeds | :white_check_mark: — `MoveTest.constructor_NonPawnReachesFinalRank_AcceptsMove` |

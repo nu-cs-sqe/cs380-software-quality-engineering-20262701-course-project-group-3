@@ -22,3 +22,9 @@
 | TC12: Multiple enemy pieces block movement | Place enemy pieces along multiple diagonal paths | All enemy-occupied squares are included as possible captures, but squares beyond them are excluded | :white_check_mark: |
 | TC13: Bishop has no available destinations | Place friendly pieces on all four adjacent diagonal squares surrounding the bishop | Returns an empty list because every movement direction is blocked immediately | :white_check_mark: |
 | TC14: Bishop can capture in all four directions | Place an enemy piece on each of the four adjacent diagonal squares surrounding the bishop | Returns exactly four destinations, one capture in each diagonal direction | :white_check_mark: |
+
+### Method under test: `makeCopy()` (via board copying)
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-copy: Starting-board piece | Copy a standard board containing both colors of Bishop | Corresponding copied board squares contain equal pieces | :white_check_mark: — `BoardTest.copy_StandardBoard` |

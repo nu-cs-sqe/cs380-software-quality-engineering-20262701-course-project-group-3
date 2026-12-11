@@ -24,3 +24,9 @@
 | TC14: Multiple enemy pieces block movement | Place enemy pieces along multiple horizontal and vertical paths | All enemy-occupied squares are included as possible captures, but squares beyond those pieces are excluded | :white_check_mark: |
 | TC15: Rook has no available destinations | Place friendly pieces on all four adjacent squares surrounding the rook | Returns an empty list because all four movement directions are blocked immediately | :white_check_mark: |
 | TC16: Rook can capture in all four directions | Place an enemy piece on each of the four adjacent squares surrounding the rook | Returns exactly four destinations, one capture in each direction | :white_check_mark: |
+
+### Method under test: `makeCopy()` (via board copying)
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-copy: Starting-board piece | Copy a standard board containing both colors of Rook | Corresponding copied board squares contain equal pieces | :white_check_mark: — `BoardTest.copy_StandardBoard` |

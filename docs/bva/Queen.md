@@ -24,3 +24,9 @@
 | TC14: Multiple enemy pieces block movement | Place enemy pieces along multiple horizontal, vertical, and diagonal paths | All enemy-occupied squares are included as possible captures, but squares beyond them are excluded | :white_check_mark: |
 | TC15: Queen has no available destinations | Place friendly pieces on all eight adjacent squares surrounding the queen | Returns an empty list because every movement direction is blocked immediately | :white_check_mark: |
 | TC16: Queen can capture in all eight directions | Place an enemy piece on each of the eight adjacent squares surrounding the queen | Returns exactly eight destinations, one capture in each direction | :white_check_mark: |
+
+### Method under test: `makeCopy()` (via board copying)
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-copy: Starting-board piece | Copy a standard board containing both colors of Queen | Corresponding copied board squares contain equal pieces | :white_check_mark: — `BoardTest.copy_StandardBoard` |

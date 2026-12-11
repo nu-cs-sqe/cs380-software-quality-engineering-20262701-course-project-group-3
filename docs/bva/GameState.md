@@ -615,3 +615,17 @@ Regression suite: `GameStateQualityTest`. Uses a deterministic injected time sou
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC01-statusInProgress: Live clock | Set IN_PROGRESS while a timed game is running | White clock continues to count down; no pause | :white_check_mark: |
+
+### Method under test: `getMoveHistory()`, `getStatus()`, `getCapturedPieceCount(PieceColor, PieceType)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-query-history: Fresh game | Construct new GameState | History is empty | :white_check_mark: — `GameStateTest.getMoveHistory_NewGame_ReturnsEmptyList` |
+| TC-query-status: Fresh game | Construct new GameState | Status is IN_PROGRESS | :white_check_mark: — `GameStateTest.getStatus_NewGame_ReturnsIN_PROGRESS` |
+| TC-query-capture-count: Fresh game | Query each piece type for both colors | All counts are zero | :white_check_mark: — `GameStateTest.getCapturedPieceCount_NewGame_ReturnsZeroForBothPlayers` |
+
+### Method under test: `isGameOver()`, `getResignedColor()`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-query-terminal: Agreed draw | Complete draw agreement | Game is over; resigned color empty | :white_check_mark: — `DrawAgreementTest.agreeDraw_LiveNonRunningClock_EndsWithoutSampling` |

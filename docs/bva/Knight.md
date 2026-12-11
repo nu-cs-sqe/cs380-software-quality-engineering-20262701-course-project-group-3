@@ -34,3 +34,9 @@ Regression suite: `MovementOrderTest`. This preserves deterministic destination 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
 | TC01-destinationOrder: Interior square | Both colors on (3,3), otherwise empty board | All eight destinations returned in existing row-major order | :white_check_mark: |
+
+### Method under test: `makeCopy()` (via board copying)
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-copy: Starting-board piece | Copy a standard board containing both colors of Knight | Corresponding copied board squares contain equal pieces | :white_check_mark: — `BoardTest.copy_StandardBoard` |

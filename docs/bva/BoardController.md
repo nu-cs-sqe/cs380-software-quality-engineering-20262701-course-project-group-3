@@ -164,3 +164,10 @@ Regression suite: `ControllerQualityTest`. The retirement check inspects the pri
 |---|---|---|---|
 | TC01-staleSelection: Selected piece removed | Select a pawn, remove it from Board, then click former legal destination | No move, no turn change, no history entry | :white_check_mark: |
 | TC01-deactivateListeners: Retire controller | Register a real listener, then deactivate | Controller drops its listener references and ignores later clicks | :white_check_mark: |
+
+### Method under test: `getSelectedLocation()`, `getLegalDestinations()`, `getWinner()`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC-query-selection: Repeated source | Select movable piece then click same source | Selection and destinations empty | :white_check_mark: — `BoardControllerTest.handleSquareClick_RepeatedSource_DeselectsWithoutMoving` |
+| TC-query-timeout-winner: Expired clock after capture | Time expires with opponent able to mate | Winner is White; selection and destinations empty | :white_check_mark: — `BoardControllerTest.checkTimeout_AfterCapture_ClearsSelectionAndNotifiesOnce` |

@@ -1,8 +1,8 @@
-# BVA Analysis for PlayerStates
+# BVA Analysis for PlayerState
 
 **Author**: Raymond Gu
 
-**Scope:** The `PlayerStates` class currently stores player states that cannot be derived from only looking at the
+**Scope:** The `PlayerState` class currently stores player states that cannot be derived from only looking at the
 board. Future features may extend this class and track additional features.
 
 ### Constructor: `PlayerState()`
