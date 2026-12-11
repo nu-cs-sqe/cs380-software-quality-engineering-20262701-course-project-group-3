@@ -36,16 +36,34 @@ jobs:
         with:
           gradle-version: 8.10
 
-      - name: Generate badge JSON
-        run: ./gradlew complexityBadge -x pitest
+      - name: Generate quality reports
+        run: ./gradlew complexityBadge pitest
 
-      - name: Render badge SVG
+      - name: Generate mutation badge JSON
+        run: python3 scripts/mutation_badge.py build/reports/pitest/mutations.xml build/badges/mutation.json
+
+      - name: Render badge SVGs
         run: |
-          curl -fsSL -G "https://img.shields.io/static/v1" \
-            --data-urlencode "label=$(jq -r .label build/badges/complexity.json)" \
-            --data-urlencode "message=$(jq -r .message build/badges/complexity.json)" \
-            --data-urlencode "color=$(jq -r .color build/badges/complexity.json)" \
-            -o build/badges/complexity.svg
+          set -euo pipefail
+          for badge in complexity mutation; do
+            json="build/badges/${badge}.json"
+            curl -fsSL -G "https://img.shields.io/static/v1" \
+              --data-urlencode "label=$(jq -r .label "$json")" \
+              --data-urlencode "message=$(jq -r .message "$json")" \
+              --data-urlencode "color=$(jq -r .color "$json")" \
+              -o "build/badges/${badge}.svg"
+          done
+
+      - name: Archive quality reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports-${{ github.sha }}
+          path: |
+            build/reports/jacoco/test/
+            build/reports/pitest/
+            build/test-results/test/
+            build/badges/
+          if-no-files-found: error
 
       - name: Publish badge to the 'badges' branch
         uses: peaceiris/actions-gh-pages@v4
@@ -53,4 +71,4 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: badges
           publish_dir: build/badges
-          commit_message: "Update complexity badge"
+          commit_message: "Update quality badges"
