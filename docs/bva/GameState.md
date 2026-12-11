@@ -43,6 +43,13 @@ the corresponding public functionality becomes available.
 | TC05: Original board remains unchanged       | Capture a snapshot of the board, call `filterLegal()`, and compare the board afterward              | The original board's piece positions remain unchanged                                   | ✅            |
 | TC06: Candidate list remains unchanged       | Capture a copy of the candidate list, call `filterLegal()`, and compare the original list afterward | The original candidate list remains unchanged, and the returned list is a separate list | ✅            |
 
+### Method under test: `setStatus()`
+
+| Test case                   | System under test                                                    | Expected output                                  | Implemented?       |
+|-----------------------------|----------------------------------------------------------------------|--------------------------------------------------|--------------------|
+| TC1: In-progress status     | Running clock; call `setStatus(IN_PROGRESS)`, then advance time      | Game is not over; clock keeps counting down      | :x:                |
+| TC2: Terminal status        | Running clock; call `setStatus()` with TIMEOUT, CHECKMATE, STALEMATE or COMPLETE, then advance time | Game is over; clock is paused | :white_check_mark: |
+
 ### Method under test: `createMove()`
 
 |                                    | System under test                                           | Expected output                                                                                     | Implemented?       |
