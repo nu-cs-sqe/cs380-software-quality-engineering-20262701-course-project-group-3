@@ -205,3 +205,12 @@ mate. Do not terminate an in-progress game automatically (Task 20).
 | TC44: Bishop with pawn or knight | Candidate bishop; any pawn or knight on either side, excluding candidate major/pawn shortcut when isolating bishop branch | false | :white_check_mark: |
 | TC45: Major or pawn | Candidate owns rook, queen or pawn; parameterize each and both colors | false | :white_check_mark: |
 | TC46: Mixed minor pieces | Candidate bishop and knight versus K | false | :white_check_mark: |
+
+### Method under test: `isSquareAttacked(Location, PieceColor)`
+
+Boundary regression suite: `BoardAttackBoundaryTest`. Each case has exactly one attacking piece.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-attackBoundary: Row zero | Bishop, king, knight, queen, or Black pawn attacks from row 0 | Attack detected; removing attacker clears the attack | :white_check_mark: |
+| TC02-attackBoundary: Column zero | Bishop, king, knight, queen, or White pawn attacks from column 0 | Attack detected; removing attacker clears the attack | :white_check_mark: |

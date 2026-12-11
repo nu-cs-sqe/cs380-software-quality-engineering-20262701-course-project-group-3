@@ -26,3 +26,11 @@ pieces, and the method should not mutate the board.
 | TC13: All destinations occupied by friendly pieces | Place friendly pieces on all valid destinations | Returns an empty list | :white_check_mark: |
 | TC14: All destinations occupied by enemy pieces | Place enemy pieces on all valid destinations | Returns all eight valid destinations when the knight is in the center | :white_check_mark: |
 | TC15: Board remains unchanged | Capture a board snapshot, call the method, and compare the board afterward | The board's piece positions remain unchanged | :white_check_mark: |
+
+### Method under test: `getPseudoLegalDestinations(Board, Location)`
+
+Regression suite: `MovementOrderTest`. This preserves deterministic destination ordering as well as membership.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-destinationOrder: Interior square | Both colors on (3,3), otherwise empty board | All eight destinations returned in existing row-major order | :white_check_mark: |

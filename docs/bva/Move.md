@@ -172,3 +172,11 @@ metadata and geometry on application.
 | TC54: Equality field partitions | Same instance, distinct equal move, null, unrelated type and one changed field at a time: from, to, mover, capture, promotion, move type, rook metadata and capture location | Only identical fields compare equal; symmetric results | :white_check_mark: |
 | TC55: King notation | White king e1-f1 in normal move | `Ke1-f1` | :white_check_mark: |
 | TC56: En passant with final-rank promotion | White pawn moves to row 0 with valid choice and captured pawn, move type EN_PASSANT | Reject combination specifically as en passant with promotion | :white_check_mark: |
+
+### Method under test: `toAlgebraicNotation()`
+
+Regression suite: `MoveNotationBoundaryTest`. This tests the value object only; the game never permits this castle.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-castleNotationBoundary: Equal source/destination file | Synthetic CASTLE metadata with equal files; not a legal board move | Existing notation fallback is O-O-O; Board still rejects illegal geometry | :white_check_mark: |
