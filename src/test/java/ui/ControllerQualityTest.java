@@ -36,14 +36,14 @@ class ControllerQualityTest {
         BoardController controller = new BoardController(new Board(true), state);
         GameStateListener listener = new GameStateListener() { };
         controller.addListener(listener);
-        Field field = BoardController.class.getDeclaredField("listeners");
-        field.setAccessible(true);
-        assertEquals(List.of(listener), field.get(controller));
+        Field listenersField = BoardController.class.getDeclaredField("listeners");
+        listenersField.setAccessible(true);
+        assertEquals(List.of(listener), listenersField.get(controller));
 
         controller.deactivate();
         controller.handleSquareClick(new Location(6, 0));
 
-        assertEquals(List.of(), field.get(controller));
+        assertEquals(List.of(), listenersField.get(controller));
         assertTrue(controller.getSelectedLocation().isEmpty());
     }
 
