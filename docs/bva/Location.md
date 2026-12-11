@@ -15,5 +15,5 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC07: Independent coordinate boundaries | Rows and columns independently at -1, 0, 7 and 8, other coordinate valid | Valid corners/edges retained; out-of-range coordinates throw | :x: |
-| TC08: Value equality | Same object, distinct equal coordinates, different row, different column, null and unrelated type | Equality is reflexive and symmetric; unequal values rejected; equal hash codes and correct string | :x: |
+| TC07: Independent coordinate boundaries | Rows and columns independently at -1, 0, 7 and 8, other coordinate valid | Valid corners/edges retained; out-of-range coordinates throw | :white_check_mark: |
+| TC08: Value equality | Same object, distinct equal coordinates, different row, different column, null and unrelated type | Equality is reflexive and symmetric; unequal values rejected; equal hash codes and correct string | :white_check_mark: |
