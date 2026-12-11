@@ -226,8 +226,9 @@ public class BoardController {
         return Optional.ofNullable(selectedLocation);
     }
 
+    /** Returns an immutable snapshot of the current legal destinations. */
     public List<Location> getLegalDestinations() {
-        return legalDestinations;
+        return List.copyOf(legalDestinations);
     }
 
     public Piece[][] getBoardSnapshot() {

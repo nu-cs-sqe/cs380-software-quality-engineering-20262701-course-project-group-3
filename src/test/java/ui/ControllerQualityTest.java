@@ -57,4 +57,23 @@ class ControllerQualityTest {
 
         assertEquals(Status.RESIGNATION, state.getStatus());
     }
+
+    @Test
+    void getLegalDestinations_SelectionChanges_ReturnsImmutableSnapshot() {
+        GameState state = new GameState("Alice", "Bob");
+        BoardController controller = new BoardController(new Board(true), state);
+        Location source = new Location(6, 0);
+        List<Location> initial = controller.getLegalDestinations();
+        controller.handleSquareClick(source);
+        List<Location> destinations = controller.getLegalDestinations();
+        List<Location> expected = List.of(new Location(5, 0), new Location(4, 0));
+
+        assertThrows(UnsupportedOperationException.class, destinations::clear);
+
+        assertTrue(initial.isEmpty());
+        assertEquals(expected, controller.getLegalDestinations());
+        controller.handleSquareClick(source);
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(expected, destinations);
+    }
 }

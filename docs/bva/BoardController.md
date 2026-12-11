@@ -176,4 +176,4 @@ Regression suite: `ControllerQualityTest`. The retirement check inspects the pri
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC42: Destination snapshot | Empty selection; select a pawn; attempt to clear returned list; deselect | Empty initial snapshot; selected snapshot contains both destinations; modification rejected; internal state unchanged; prior snapshot remains stable after deselection | :x: |
+| TC42: Destination snapshot | Empty selection; select a pawn; attempt to clear returned list; deselect | Empty initial snapshot; selected snapshot contains both destinations; modification rejected; internal state unchanged; prior snapshot remains stable after deselection | :white_check_mark: |
