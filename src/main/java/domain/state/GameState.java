@@ -19,6 +19,9 @@ import java.util.Objects;
 import java.util.EnumSet;
 
 public class GameState {
+    private static final int FIFTY_MOVE_HALFMOVES = 100;
+    private static final int SEVENTY_FIVE_MOVE_HALFMOVES = 150;
+
     private final String whitePlayerName;
     private final String blackPlayerName;
     private PieceColor activeColor = PieceColor.WHITE;
@@ -145,11 +148,11 @@ public class GameState {
     }
 
     private PieceColor opposingColor() {
-        return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        return oppositeColor(activeColor);
     }
 
     public boolean canClaimFiftyMoveDraw() {
-        return !isGameOver() && halfmoveClock >= 100;
+        return !isGameOver() && halfmoveClock >= FIFTY_MOVE_HALFMOVES;
     }
 
     /** Claims a draw only after a non-expired checkpoint and 100 completed halfmoves. */
@@ -443,7 +446,7 @@ public class GameState {
         } else if (board.hasInsufficientMatingMaterial(PieceColor.WHITE)
                 && board.hasInsufficientMatingMaterial(PieceColor.BLACK)) {
             status = Status.INSUFFICIENT_MATERIAL;
-        } else if (halfmoveClock >= 150) {
+        } else if (halfmoveClock >= SEVENTY_FIVE_MOVE_HALFMOVES) {
             status = Status.SEVENTY_FIVE_MOVE_DRAW;
         } else {
             status = Status.IN_PROGRESS;
@@ -501,6 +504,21 @@ public class GameState {
 
         moveHistory.add(move);
 
+        recordCapture(move);
+
+        updateCastlingRights(move);
+        updateCountersAndEnPassant(move);
+
+        activeColor = oppositeColor(activeColor);
+
+        updatePositionStatus(board);
+
+        clock.finishMove(isGameOver());
+
+        return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    private void recordCapture(Move move) {
         if (move.getCapturedPiece().isPresent()) {
             PieceType capturedPieceType = move.getCapturedPiece().get().getType();
 
@@ -508,22 +526,8 @@ public class GameState {
                     ? piecesCapturedByWhitePlayer
                     : piecesCapturedByBlackPlayer;
 
-            // Increment captured count for captured piece type
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
-
-        updateCastlingRights(move);
-        updateCountersAndEnPassant(move);
-
-        activeColor = activeColor == PieceColor.WHITE
-                ? PieceColor.BLACK
-                : PieceColor.WHITE;
-
-        updatePositionStatus(board);
-
-        clock.finishMove(isGameOver());
-
-        return new MoveResult(MoveResult.Status.SUCCESS, move);
     }
 
     private void updateCastlingRights(Move move) {
