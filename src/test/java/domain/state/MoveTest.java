@@ -45,7 +45,6 @@ public class MoveTest {
         assertEquals(MoveType.EN_PASSANT, move.getMoveType());
     }
 
-
     @Test
     void getMoveType_EnPassantMove_WithPromotion() {
         Location from = new Location(3, 4);
