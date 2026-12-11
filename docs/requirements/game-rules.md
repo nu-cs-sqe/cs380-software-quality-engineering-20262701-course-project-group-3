@@ -70,5 +70,5 @@ This document describes the supported local two-player chess game. The primary u
 
 - Local two-player play only; no network play, computer opponent, saved games, or tournament administration.
 - No threefold/fivefold repetition, draw claims based on an intended but not yet played move, exhaustive dead-position or legal mate-reachability analysis, or persistent draw offers across turns. Material-based adjudication is the supported approximation for timeout, resignation and insufficient-material results.
-- English and French are selected before setup; live language switching is not supported. Localization extensibility and complete translation coverage are verified separately in the maintenance audit.
+- English and French are selected before setup; live language switching is not supported. The language list is resource-configured; see [locale extension and translation tests](../bva/I18n.md#adding-another-language-resource-only).
 - Move history uses the application's coordinate-based algebraic-style notation, not full standard algebraic notation or PGN export.

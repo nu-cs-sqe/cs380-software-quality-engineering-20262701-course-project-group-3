@@ -1,9 +1,9 @@
 # Mutation testing: surviving mutant analysis
 
-Baseline: `1e3c374bb1ada4b4303917359a78fde0e0d84561` (reports supplied after Group 4 Clean Code refactoring).
+Baseline: `9739d6b156c0f1b0287409d7f792aa91abb559a4` (local reports after PR #114 merged into main).
 
 - JUnit: 1,244 tests passed; no failures, errors or skips.
-- Required JaCoCo cyclomatic complexity: 667 covered, 0 missed (100%).
+- Required JaCoCo cyclomatic complexity (including the documented UI-widget exclusion): 667 covered, 0 missed (100%).
 - PIT: 863 generated, 855 killed, 8 survived, 0 not covered. Raw mutation score: 99.07%.
 - Checkstyle and SpotBugs: zero reported violations in both production and test reports.
 

@@ -1,6 +1,6 @@
 # Week 3 (10/12/2026-10/18/2026)
 **Planning and Progress Tracking**:
-No completed weekly progress entries were recorded for this week.
+No completed weekly progress entries were recorded for this week. Retrospective repository evidence: the initial commit was October 16 and the Gradle CI workflow was added October 18 ([CI setup commit](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/commit/45400825483b51ecd47179c45c1c0e92a832b038)). This is a historical reconstruction, not a contemporaneous weekly report.
 
 # Week 4 (10/19/2026-10/25/2026)
 **Planning and Progress Tracking**:
@@ -76,3 +76,6 @@ No completed weekly progress entries were recorded for this week.
 10. [done] Sebastian: Perform final gameplay maintenance, including requirements reconciliation, selection and resignation regression fixes, BVA updates, and updated game rules and system design ([Issue #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111)).
 11. [done] Team: Verify the branch protection configuration for `main`, including mandatory pull requests, peer approval, required Gradle checks, and prevention of bypasses ([Issue #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111)).
 12. [in progress] Team: Complete the remaining final quality audit, including cyclomatic coverage, mutation testing, BVA and Clean Code review, integration testing, internationalization verification, CI and project management, and final documentation. Remaining work and final verification are tracked in [Issue #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111).
+13. [done] Team: Merge final testing, coverage, mutation analysis, Clean Code and localization improvements ([PR #114](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/114)). Post-merge local reports recorded 1,244 passing tests, 0 missed complexity out of 667, 855 of 863 mutants killed, and zero reported Checkstyle and SpotBugs findings. See [mutation analysis](mutation-testing.md).
+14. [done] Team: Review exported issue, PR and recent CI history; preserve process evidence in [development-process.md](development-process.md). The three feature user stories are closed and all 53 merged PRs in the export have an approval.
+15. [in progress] Team: Verify publication of the final quality badges, reconcile live project board and remaining issue checklists, and review and merge final documentation under [Issue #111](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/111).

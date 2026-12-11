@@ -36,4 +36,4 @@ Run the project quality gates before opening or merging a PR:
 
 Checkstyle uses `config/checkstyle/checkstyle.xml` and `config/checkstyle/suppressions.xml`. SpotBugs reports high-confidence findings under the configured CI policy; this is not a claim that lower-confidence findings cannot exist. Review JaCoCo complexity and PIT results, including any surviving mutants, against the agreed scope and the [mutation analysis](mutation-testing.md).
 
-Changes are reviewed through pull requests; preserve meaningful TDD/BDD evidence and resolve genuine review findings. Follow the repository's existing required CI and peer-review policy.
+Changes are reviewed through pull requests; preserve meaningful TDD/BDD evidence and resolve genuine review findings. Follow the repository's existing required CI and peer-review policy. See [development process](development-process.md) for historical evidence and review procedures.
