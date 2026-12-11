@@ -4,14 +4,14 @@
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
-| TC1: Top left corner | Call `Location()` constructor with `row = 0`, `col = 0` | Location successfully created | :white_check_mark: |
-| TC2: Bottom right corner | Call `Location()` constructor with `row = 7`, `col = 7` | Location successfully created | :white_check_mark: |
-| TC3: Top left out of bounds | Call `Location()` constructor with `row = -1`, `col = -1` | `IllegalArgumentException` is thrown | :white_check_mark: |
-| TC4: Bottom right out of bounds | Call `Location()` constructor with `row = 8`, `col = 8` | `IllegalArgumentException` is thrown | :white_check_mark: |
-| TC5: Top left out of bounds w/ integer min | Call `Location()` constructor with `row = Integer.MIN_VALUE`, `col = Integer.MIN_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
-| TC6: Bottom right out of bounds w/ integer max | Call `Location()` constructor with `row = Integer.MAX_VALUE`, `col = Integer.MAX_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC01: Top left corner | Call `Location()` constructor with `row = 0`, `col = 0` | Location successfully created | :white_check_mark: |
+| TC02: Bottom right corner | Call `Location()` constructor with `row = 7`, `col = 7` | Location successfully created | :white_check_mark: |
+| TC03: Top left out of bounds | Call `Location()` constructor with `row = -1`, `col = -1` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC04: Bottom right out of bounds | Call `Location()` constructor with `row = 8`, `col = 8` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC05: Top left out of bounds w/ integer min | Call `Location()` constructor with `row = Integer.MIN_VALUE`, `col = Integer.MIN_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC06: Bottom right out of bounds w/ integer max | Call `Location()` constructor with `row = Integer.MAX_VALUE`, `col = Integer.MAX_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
 
-### Method under test: `Location(int, int)` / `equals(Object)` / `hashCode()` / `toString()`
+### Method under test: `Location(int, int)`, `getRow()`, `getCol()`, `equals(Object)`, `hashCode()`, `toString()`
 
 | Test case | System under test | Expected output | Implemented? |
 |---|---|---|---|
