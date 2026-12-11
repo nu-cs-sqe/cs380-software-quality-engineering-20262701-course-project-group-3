@@ -202,14 +202,9 @@ public class GameState {
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
-        switch (color) {
-            case WHITE:
-                return piecesCapturedByWhitePlayer.get(type);
-            case BLACK:
-                return piecesCapturedByBlackPlayer.get(type);
-            default:
-                throw new IllegalArgumentException("Invalid piece color");
-        }
+        return color == PieceColor.WHITE
+            ? piecesCapturedByWhitePlayer.get(type)
+            : piecesCapturedByBlackPlayer.get(type);
     }
 
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
