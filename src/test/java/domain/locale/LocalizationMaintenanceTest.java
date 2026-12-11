@@ -5,7 +5,10 @@ import domain.ValidationException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -35,5 +38,19 @@ class LocalizationMaintenanceTest {
                 () -> PlayerNameValidator.validateLength("A".repeat(27), "Bob"));
         assertEquals("Le nom du joueur ne peut pas contenir plus de 26 caractères.",
                 error.getErrors().get(ValidationException.Field.PLAYER_1));
+    }
+
+    @Test
+    void supported_UsesResourceConfiguration() {
+        Locale spanish = Locale.forLanguageTag("es");
+        LocaleComboBoxItem[] items = LocaleComboBoxItem.supported();
+        assertEquals(List.of(Locale.ENGLISH, Locale.FRENCH, spanish),
+                Arrays.stream(items).map(LocaleComboBoxItem::getLocale)
+                        .collect(Collectors.toList()));
+        assertEquals("English", items[0].toString());
+        assertEquals("français", items[1].toString());
+        assertEquals("español", items[2].toString());
+        I18n.get().setLocale(items[2].getLocale());
+        assertEquals("Bienvenido al ajedrez", I18n.get().t("welcome.welcomeLabel"));
     }
 }
