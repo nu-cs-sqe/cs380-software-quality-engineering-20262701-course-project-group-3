@@ -417,6 +417,20 @@ class GameStateTest {
     }
 
     @Test
+    void setStatus_InProgress_DoesNotPauseClock() {
+        LongSupplier source = mockTimeSource(123L);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        clock.start();
+
+        state.setStatus(Status.IN_PROGRESS);
+        setTime(source, 10_000_000_123L);
+
+        assertFalse(state.isGameOver());
+        assertRemaining(clock, 50L, 60L);
+    }
+
+    @Test
     void createMove_ValidLocations() {
         Board board = EasyMock.createMock(Board.class);
 
