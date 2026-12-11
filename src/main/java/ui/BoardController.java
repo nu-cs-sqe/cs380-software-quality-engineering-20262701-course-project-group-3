@@ -48,8 +48,7 @@ public class BoardController {
         }
         listeners.add(listener);
 
-        // sync state changes for each added listener
-        // fine for now because each listener should only be added once when the game initialized
+        // Synchronize the new listener before subsequent gameplay events.
         listener.onTurnChanged(gameState.getActivePlayerName());
         listener.onGameStatusChanged(gameState.getStatus());
     }
@@ -101,7 +100,7 @@ public class BoardController {
         return accepted;
     }
 
-    /** Requests consent from the opponent of the supplied offering color. */
+    /** Requests consent from the opponent of the active player. */
     public boolean offerDraw(Predicate<PieceColor> confirmation) {
         if (!active || gameState.isGameOver() || drawConfirmationOpen) {
             return false;
@@ -156,49 +155,52 @@ public class BoardController {
         if (selectedLocation != null
                 && legalDestinations.contains(location)) {
 
-            // A modal chooser may dispatch a timeout callback that clears selection.
-            Location from = selectedLocation;
-            Piece piece = board.getPiece(from).orElse(null);
-
-            PieceType promotion = null;
-
-            if (piece != null
-                    && Move.requiresPromotion(piece, location)) {
-
-                Optional<PieceType> choice =
-                        promotionChooser.choosePromotion();
-
-                if (!active || checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
-                    return;
-                }
-
-                promotion = choice.get();
-            }
-
-            MoveResult result = gameState.makeMove(
-                    board, from, location, promotion);
-
-            if (!result.isSuccess()) {
-                if (gameState.isGameOver()) {
-                    clearSelection();
-                    fireGameStatusChanged();
-                }
-                return;
-            }
-
-            fireTurnChanged();
-            fireMoveMade();
-
-            clearSelection();
-            if (gameState.isGameOver()) {
-                fireGameStatusChanged();
-            }
-
+            executeSelectedMove(location);
             return;
         }
 
         legalDestinations = gameState.getLegalDestinations(board, location);
         selectedLocation = legalDestinations.isEmpty() ? null : location;
+    }
+
+    private void executeSelectedMove(Location location) {
+        // A modal chooser may dispatch a timeout callback that clears selection.
+        Location from = selectedLocation;
+        Piece piece = board.getPiece(from).orElse(null);
+
+        PieceType promotion = null;
+
+        if (piece != null
+                && Move.requiresPromotion(piece, location)) {
+
+            Optional<PieceType> choice =
+                    promotionChooser.choosePromotion();
+
+            if (!active || checkTimeout() || gameState.isGameOver() || choice.isEmpty()) {
+                return;
+            }
+
+            promotion = choice.get();
+        }
+
+        MoveResult result = gameState.makeMove(
+                board, from, location, promotion);
+
+        if (!result.isSuccess()) {
+            if (gameState.isGameOver()) {
+                clearSelection();
+                fireGameStatusChanged();
+            }
+            return;
+        }
+
+        fireTurnChanged();
+        fireMoveMade();
+
+        clearSelection();
+        if (gameState.isGameOver()) {
+            fireGameStatusChanged();
+        }
     }
 
     public boolean isCaptureDestination(Location location) {
