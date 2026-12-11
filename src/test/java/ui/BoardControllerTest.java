@@ -1154,6 +1154,22 @@ class BoardControllerTest {
         EasyMock.verify(listener, late);
     }
 
+    @Test
+    void handleSquareClick_SelectedPieceRemoved_DoesNotMove() {
+        Board board = new Board(true);
+        GameState gameState = new GameState("White", "Black");
+        BoardController controller =
+                new BoardController(board, gameState, () -> Optional.empty());
+        Location from = new Location(6, 4);
+
+        controller.handleSquareClick(from);
+        board.setPiece(from, null);
+        controller.handleSquareClick(new Location(5, 4));
+
+        assertTrue(gameState.getMoveHistory().isEmpty());
+        assertEquals(Optional.of(from), controller.getSelectedLocation());
+    }
+
     @ParameterizedTest
     @CsvSource({"100, 1", "99, 1", "100, 0", "99, 0"})
     void claimFiftyMoveDraw_StatusOnlyTransition_NotifiesOnce(int count, int remaining) {
