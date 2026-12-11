@@ -19,7 +19,6 @@ execution is covered in Board.md; castling and en passant execution remain separ
 | TC02: Normal move               | Construct a move with `MoveType.NORMAL`; call `getMoveType()`                              | Returns `MoveType.NORMAL`         | :white_check_mark: |
 | TC03: Castling move             | Construct a move with `MoveType.CASTLE`; call `getMoveType()`                              | Returns `MoveType.CASTLE`         | :white_check_mark: |
 | TC04: En passant move           | Construct a move with `MoveType.EN_PASSANT`; call `getMoveType()`                          | Returns `MoveType.EN_PASSANT`     | :white_check_mark: |
-| TC05: En passant with promotion | Construct a move with `MoveType.EN_PASSANT`; include promotion piece; call `getMoveType()` | Throws `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `getCapturedPiece()`
 
@@ -46,13 +45,14 @@ execution is covered in Board.md; castling and en passant execution remain separ
 | TC13: Invalid en passant capture     | Construct an en passant move without a captured pawn      | Throws `IllegalArgumentException` | :white_check_mark: |
 | TC14: En passant captures non-pawn   | Construct an en passant move capturing a Knight           | Throws `IllegalArgumentException` | :white_check_mark: |
 | TC15: En passant with non-pawn mover | Construct an en passant move with a King capturing a Pawn | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC16: Castling with non-King mover   | Construct a castling move using a Rook                    | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC17: En passant with promotion      | Construct an en passant move with Pawn promotion to Queen | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC18: Null move type                 | Construct a move with `moveType = null`                   | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC19: Pawn promotes to Pawn          | Construct a Pawn move promoting to another Pawn           | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC22: Null From Location             | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC24: Null To Location               | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC24: Null moved piece               | Construct a piece with null reference                     | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC16: En passant with promotion      | Construct an en passant move with a promotion piece       | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC17: Castling with non-King mover   | Construct a castling move using a Rook                    | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC18: En passant with promotion      | Construct an en passant move with Pawn promotion to Queen | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC19: Null move type                 | Construct a move with `moveType = null`                   | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC20: Pawn promotes to Pawn          | Construct a Pawn move promoting to another Pawn           | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC21: Null From Location             | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC22: Null To Location               | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC23: Null moved piece               | Construct a piece with null reference                     | Throws `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `getRookMovement()`
 

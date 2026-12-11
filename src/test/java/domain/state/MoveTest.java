@@ -46,18 +46,6 @@ public class MoveTest {
     }
 
     @Test
-    void getMoveType_EnPassantMove_WithPromotion() {
-        Location from = new Location(3, 4);
-        Location to = new Location(2, 5);
-        Piece whitePawn = new Pawn(PieceColor.WHITE);
-        Piece blackPawn = new Pawn(PieceColor.BLACK);
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Move(from, to, whitePawn, blackPawn, PieceType.QUEEN, MoveType.EN_PASSANT);
-        });
-    }
-
-    @Test
     void capturedPiece_NoCapture_ReturnsEmptyOptional() {
         Location from = new Location(6, 4);
         Location to = new Location(5, 4);
@@ -247,6 +235,20 @@ public class MoveTest {
         assertThrows(IllegalArgumentException.class, () -> {
             new Move(from, to, null, null, null, MoveType.NORMAL);
         });
+    }
+
+
+    @Test
+    void constructor_EnPassantMoveWithPromotion_ThrowsIllegalArgumentException() {
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 5);
+        Piece whitePawn = new Pawn(PieceColor.WHITE);
+        Piece blackPawn = new Pawn(PieceColor.BLACK);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> new Move(from, to, whitePawn, blackPawn,
+                        PieceType.QUEEN, MoveType.EN_PASSANT));
+        assertEquals("En passant cannot include promotion", ex.getMessage());
     }
 
     @Test
