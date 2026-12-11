@@ -118,6 +118,63 @@ The application provides a graphical, two-player chess experience. Players can m
 | NFR-06 | The application shall support execution using Java 11.                                                  |
 | NFR-07 | The application shall provide clear feedback when a game ends.                                          |
 
+## ⦿ Design
+
+The chess application uses a layered architecture that separates chess logic, game-state management, and user-interface functionality.
+
+The main layers are:
+
+- **Domain Layer:** Represents the chessboard, pieces, locations, and chess rules.
+- **Game State Layer:** Manages the progress of a game, including turns, clocks, and terminal states.
+- **Controller Layer:** Connects the game logic to the user interface and processes player interactions.
+- **Presentation Layer:** Displays the chessboard, player information, clocks, and move history.
+
+### Domain Layer
+The domain layer contains the core objects used to represent a chess game. The main components include:
+
+| Component                                           | Responsibility                                                                           |
+|-----------------------------------------------------|------------------------------------------------------------------------------------------|
+| `Board`                                             | Maintains piece positions and provides operations for accessing and modifying the board. |
+| `Piece`                                             | Defines common behavior and properties shared by chess pieces.                           |
+| `Pawn`, `Rook`, `Knight`, `Bishop`, `Queen`, `King` | Implement movement rules for their respective piece types.                               |
+| `Location`                                          | Represents a position on the chessboard.                                                 |
+| `PieceColor`                                        | Represents the color of a chess piece.                                                   |
+| `PieceType`                                         | Identifies the type of chess piece.                                                      |
+
+### Game State Layer
+The game state layer manages the overall progress of a chess game. The main components include:
+
+| Component     | Responsibility                                                                                          |
+|---------------|---------------------------------------------------------------------------------------------------------|
+| `GameState`   | Tracks the active player, game status, and terminal conditions.                                         |
+| `PlayerState` | Maintains player-specific state and information during a game.                                          |
+| `Move`        | Represents a chess move, including its source, destination, moved piece, and relevant move information. |
+| `MoveResult`  | Represents the outcome of an attempted game action.                                                     |
+
+### Controller Layer
+
+`BoardController` coordinates interactions between the presentation layer and the underlying game logic.
+
+Its responsibilities include:
+
+- Processing player clicks on chessboard squares.
+- Managing piece selection and legal move destinations.
+- Requesting move validation and execution.
+- Checking for timeouts.
+- Notifying registered listeners when the active player, board, or game status changes.
+- Handling player resignation.
+
+### Presentation Layer
+
+The presentation layer uses Java Swing to provide the graphical interface. The main components are:
+
+| Component       | Responsibility                                                       |
+|-----------------|----------------------------------------------------------------------|
+| `MainView`      | Creates and organizes the main application window.                   |
+| `GameStatsView` | Displays game status, player information, clocks, and move history.  |
+| `PlayerPanel`   | Displays player-specific information, including captured pieces.     |
+| `BoardView`     | Displays the chessboard and allows players to interact with squares. |
+
 ## ⦿ Testing
 
 ### Code Coverage
