@@ -53,4 +53,17 @@ class LocalizationMaintenanceTest {
         I18n.get().setLocale(items[2].getLocale());
         assertEquals("Bienvenido al ajedrez", I18n.get().t("welcome.welcomeLabel"));
     }
+
+    @Test
+    void t_LanguageSelectionText_LocalizesBothLanguages() {
+        I18n i18n = I18n.get();
+        i18n.setLocale(Locale.ENGLISH);
+        assertEquals("Language", i18n.t("language.title"));
+        assertEquals("Select Language", i18n.t("language.prompt"));
+        assertEquals("Continue", i18n.t("language.continue"));
+        i18n.setLocale(Locale.FRENCH);
+        assertEquals("Langue", i18n.t("language.title"));
+        assertEquals("Choisir la langue", i18n.t("language.prompt"));
+        assertEquals("Continuer", i18n.t("language.continue"));
+    }
 }
