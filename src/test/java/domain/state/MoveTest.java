@@ -6,6 +6,9 @@ import domain.piece.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -521,6 +524,25 @@ public class MoveTest {
             assertResultingPromotion(
                     color, PieceType.KNIGHT, Knight.class);
         }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = PieceType.class, names = {"KING", "PAWN"})
+    void getResultingPiece_InvalidPromotionViaReflection_ThrowsIllegalArgumentException(
+            PieceType invalidPromotion) throws Exception {
+        Move move = new Move(
+                new Location(1, 4),
+                new Location(0, 4),
+                new Pawn(PieceColor.WHITE),
+                null,
+                PieceType.QUEEN,
+                MoveType.NORMAL);
+
+        Field promotionField = Move.class.getDeclaredField("promotion");
+        promotionField.setAccessible(true);
+        promotionField.set(move, invalidPromotion);
+
+        assertThrows(IllegalArgumentException.class, move::getResultingPiece);
     }
 
     @Test

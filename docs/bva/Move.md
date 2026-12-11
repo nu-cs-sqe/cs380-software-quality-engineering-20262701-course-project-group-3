@@ -142,14 +142,16 @@ promotion invariants, not general movement geometry.
 |------------------------------------|--------------------------------------------------------|-------------------------------------------------------------------------------|--------------------|
 | TC47: Normal move                  | Move without promotion                                 | Original moved piece returned                                                 | :white_check_mark: |
 | TC48: Promotion piece construction | Valid promotion for each of four types and both colors | Correct concrete class and original color; getMovedPiece() still returns pawn | :white_check_mark: |
+| TC49: King promotion piece         | Build a move where the promotion piece is a King       | Throw `IllegalArgumentException`                                              | :white_check_mark: |
+| TC50: Pawn promotion piece         | Build a move where the promotion piece is a Pawn       | Throw `IllegalArgumentException`                                              | :white_check_mark: |
 
 ### Method under test: `toAlgebraicNotation()`
 
 | Test case                              | System under test                  | Expected output     | Implemented?       |
 |----------------------------------------|------------------------------------|---------------------|--------------------|
-| TC49: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark: |
-| TC50: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark: |
-| TC51: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark: |
+| TC51: Quiet promotion                  | White e7-e8=Q; selected QUEEN      | e7-e8=Q             | :white_check_mark: |
+| TC52: Capture promotion                | White e7xf8=N; captured Black rook | e7xf8=N             | :white_check_mark: |
+| TC53: Other choices and Black notation | Black e2-e1=R and e2xf1=B          | e2-e1=R and e2xf1=B | :white_check_mark: |
 
 ## Task 18: Castling (#84)
 
