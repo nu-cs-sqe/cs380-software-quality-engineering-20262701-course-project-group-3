@@ -171,3 +171,9 @@ Regression suite: `ControllerQualityTest`. The retirement check inspects the pri
 |---|---|---|---|
 | TC-query-selection: Repeated source | Select movable piece then click same source | Selection and destinations empty | :white_check_mark: — `BoardControllerTest.handleSquareClick_RepeatedSource_DeselectsWithoutMoving` |
 | TC-query-timeout-winner: Expired clock after capture | Time expires with opponent able to mate | Winner is White; selection and destinations empty | :white_check_mark: — `BoardControllerTest.checkTimeout_AfterCapture_ClearsSelectionAndNotifiesOnce` |
+
+### Method under test: `getLegalDestinations()` — encapsulation
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC42: Destination snapshot | Empty selection; select a pawn; attempt to clear returned list; deselect | Empty initial snapshot; selected snapshot contains both destinations; modification rejected; internal state unchanged; prior snapshot remains stable after deselection | :x: |
