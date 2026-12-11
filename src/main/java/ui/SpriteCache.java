@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -48,10 +49,14 @@ public final class SpriteCache {
     }
 
     private static BufferedImage load(PieceColor color, PieceType type) {
-        String path = "sprites/" + color.name().toLowerCase() + "_"
-                + type.name().toLowerCase() + ".png";
+        String path = "sprites/" + color.name().toLowerCase(Locale.ROOT) + "_"
+                + type.name().toLowerCase(Locale.ROOT) + ".png";
 
-        try (InputStream in = SpriteCache.class.getClassLoader().getResourceAsStream(path)) {
+        return readSprite(SpriteCache.class.getClassLoader().getResourceAsStream(path), path);
+    }
+
+    static BufferedImage readSprite(InputStream resource, String path) {
+        try (InputStream in = resource) {
             if (in == null) {
                 throw new IllegalStateException("Missing sprite resource: " + path);
             }

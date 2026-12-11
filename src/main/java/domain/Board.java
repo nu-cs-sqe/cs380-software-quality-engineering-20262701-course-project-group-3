@@ -27,7 +27,7 @@ public class Board {
     private static final int TOTAL_ROWS = 8;
     private static final int TOTAL_COLS = 8;
 
-    private Piece[][] pieces;
+    private final Piece[][] pieces;
 
     public Board(boolean initialize) {
         pieces = new Piece[TOTAL_ROWS][TOTAL_COLS];
@@ -38,8 +38,6 @@ public class Board {
     }
 
     private void initializeBoard() {
-        pieces = new Piece[TOTAL_ROWS][TOTAL_COLS];
-
         // Initialize pawns
         for (int i = 0; i < TOTAL_COLS; i++) {
             pieces[1][i] = new Pawn(BLACK);

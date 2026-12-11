@@ -1153,4 +1153,173 @@ class BoardControllerTest {
         controller.addListener(late);
         EasyMock.verify(listener, late);
     }
+
+    @ParameterizedTest
+    @CsvSource({"100, 1", "99, 1", "100, 0", "99, 0"})
+    void claimFiftyMoveDraw_StatusOnlyTransition_NotifiesOnce(int count, int remaining) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L - remaining);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        domain.state.MoveCountFixtures.advanceTo(board, state, count);
+        BoardController controller = new BoardController(board, state);
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        Status expected = remaining == 0 ? Status.TIMEOUT
+                : count >= 100 ? Status.FIFTY_MOVE_DRAW : Status.IN_PROGRESS;
+        if (expected != Status.IN_PROGRESS) {
+            listener.onGameStatusChanged(expected);
+        }
+        EasyMock.replay(listener);
+        controller.addListener(listener);
+        clock.start();
+        Location[] next = domain.state.MoveCountFixtures.nextQuietMove(board, state);
+        controller.handleSquareClick(next[0]);
+        assertEquals(Optional.of(next[0]), controller.getSelectedLocation());
+        Optional<Move> last = controller.getLastMove();
+        assertEquals(count >= 100, controller.canClaimFiftyMoveDraw());
+        assertEquals(expected == Status.FIFTY_MOVE_DRAW, controller.claimFiftyMoveDraw());
+        assertEquals(expected, state.getStatus());
+        assertEquals(last, controller.getLastMove());
+        if (expected != Status.IN_PROGRESS) {
+            assertTrue(controller.getSelectedLocation().isEmpty());
+            assertTrue(controller.getLegalDestinations().isEmpty());
+            assertFalse(controller.claimFiftyMoveDraw());
+            assertFalse(controller.canClaimFiftyMoveDraw());
+            assertFalse(controller.checkTimeout());
+        } else {
+            assertEquals(Optional.of(next[0]), controller.getSelectedLocation());
+        }
+        EasyMock.verify(source, listener);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true", "false"})
+    void handleSquareClick_NullLocation_PreservesSelection(boolean selected) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        BoardController controller = new BoardController(board, state);
+        Location pawn = new Location(6, 4);
+        if (selected) {
+            controller.handleSquareClick(pawn);
+        }
+        Optional<Location> before = controller.getSelectedLocation();
+        List<Location> destinations = List.copyOf(controller.getLegalDestinations());
+        Piece[][] snapshot = board.getSnapshot();
+        controller.handleSquareClick(null);
+        assertEquals(before, controller.getSelectedLocation());
+        assertEquals(destinations, controller.getLegalDestinations());
+        assertNoMoveRecorded(board, state, snapshot);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 4, 0", "WHITE, 1, 0", "WHITE, 7, 0",
+                "BLACK, 4, 0", "BLACK, 6, 0", "BLACK, 0, 0"})
+    void handleSquareClick_UnselectableSquare_ClearsSelection(PieceColor color, int row, int col) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        if (color == BLACK) {
+            assertTrue(state.makeMove(board, new Location(6, 4), new Location(4, 4)).isSuccess());
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        Piece[][] snapshot = board.getSnapshot();
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        Location invalid = new Location(row, col);
+        controller.handleSquareClick(invalid);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        Location pawn = new Location(color == WHITE ? 6 : 1, 4);
+        controller.handleSquareClick(pawn);
+        assertEquals(Optional.of(pawn), controller.getSelectedLocation());
+        controller.handleSquareClick(invalid);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(color, state.getActiveColor());
+        assertEquals(history, state.getMoveHistory());
+        assertCastleControllerSnapshot(snapshot, controller);
+        EasyMock.verify(listener);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE", "BLACK"})
+    void handleSquareClick_RepeatedSource_DeselectsWithoutMoving(PieceColor color) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        if (color == BLACK) {
+            assertTrue(state.makeMove(board, new Location(6, 4), new Location(4, 4)).isSuccess());
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        Piece[][] snapshot = board.getSnapshot();
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        Location pawn = new Location(color == WHITE ? 6 : 1, 0);
+        Location knight = new Location(color == WHITE ? 7 : 0, 1);
+        controller.handleSquareClick(pawn);
+        assertEquals(Optional.of(pawn), controller.getSelectedLocation());
+        controller.handleSquareClick(knight);
+        assertEquals(Optional.of(knight), controller.getSelectedLocation());
+        assertEquals(2, controller.getLegalDestinations().size());
+        controller.handleSquareClick(knight);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(color, state.getActiveColor());
+        assertCastleControllerSnapshot(snapshot, controller);
+        EasyMock.verify(listener);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, false", "BLACK, false", "WHITE, true", "BLACK, true"})
+    void resign_TerminalGame_DoesNotRepeatNotification(PieceColor color, boolean agreedDraw) {
+        Board board = new Board(true);
+        GameState state = new GameState("White", "Black");
+        if (color == BLACK) {
+            assertTrue(state.makeMove(board, new Location(6, 4), new Location(4, 4)).isSuccess());
+        }
+        GameStateListener listener = EasyMock.strictMock(GameStateListener.class);
+        listener.onTurnChanged(state.getActivePlayerName());
+        listener.onGameStatusChanged(Status.IN_PROGRESS);
+        Status expected = agreedDraw ? Status.DRAW_AGREEMENT : Status.RESIGNATION;
+        listener.onGameStatusChanged(expected);
+        EasyMock.replay(listener);
+        BoardController controller = new BoardController(board, state);
+        controller.addListener(listener);
+        Piece[][] snapshot = board.getSnapshot();
+        List<Move> history = List.copyOf(state.getMoveHistory());
+        controller.handleSquareClick(new Location(color == WHITE ? 6 : 1, 0));
+        if (agreedDraw) {
+            assertTrue(controller.offerDraw(offerer -> true));
+        } else {
+            controller.resign();
+        }
+        assertEquals(expected, state.getStatus());
+        Optional<PieceColor> winner = state.getWinner();
+        controller.resign();
+        assertEquals(expected, state.getStatus());
+        assertEquals(winner, state.getWinner());
+        assertEquals(agreedDraw ? Optional.empty() : Optional.of(color), state.getResignedColor());
+        assertEquals(agreedDraw ? Optional.empty() : Optional.of(color == WHITE ? BLACK : WHITE),
+                winner);
+        assertTrue(controller.getSelectedLocation().isEmpty());
+        assertTrue(controller.getLegalDestinations().isEmpty());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(color, state.getActiveColor());
+        assertCastleControllerSnapshot(snapshot, controller);
+        EasyMock.verify(listener);
+    }
+
 }

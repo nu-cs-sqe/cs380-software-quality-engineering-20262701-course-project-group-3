@@ -746,4 +746,106 @@ class GameStatsViewTest {
             return null;
         });
     }
+
+    @ParameterizedTest
+    @CsvSource({"en, CLAIM", "fr, CLAIM", "en, AUTO", "fr, AUTO", "en, TIMEOUT", "fr, RESET", "en, TIMED_CLAIM"})
+    void claimDrawButton_EligibilityTransitions_UpdatesAndAdjudicates(String language, String scenario) {
+        SwingTestSupport.onEventThread(() -> {
+            Locale previous = I18n.get().getLocale();
+            I18n.get().setLocale(Locale.forLanguageTag(language));
+            LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+            EasyMock.replay(source);
+            boolean timed = scenario.equals("TIMEOUT") || scenario.equals("TIMED_CLAIM");
+            GameClock clock = new GameClock(timed ? 1 : 0, source);
+            Board board = new Board(true);
+            GameState state = new GameState("White", "Black", clock);
+            BoardController controller = new BoardController(board, state);
+            GameStatsView view = new GameStatsView("White", "Black", clock, controller);
+            try {
+                controller.addListener(view);
+                javax.swing.JButton button = claimButton(view);
+                assertFalse(button.isEnabled());
+                assertFalse(claimButton(new GameStatsView("White", "Black", new GameClock(0))).isEnabled());
+                assertEquals(language.equals("fr") ? "Réclamer la nulle" : "Claim draw", button.getText());
+                for (int i = 0; i < 101; i++) {
+                    Location[] next = domain.state.MoveCountFixtures.nextQuietMove(board, state);
+                    controller.handleSquareClick(next[0]);
+                    controller.handleSquareClick(next[1]);
+                    assertEquals(i + 1, state.getHalfmoveClock());
+                    assertEquals(i + 1 >= 100, button.isEnabled());
+                }
+                List<domain.state.Move> history = state.getMoveHistory();
+                GameStatsView late = new GameStatsView("White", "Black", clock, controller);
+                assertTrue(claimButton(late).isEnabled());
+                if (scenario.equals("RESET")) {
+                    controller.handleSquareClick(new Location(1, 4));
+                    controller.handleSquareClick(new Location(2, 4));
+                    assertEquals(0, state.getHalfmoveClock());
+                    assertFalse(button.isEnabled());
+                    assertEquals(Status.IN_PROGRESS, state.getStatus());
+                    return null;
+                }
+                if (scenario.equals("AUTO")) {
+                    while (state.getHalfmoveClock() < 150) {
+                        int before = state.getHalfmoveClock();
+                        Location[] next = domain.state.MoveCountFixtures.nextQuietMove(board, state);
+                        controller.handleSquareClick(next[0]);
+                        controller.handleSquareClick(next[1]);
+                        assertEquals(before + 1, state.getHalfmoveClock());
+                        assertEquals(state.getHalfmoveClock() < 150, button.isEnabled());
+                    }
+                    assertEquals(Status.SEVENTY_FIVE_MOVE_DRAW, state.getStatus());
+                    assertTrue(state.getWinner().isEmpty());
+                } else {
+                    if (timed) {
+                        EasyMock.reset(source);
+                        EasyMock.expect(source.getAsLong()).andReturn(123L);
+                        EasyMock.expect(source.getAsLong()).andReturn(
+                                scenario.equals("TIMEOUT") ? 60_000_000_123L : 60_000_000_122L);
+                        EasyMock.replay(source);
+                        clock.start();
+                        view.startClockUpdates();
+                        assertTrue(view.isClockUpdatesRunning());
+                    }
+                    button.doClick(0);
+                    assertEquals(scenario.equals("TIMEOUT") ? Status.TIMEOUT : Status.FIFTY_MOVE_DRAW,
+                            state.getStatus());
+                    assertEquals(history, state.getMoveHistory());
+                    if (!scenario.equals("TIMEOUT")) {
+                        assertTrue(state.getWinner().isEmpty());
+                    }
+                }
+                assertFalse(button.isEnabled());
+                assertFalse(view.isClockUpdatesRunning());
+                String key = scenario.equals("AUTO") ? "gameState.seventyFiveMoveDraw"
+                        : scenario.equals("TIMEOUT") ? "gameState.timeoutWin" : "gameState.fiftyMoveDraw";
+                String result = I18n.get().t(key, "White");
+                assertEquals(I18n.get().t("gameStatsView.gameStatusLabel", result),
+                        view.gameStatusLabel.getText());
+                assertTrue(hasLabelContaining(view,
+                        state.getMoveHistory().get(state.getMoveHistory().size() - 1).toAlgebraicNotation()));
+                if (timed) {
+                    assertEquals("Time: 01:00", namedLabel(view, "whiteClockLabel"));
+                    String black = scenario.equals("TIMEOUT") ? "Time: 00:00" : "Time: 00:01";
+                    assertEquals(black, namedLabel(view, "blackClockLabel"));
+                }
+                view.refreshClocks();
+                EasyMock.verify(source);
+            } finally {
+                view.stopClockUpdates();
+                I18n.get().setLocale(previous);
+            }
+            return null;
+        });
+    }
+
+    private static javax.swing.JButton claimButton(GameStatsView view) {
+        for (Component component : allComponents(view)) {
+            if (component instanceof javax.swing.JButton && "claimDrawButton".equals(component.getName())) {
+                return (javax.swing.JButton) component;
+            }
+        }
+        throw new AssertionError("Claim draw button missing");
+    }
+
 }

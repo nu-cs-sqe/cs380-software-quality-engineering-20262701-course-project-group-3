@@ -30,7 +30,6 @@
         <!-- FORMATTING -->
         <!-- ================================= -->
 
-        <!-- Two-space indentation -->
         <!-- Four-space indentation -->
         <module name="Indentation">
             <property name="basicOffset" value="4"/>

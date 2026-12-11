@@ -5104,7 +5104,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC141_WhiteResigns_BlackWins() {
+    void resignTC169_WhiteResigns_BlackWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5118,7 +5118,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC142_BlackResigns_WhiteWins() {
+    void resignTC170_BlackResigns_WhiteWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5134,7 +5134,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC143_NonActivePlayerResigns_ActivePlayerWins() {
+    void resignTC171_NonActivePlayerResigns_ActivePlayerWins() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5150,7 +5150,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC144_OpponentCannotMate_ResultsInDraw() {
+    void resignTC172_OpponentCannotMate_ResultsInDraw() {
         Board board = new Board(false);
 
         // White has only a king.
@@ -5173,7 +5173,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC145_ResignersMaterialIsIrrelevant() {
+    void resignTC173_ResignersMaterialIsIrrelevant() {
         Board board = new Board(false);
 
         // White has only a king.
@@ -5196,7 +5196,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC147_PositiveClock_DoesNotRecordTimeout() {
+    void resignTC174_PositiveClock_DoesNotRecordTimeout() {
         LongSupplier source = mockTimeSource(0L);
         GameClock clock = new GameClock(1, source);
         GameState gameState = new GameState("Alice", "Bob", clock);
@@ -5218,7 +5218,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC149_OverdueWhiteClock_OtherPlayerResigns() {
+    void resignTC175_OverdueWhiteClock_OtherPlayerResigns() {
         LongSupplier source = mockTimeSource(0L);
         GameClock clock = new GameClock(1, source);
         GameState gameState = new GameState("Alice", "Bob", clock);
@@ -5242,7 +5242,7 @@ class GameStateTest {
     }
 
     @Test
-    void resignTC151_RepeatedResignation_DoesNotChangeResult() {
+    void resignTC176_RepeatedResignation_DoesNotChangeResult() {
         Board board = new Board(true);
         GameState gameState = new GameState("Alice", "Bob");
 
@@ -5518,4 +5518,243 @@ class GameStateTest {
         assertBookkeeping(state, 0, mover == BLACK ? 2 : 1, Optional.empty());
         assertEquals(mover == BLACK ? 2 : 1, state.getMoveHistory().size());
     }
+
+    @ParameterizedTest
+    @CsvSource({"0, false", "98, false", "99, false", "100, true", "101, true",
+        "148, true", "149, true"})
+    void canClaimFiftyMoveDraw_CompletedHalfmoves_ReportsEligibility(int count, boolean eligible) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        EasyMock.expect(source.getAsLong()).andReturn(123L);
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        MoveCountFixtures.advanceTo(board, state, count);
+        clock.start();
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        assertEquals(eligible, state.canClaimFiftyMoveDraw());
+        assertEquals(eligible, state.canClaimFiftyMoveDraw());
+        assertEquals(Status.IN_PROGRESS, state.getStatus());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(count, state.getHalfmoveClock());
+        EasyMock.verify(source);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WHITE, 1", "BLACK, 1", "WHITE, 0", "BLACK, 0", "BLACK, -1",
+        "WHITE, -1", "WHITE, -4", "BLACK, -4", "BLACK, -2", "BLACK, -3", "WHITE, -5"})
+    void makeMove_MoveCountThreshold_AdjudicatesAfterCommit(PieceColor mover, int remaining) {
+        if (remaining == -2 || remaining == -3 || remaining == -5) {
+            assertMoveCountPrecedence(remaining);
+            return;
+        }
+        boolean timed = remaining != -4;
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        if (timed) {
+            EasyMock.expect(source.getAsLong()).andReturn(123L);
+            EasyMock.expect(source.getAsLong()).andReturn(2_000_000_123L);
+            EasyMock.expect(source.getAsLong()).andReturn(60_000_000_123L - remaining);
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(timed ? 1 : 0, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        if (mover == WHITE) {
+            assertSuccessfulMove(board, state, 6, 4, 5, 4);
+        }
+        MoveCountFixtures.advanceTo(board, state, 149);
+        assertEquals(mover == WHITE ? "White" : "Black", state.getActivePlayerName());
+        assertTrue(state.canClaimFiftyMoveDraw());
+        Location[] move = MoveCountFixtures.nextQuietMove(board, state);
+        clock.start();
+        if (timed && remaining <= 0) {
+            assertTimeoutMovePreservesState(board, state, move[0], move[1], null,
+                    Optional.of(mover == WHITE ? BLACK : WHITE));
+        } else {
+            int historySize = state.getMoveHistory().size();
+            int fullmove = state.getFullmoveNumber();
+            Map<PieceType, Integer> white = state.getPiecesCapturedByWhitePlayer();
+            Map<PieceType, Integer> black = state.getPiecesCapturedByBlackPlayer();
+            Piece moved = board.getPiece(move[0]).orElseThrow();
+            MoveResult result = state.makeMove(board, move[0], move[1]);
+            assertEquals(MoveResult.Status.SUCCESS, result.getStatus());
+            assertEquals(Status.SEVENTY_FIVE_MOVE_DRAW, state.getStatus());
+            assertTrue(state.getWinner().isEmpty());
+            assertFalse(state.canClaimFiftyMoveDraw());
+            assertEquals(historySize + 1, state.getMoveHistory().size());
+            assertEquals(result.getMove().orElseThrow(), state.getMoveHistory().get(historySize));
+            assertTrue(board.getPiece(move[0]).isEmpty());
+            assertEquals(moved, board.getPiece(move[1]).orElseThrow());
+            assertBookkeeping(state, 150, fullmove + (mover == BLACK ? 1 : 0), Optional.empty());
+            assertCastlingRights(state, true, true, true, true);
+            assertEquals(white, state.getPiecesCapturedByWhitePlayer());
+            assertEquals(black, state.getPiecesCapturedByBlackPlayer());
+            assertEquals(mover == WHITE ? "Black" : "White", state.getActivePlayerName());
+            state.evaluatePosition(board);
+            assertFalse(state.checkTimeout(board));
+            assertEquals(MoveResult.Status.GAME_OVER,
+                    state.makeMove(board, move[1], move[0]).getStatus());
+        }
+        long activeSeconds = timed ? Math.max(0, remaining) : -1L;
+        long otherSeconds = timed ? 60L : -1L;
+        assertRemaining(clock, mover == WHITE ? activeSeconds : otherSeconds,
+                mover == BLACK ? activeSeconds : otherSeconds);
+        EasyMock.verify(source);
+    }
+
+    private static void assertMoveCountPrecedence(int scenario) {
+        GameState state = new GameState("White", "Black");
+        // Seed the existing bookkeeping seam to isolate a defensive threshold position.
+        Move quiet = new Move(new Location(7, 6), new Location(5, 5),
+                new Knight(WHITE), null, null, MoveType.NORMAL);
+        for (int i = 0; i < 149; i++) {
+            state.updateCountersAndEnPassant(quiet);
+        }
+        Board board = new Board(false);
+        board.setPiece(new Location(0, 0), new King(BLACK));
+        board.setPiece(new Location(2, 2), new King(WHITE));
+        if (scenario == -5) {
+            assertSuccessfulMove(board, state, 2, 2, 3, 2);
+            assertEquals(Status.INSUFFICIENT_MATERIAL, state.getStatus());
+            assertTrue(state.getWinner().isEmpty());
+        } else {
+            boolean mate = scenario == -2;
+            board.setPiece(new Location(2, 1), new Queen(WHITE));
+            assertSuccessfulMove(board, state, 2, 1, 1, mate ? 1 : 2);
+            assertEquals(mate ? Status.CHECKMATE : Status.STALEMATE, state.getStatus());
+            assertEquals(mate ? Optional.of(WHITE) : Optional.empty(), state.getWinner());
+        }
+        assertEquals(150, state.getHalfmoveClock());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"PAWN, 100", "PAWN, 149", "CAPTURE, 100", "CAPTURE, 149",
+        "PROMOTION, 149", "CASTLE, 149"})
+    void makeMove_PawnOrCaptureNearThreshold_ResetsEligibility(String scenario, int count) {
+        GameState state = new GameState("White", "Black");
+        Board board = new Board(true);
+        MoveCountFixtures.advanceTo(board, state, count);
+        assertTrue(state.canClaimFiftyMoveDraw());
+        PieceColor mover = count % 2 == 0 ? WHITE : BLACK;
+        int row = mover == WHITE ? 7 : 0;
+        int pawnRow = mover == WHITE ? 6 : 1;
+        int step = mover == WHITE ? -1 : 1;
+        if (scenario.equals("PAWN")) {
+            assertSuccessfulMove(board, state, pawnRow, 4, pawnRow + step, 4);
+        } else if (scenario.equals("CAPTURE")) {
+            Location[] move = MoveCountFixtures.nextQuietMove(board, state);
+            // Defensive fixture: put a capturable enemy pawn on the knight destination.
+            board.setPiece(move[1], new Pawn(mover == WHITE ? BLACK : WHITE));
+            assertEquals(MoveResult.Status.SUCCESS,
+                    state.makeMove(board, move[0], move[1]).getStatus());
+        } else if (scenario.equals("PROMOTION")) {
+            board = new Board(false);
+            board.setPiece(new Location(7, 7), new King(WHITE));
+            board.setPiece(new Location(0, 7), new King(BLACK));
+            board.setPiece(new Location(6, 0), new Pawn(BLACK));
+            assertEquals(MoveResult.Status.SUCCESS, state.makeMove(board,
+                    new Location(6, 0), new Location(7, 0), PieceType.QUEEN).getStatus());
+        } else {
+            // Defensive empty corridor; knight cycles did not consume castling rights.
+            board.setPiece(new Location(row, 5), null);
+            board.setPiece(new Location(row, 6), null);
+            assertSuccessfulMove(board, state, row, 4, row, 6);
+        }
+        assertEquals(scenario.equals("CASTLE") ? 150 : 0, state.getHalfmoveClock());
+        assertFalse(state.canClaimFiftyMoveDraw());
+        assertEquals(scenario.equals("CASTLE") ? Status.SEVENTY_FIVE_MOVE_DRAW
+                : Status.IN_PROGRESS, state.getStatus());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"100, 1, IN_PROGRESS", "101, 1, IN_PROGRESS", "100, 0, IN_PROGRESS",
+        "101, -1, IN_PROGRESS", "102, 0, IN_PROGRESS", "99, 0, IN_PROGRESS", "99, -1, IN_PROGRESS",
+        "99, 1, IN_PROGRESS", "100, -2, IN_PROGRESS", "101, -2, IN_PROGRESS",
+        "149, -2, IN_PROGRESS", "100, -2, CHECKMATE", "100, -2, STALEMATE",
+        "100, -2, TIMEOUT", "100, -2, COMPLETE", "100, -2, INSUFFICIENT_MATERIAL",
+        "100, -2, FIFTY_MOVE_DRAW", "150, -2, SEVENTY_FIVE_MOVE_DRAW"})
+    void claimFiftyMoveDraw_DeadlinePartitions_PreservesState(int count, int remaining, Status prior) {
+        LongSupplier source = EasyMock.strictMock(LongSupplier.class);
+        long start = 123L;
+        if (remaining >= -1) {
+            EasyMock.expect(source.getAsLong()).andReturn(start);
+            EasyMock.expect(source.getAsLong()).andReturn(start + 60_000_000_000L - remaining);
+            if (remaining > 0) {
+                if (count == 99) {
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 60_000_000_000L);
+                } else {
+                    // Test-only restart after all terminal assertions proves ownership.
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 90_000_000_000L);
+                    EasyMock.expect(source.getAsLong()).andReturn(start + 90_000_000_001L);
+                }
+            }
+        }
+        EasyMock.replay(source);
+        GameClock clock = new GameClock(remaining == -2 ? 0 : 1, source);
+        GameState state = new GameState("White", "Black", clock);
+        Board board = new Board(true);
+        if (count == 100 && remaining == -2 && prior == Status.IN_PROGRESS) {
+            assertSuccessfulMove(board, state, 6, 4, 4, 4);
+            assertSuccessfulMove(board, state, 1, 3, 3, 3);
+            assertSuccessfulMove(board, state, 4, 4, 3, 3);
+        }
+        MoveCountFixtures.advanceTo(board, state, count);
+        if (count == 102) {
+            // A live flagging side with a rook; the nonflagging side cannot mate.
+            board = new Board(false);
+            board.setPiece(new Location(7, 7), new King(WHITE));
+            board.setPiece(new Location(0, 0), new King(BLACK));
+            board.setPiece(new Location(7, 6), new Rook(WHITE));
+        }
+        if (prior != Status.IN_PROGRESS) {
+            state.setStatus(prior);
+        }
+        Piece[][] before = board.getSnapshot();
+        List<Move> history = state.getMoveHistory();
+        Map<PieceType, Integer> white = state.getPiecesCapturedByWhitePlayer();
+        Map<PieceType, Integer> black = state.getPiecesCapturedByBlackPlayer();
+        int fullmove = state.getFullmoveNumber();
+        String active = state.getActivePlayerName();
+        clock.start();
+        boolean accepted = prior == Status.IN_PROGRESS && count >= 100
+                && (remaining > 0 || remaining == -2);
+        boolean expired = prior == Status.IN_PROGRESS && (remaining == 0 || remaining == -1);
+        assertEquals(accepted, state.claimFiftyMoveDraw(board));
+        Status expected = accepted ? Status.FIFTY_MOVE_DRAW : expired ? Status.TIMEOUT : prior;
+        assertEquals(expected, state.getStatus());
+        assertEquals(active, state.getActivePlayerName());
+        assertBoardUnchanged(before, board.getSnapshot());
+        assertEquals(history, state.getMoveHistory());
+        assertEquals(white, state.getPiecesCapturedByWhitePlayer());
+        assertEquals(black, state.getPiecesCapturedByBlackPlayer());
+        assertBookkeeping(state, count, fullmove, Optional.empty());
+        assertCastlingRights(state, true, true, true, true);
+        if (expired) {
+            assertEquals(count == 102 ? Optional.empty()
+                    : Optional.of(active.equals("White") ? BLACK : WHITE), state.getWinner());
+        } else if (accepted) {
+            assertTrue(state.getWinner().isEmpty());
+        }
+        if (state.isGameOver()) {
+            assertFalse(state.claimFiftyMoveDraw(board));
+            assertFalse(state.canClaimFiftyMoveDraw());
+            assertFalse(state.checkTimeout(board));
+            assertEquals(expected, state.getStatus());
+            assertEquals(MoveResult.Status.GAME_OVER, state.makeMove(board,
+                    new Location(6, 4), new Location(5, 4)).getStatus());
+        }
+        long activeSeconds = remaining == -2 ? -1L : accepted ? 1L : 0L;
+        long otherSeconds = remaining == -2 ? -1L : 60L;
+        assertRemaining(clock, active.equals("White") ? activeSeconds : otherSeconds,
+                active.equals("Black") ? activeSeconds : otherSeconds);
+        if (accepted && remaining > 0) {
+            clock.start();
+            assertRemaining(clock, active.equals("White") ? 0L : 60L,
+                    active.equals("Black") ? 0L : 60L);
+        }
+        EasyMock.verify(source);
+    }
+
 }
