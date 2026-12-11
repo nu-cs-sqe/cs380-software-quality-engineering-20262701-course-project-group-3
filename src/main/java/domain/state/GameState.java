@@ -19,6 +19,9 @@ import java.util.Objects;
 import java.util.EnumSet;
 
 public class GameState {
+    private static final int FIFTY_MOVE_HALFMOVES = 100;
+    private static final int SEVENTY_FIVE_MOVE_HALFMOVES = 150;
+
     private final String whitePlayerName;
     private final String blackPlayerName;
     private PieceColor activeColor = PieceColor.WHITE;
@@ -81,6 +84,14 @@ public class GameState {
         return status != Status.IN_PROGRESS;
     }
 
+    /** Returns the checked active king only while gameplay is in progress. */
+    public Optional<Location> getCheckedKingLocation(Board board) {
+        if (isGameOver() || !board.isKingAttacked(activeColor)) {
+            return Optional.empty();
+        }
+        return board.findKing(activeColor);
+    }
+
     public Optional<PieceColor> getWinner() {
         if (status == Status.CHECKMATE) {
             return Optional.of(opposingColor());
@@ -109,7 +120,6 @@ public class GameState {
 
         // A timeout takes precedence over a resignation.
         if (checkTimeout(board)) {
-            clock.pause();
             return new MoveResult(MoveResult.Status.TIMED_OUT, null);
         }
 
@@ -121,7 +131,7 @@ public class GameState {
                 : winnerColor;
 
         status = Status.RESIGNATION;
-        clock.pause();
+        clock.freezeAtCheckpoint();
 
         return new MoveResult(MoveResult.Status.RESIGNED, null);
     }
@@ -138,7 +148,32 @@ public class GameState {
     }
 
     private PieceColor opposingColor() {
-        return activeColor == PieceColor.WHITE ? PieceColor.BLACK : PieceColor.WHITE;
+        return oppositeColor(activeColor);
+    }
+
+    public boolean canClaimFiftyMoveDraw() {
+        return !isGameOver() && halfmoveClock >= FIFTY_MOVE_HALFMOVES;
+    }
+
+    /** Claims a draw only after a non-expired checkpoint and 100 completed halfmoves. */
+    public boolean claimFiftyMoveDraw(Board board) {
+        if (checkTimeout(board) || !canClaimFiftyMoveDraw()) {
+            return false;
+        }
+        clock.freezeAtCheckpoint();
+        status = Status.FIFTY_MOVE_DRAW;
+        return true;
+    }
+
+    /** Completes a mutually accepted draw unless the game has already ended or expired. */
+    public boolean agreeDraw(Board board) {
+        Objects.requireNonNull(board, "Board cannot be null.");
+        if (isGameOver() || checkTimeout(board)) {
+            return false;
+        }
+        status = Status.DRAW_AGREEMENT;
+        clock.freezeAtCheckpoint();
+        return true;
     }
 
     public int getHalfmoveClock() {
@@ -169,14 +204,9 @@ public class GameState {
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
-        switch (color) {
-            case WHITE:
-                return piecesCapturedByWhitePlayer.get(type);
-            case BLACK:
-                return piecesCapturedByBlackPlayer.get(type);
-            default:
-                throw new IllegalArgumentException("Invalid piece color");
-        }
+        Objects.requireNonNull(color, "Piece color cannot be null.");
+        return (color == PieceColor.WHITE
+                ? piecesCapturedByWhitePlayer : piecesCapturedByBlackPlayer).get(type);
     }
 
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
@@ -416,6 +446,8 @@ public class GameState {
         } else if (board.hasInsufficientMatingMaterial(PieceColor.WHITE)
                 && board.hasInsufficientMatingMaterial(PieceColor.BLACK)) {
             status = Status.INSUFFICIENT_MATERIAL;
+        } else if (halfmoveClock >= SEVENTY_FIVE_MOVE_HALFMOVES) {
+            status = Status.SEVENTY_FIVE_MOVE_DRAW;
         } else {
             status = Status.IN_PROGRESS;
         }
@@ -472,6 +504,21 @@ public class GameState {
 
         moveHistory.add(move);
 
+        recordCapture(move);
+
+        updateCastlingRights(move);
+        updateCountersAndEnPassant(move);
+
+        activeColor = oppositeColor(activeColor);
+
+        updatePositionStatus(board);
+
+        clock.finishMove(isGameOver());
+
+        return new MoveResult(MoveResult.Status.SUCCESS, move);
+    }
+
+    private void recordCapture(Move move) {
         if (move.getCapturedPiece().isPresent()) {
             PieceType capturedPieceType = move.getCapturedPiece().get().getType();
 
@@ -479,22 +526,8 @@ public class GameState {
                     ? piecesCapturedByWhitePlayer
                     : piecesCapturedByBlackPlayer;
 
-            // Increment captured count for captured piece type
             targetMap.merge(capturedPieceType, 1, Integer::sum);
         }
-
-        updateCastlingRights(move);
-        updateCountersAndEnPassant(move);
-
-        activeColor = activeColor == PieceColor.WHITE
-                ? PieceColor.BLACK
-                : PieceColor.WHITE;
-
-        updatePositionStatus(board);
-
-        clock.finishMove(isGameOver());
-
-        return new MoveResult(MoveResult.Status.SUCCESS, move);
     }
 
     private void updateCastlingRights(Move move) {

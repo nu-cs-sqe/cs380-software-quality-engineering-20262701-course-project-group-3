@@ -38,12 +38,12 @@ public class MainView extends JFrame {
     }
 
     /**
-     * Stops clock updates before disposing of the game window.
+     * Releases session resources before disposing of the game window.
      */
     @Override
     public void dispose() {
         if (gameStatsView != null) {
-            gameStatsView.stopClockUpdates();
+            gameStatsView.disposeSession();
         }
         super.dispose();
     }

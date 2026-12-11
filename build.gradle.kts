@@ -67,12 +67,42 @@ pitest {
     targetClasses.set(
         setOf(
             "domain.*",
-            "domain.piece.*",
-            "domain.state.*"
+            "ui.*"
         )
     )
 
-    targetTests.set(setOf("domain.*"))
+    targetTests.set(
+        setOf(
+            "domain.*",
+            "ui.*"
+        )
+    )
+
+    excludedClasses.set(
+        setOf(
+            // View classes and their nested classes
+            "ui.BoardView*",
+            "ui.GameStatsView*",
+            "ui.LanguageSelectView*",
+            "ui.MainView*",
+            "ui.PromotionDialogView*",
+            "ui.WelcomeView*",
+            "ui.TimeControlSelector*",
+
+            // Application entry point and session
+            "ui.Main",
+            "ui.Main\$*",
+
+            // Enum classes
+            "domain.TimeControl",
+            "domain.ValidationException\$Field",
+            "domain.piece.PieceColor",
+            "domain.piece.PieceType",
+            "domain.state.MoveType",
+            "domain.state.MoveResult\$Status",
+            "domain.state.Status"
+        )
+    )
 
     outputFormats.set(setOf("HTML", "XML"))
     timestampedReports.set(false)

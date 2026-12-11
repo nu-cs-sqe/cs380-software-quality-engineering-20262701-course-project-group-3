@@ -5,11 +5,14 @@ import domain.locale.I18n;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class PlayerNameValidator {
+public final class PlayerNameValidator {
     private static final int MAX_LENGTH = 26;
 
     private static final String ALPHANUMERIC_REGEX = ".*[a-zA-Z0-9].*";
     private static final String ALLOWED_CHARACTERS_REGEX = "^[a-zA-Z0-9_. ]+$";
+
+    private PlayerNameValidator() {
+    }
 
     public static void validateLength(String player1Name, String player2Name)
             throws ValidationException {

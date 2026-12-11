@@ -13,10 +13,16 @@ import domain.piece.Rook;
 import domain.piece.Bishop;
 import domain.piece.Knight;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 
 public final class Move {
+    private static final Map<PieceType, Function<PieceColor, Piece>> PROMOTION_FACTORIES =
+            Map.of(PieceType.QUEEN, Queen::new, PieceType.ROOK, Rook::new,
+                    PieceType.BISHOP, Bishop::new, PieceType.KNIGHT, Knight::new);
+
     private final Location from;
     private final Location to;
     private final Piece movedPiece;
@@ -75,7 +81,7 @@ public final class Move {
             throw new IllegalArgumentException("Only pawns can promote");
         }
 
-        if (promotion == PieceType.KING || promotion == PieceType.PAWN) {
+        if (!PROMOTION_FACTORIES.containsKey(promotion)) {
             throw new IllegalArgumentException("Invalid promotion piece");
         }
 
@@ -88,33 +94,26 @@ public final class Move {
     private static void validateSpecialMove(
             MoveType moveType, Piece movedPiece, Piece capturedPiece,
             PieceType promotion) {
-        switch (moveType) {
-            case NORMAL:
-                break;
-            case CASTLE:
-                if (promotion != null) {
-                    throw new IllegalArgumentException("Castling cannot include promotion");
-                }
-                if (capturedPiece != null) {
-                    throw new IllegalArgumentException("Castling cannot capture pieces");
-                }
-                if (!(movedPiece instanceof King)) {
-                    throw new IllegalArgumentException("Only kings can castle");
-                }
-                break;
-            case EN_PASSANT:
-                if (!(capturedPiece instanceof Pawn)) {
-                    throw new IllegalArgumentException("En passant requires a captured pawn");
-                }
-                if (!(movedPiece instanceof Pawn)) {
-                    throw new IllegalArgumentException("Only pawns can perform en passant");
-                }
-                if (promotion != null) {
-                    throw new IllegalArgumentException("En passant cannot include promotion");
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported move type");
+        if (moveType == MoveType.CASTLE) {
+            if (promotion != null) {
+                throw new IllegalArgumentException("Castling cannot include promotion");
+            }
+            if (capturedPiece != null) {
+                throw new IllegalArgumentException("Castling cannot capture pieces");
+            }
+            if (!(movedPiece instanceof King)) {
+                throw new IllegalArgumentException("Only kings can castle");
+            }
+        } else if (moveType == MoveType.EN_PASSANT) {
+            if (!(capturedPiece instanceof Pawn)) {
+                throw new IllegalArgumentException("En passant requires a captured pawn");
+            }
+            if (!(movedPiece instanceof Pawn)) {
+                throw new IllegalArgumentException("Only pawns can perform en passant");
+            }
+            if (promotion != null) {
+                throw new IllegalArgumentException("En passant cannot include promotion");
+            }
         }
     }
 
@@ -135,19 +134,7 @@ public final class Move {
             return movedPiece;
         }
 
-        switch (promotion) {
-            case QUEEN:
-                return new Queen(movedPiece.getColor());
-            case ROOK:
-                return new Rook(movedPiece.getColor());
-            case BISHOP:
-                return new Bishop(movedPiece.getColor());
-            case KNIGHT:
-                return new Knight(movedPiece.getColor());
-            default:
-                throw new IllegalArgumentException(
-                        "Invalid promotion piece");
-        }
+        return PROMOTION_FACTORIES.get(promotion).apply(movedPiece.getColor());
     }
 
     public static boolean requiresPromotion(
