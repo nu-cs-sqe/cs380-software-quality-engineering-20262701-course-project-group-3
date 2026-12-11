@@ -62,8 +62,8 @@ class CapturedPiecesIntegrationTest {
             GameStatsView view = new GameStatsView("White", "Black", clock, controller);
             JPanel content = view.createContentPanel(new JPanel());
             BorderLayout layout = (BorderLayout) content.getLayout();
-            PlayerPanel white = (PlayerPanel) layout.getLayoutComponent(BorderLayout.SOUTH);
-            PlayerPanel black = (PlayerPanel) layout.getLayoutComponent(BorderLayout.NORTH);
+            PlayerPanelView white = (PlayerPanelView) layout.getLayoutComponent(BorderLayout.SOUTH);
+            PlayerPanelView black = (PlayerPanelView) layout.getLayoutComponent(BorderLayout.NORTH);
             assertEquals(PieceColor.BLACK, white.capturedColor);
             assertEquals(PieceColor.WHITE, black.capturedColor);
             controller.addListener(view);
@@ -147,7 +147,7 @@ class CapturedPiecesIntegrationTest {
         return new Location('8' - algebraic.charAt(1), algebraic.charAt(0) - 'a');
     }
 
-    private static void assertDisplay(GameState state, JPanel content, PlayerPanel white, PlayerPanel black) {
+    private static void assertDisplay(GameState state, JPanel content, PlayerPanelView white, PlayerPanelView black) {
         PlayerPanelTest.assertCaptured(white, state.getPiecesCapturedByWhitePlayer(), 18);
         PlayerPanelTest.assertCaptured(black, state.getPiecesCapturedByBlackPlayer(), 18);
         List<String> expected = new ArrayList<>();

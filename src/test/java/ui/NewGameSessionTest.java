@@ -428,8 +428,8 @@ class NewGameSessionTest {
                 assertTrue(old.controller.getLastMove().isPresent());
                 old.controller.handleSquareClick(square("c2"));
                 assertTrue(old.controller.getSelectedLocation().isPresent());
-                assertTrue(components(oldContent).stream().filter(c -> c instanceof PlayerPanel)
-                        .map(c -> (PlayerPanel) c).anyMatch(p -> p.captured.getComponentCount() > 1));
+                assertTrue(components(oldContent).stream().filter(c -> c instanceof PlayerPanelView)
+                        .map(c -> (PlayerPanelView) c).anyMatch(p -> p.captured.getComponentCount() > 1));
                 assertTrue(old.controller.offerDraw(color -> true));
                 old.statsView.disposeSession();
                 time.addAndGet(5 * SECOND);
@@ -448,8 +448,8 @@ class NewGameSessionTest {
                         label(content, "whiteClockLabel"));
                 assertEquals(I18n.get().t("gameStatsView.clockLabel", "03:00"),
                         label(content, "blackClockLabel"));
-                assertEquals(2L, components(content).stream().filter(c -> c instanceof PlayerPanel)
-                        .map(c -> (PlayerPanel) c).filter(p -> p.captured.getComponentCount() == 1)
+                assertEquals(2L, components(content).stream().filter(c -> c instanceof PlayerPanelView)
+                        .map(c -> (PlayerPanelView) c).filter(p -> p.captured.getComponentCount() == 1)
                         .count());
                 for (var move : old.state.getMoveHistory()) {
                     assertFalse(components(content).stream().filter(c -> c instanceof JLabel)

@@ -18,7 +18,7 @@ import java.util.Map;
  * <u>PlayerPanel</u>
  * <p> A panel whose labels and captured pieces are arranged vertically.
  */
-class PlayerPanel extends ScalingPanelView {
+class PlayerPanelView extends ScalingPanelView {
     private static final int CAPTURED_ICON_SIZE = 18;
     private static final PieceType[] CAPTURED_DISPLAY_ORDER = {
         PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
@@ -30,7 +30,7 @@ class PlayerPanel extends ScalingPanelView {
     Map<PieceType, Integer> capturedCounts = new HashMap<>();
     Runnable onRescale = () -> this.renderCaptured(capturedCounts);
 
-    PlayerPanel(Color textColor, PieceColor capturedColor) {
+    PlayerPanelView(Color textColor, PieceColor capturedColor) {
         super(textColor);
         this.capturedColor = capturedColor;
         captured.setOpaque(false);

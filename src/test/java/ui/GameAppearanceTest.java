@@ -67,8 +67,8 @@ class GameAppearanceTest {
         Color purple = new Color(104, 76, 150);
         Color lavender = new Color(230, 220, 245);
         BorderLayout layout = (BorderLayout) content.getLayout();
-        PlayerPanel black = (PlayerPanel) layout.getLayoutComponent(BorderLayout.NORTH);
-        PlayerPanel white = (PlayerPanel) layout.getLayoutComponent(BorderLayout.SOUTH);
+        PlayerPanelView black = (PlayerPanelView) layout.getLayoutComponent(BorderLayout.NORTH);
+        PlayerPanelView white = (PlayerPanelView) layout.getLayoutComponent(BorderLayout.SOUTH);
         assertEquals(purple, content.getBackground());
         assertEquals(purple, layout.getLayoutComponent(BorderLayout.CENTER).getBackground());
         assertEquals(purple, view.gameStatusLabel.getParent().getBackground());

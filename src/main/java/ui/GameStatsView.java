@@ -71,8 +71,8 @@ public final class GameStatsView implements GameStateListener {
     private Runnable newGameAction;
     private Runnable rematchAction;
 
-    private final PlayerPanel whitePanel = new PlayerPanel(Color.BLACK, PieceColor.BLACK);
-    private final PlayerPanel blackPanel = new PlayerPanel(Color.BLACK, PieceColor.WHITE);
+    private final PlayerPanelView whitePanel = new PlayerPanelView(Color.BLACK, PieceColor.BLACK);
+    private final PlayerPanelView blackPanel = new PlayerPanelView(Color.BLACK, PieceColor.WHITE);
     private final JButton resignButton = new JButton(
             I18n.get().t("gameStatsView.resignButton"));
 

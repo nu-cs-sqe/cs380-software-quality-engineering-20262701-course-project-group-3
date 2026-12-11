@@ -725,8 +725,8 @@ class GameStatsViewTest {
                 assertEquals(black, namedLabel(view, "blackClockLabel"));
                 assertTrue(hasLabelContaining(view, state.getMoveHistory().get(0).toAlgebraicNotation()));
                 for (Component component : allComponents(view)) {
-                    if (component instanceof PlayerPanel) {
-                        PlayerPanel panel = (PlayerPanel) component;
+                    if (component instanceof PlayerPanelView) {
+                        PlayerPanelView panel = (PlayerPanelView) component;
                         if (panel.capturedColor == PieceColor.BLACK) {
                             assertEquals(2, panel.captured.getComponentCount());
                             JLabel icon = (JLabel) panel.captured.getComponent(1);

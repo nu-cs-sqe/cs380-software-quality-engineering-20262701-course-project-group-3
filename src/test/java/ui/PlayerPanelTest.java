@@ -25,7 +25,7 @@ class PlayerPanelTest {
     @CsvSource({"WHITE, 1", "BLACK, 1", "WHITE, 3", "BLACK, 3"})
     void renderCaptured_CountColorTypeAndRescale_MatchesSprites(PieceColor color, int count) {
         SwingTestSupport.onEventThread(() -> {
-            PlayerPanel panel = new PlayerPanel(Color.WHITE, color);
+            PlayerPanelView panel = new PlayerPanelView(Color.WHITE, color);
             panel.init(new JLabel("Player"), new JLabel("Clock"));
             JPanel parent = new JPanel();
             parent.setSize(400, 400);
@@ -67,7 +67,7 @@ class PlayerPanelTest {
         }
     }
 
-    static void assertCaptured(PlayerPanel panel, Map<PieceType, Integer> counts, int size) {
+    static void assertCaptured(PlayerPanelView panel, Map<PieceType, Integer> counts, int size) {
         assertSame(panel.capturedTitle, panel.captured.getComponent(0));
         int index = 1;
         for (PieceType type : ORDER) {
