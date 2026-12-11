@@ -155,3 +155,12 @@ absence of extra events.
 | TC39: Unselectable square | Empty square, opponent piece, or blocked friendly piece; both colors; with or without selection | No selection or destinations; no domain mutation; no callbacks | :white_check_mark: |
 | TC40: Repeated source | Select pawn, switch to knight, click knight again; both colors | Valid selection switches; repeated click clears both selection and destinations; no move or callbacks | :white_check_mark: |
 | TC41: Repeated resignation | Resign twice or resign after agreed draw; both active colors | Exactly one status notification for the original terminal transition; no result overwrite, no move or turn event | :white_check_mark: |
+
+### Method under test: `handleSquareClick(Location)`
+
+Regression suite: `ControllerQualityTest`. The retirement check inspects the private collection solely to verify resource release.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-staleSelection: Selected piece removed | Select a pawn, remove it from Board, then click former legal destination | No move, no turn change, no history entry | :white_check_mark: |
+| TC01-deactivateListeners: Retire controller | Register a real listener, then deactivate | Controller drops its listener references and ignores later clicks | :white_check_mark: |

@@ -1,0 +1,60 @@
+package ui;
+
+import domain.Board;
+import domain.Location;
+import domain.state.GameState;
+import domain.state.Status;
+import java.lang.reflect.Field;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+import static domain.piece.PieceColor.WHITE;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ControllerQualityTest {
+    @Test
+    void handleSquareClick_StaleSource_DoesNotApplyMove() {
+        Board board = new Board(true);
+        GameState state = new GameState("Alice", "Bob");
+        BoardController controller = new BoardController(board, state);
+        Location source = new Location(6, 0);
+        Location destination = new Location(4, 0);
+        controller.handleSquareClick(source);
+        assertTrue(controller.getLegalDestinations().contains(destination));
+        board.setPiece(source, null);
+
+        controller.handleSquareClick(destination);
+
+        assertTrue(board.getPiece(destination).isEmpty());
+        assertTrue(state.getMoveHistory().isEmpty());
+        assertEquals(WHITE, state.getActiveColor());
+    }
+
+    @Test
+    void deactivate_RegisteredListener_ReleasesReferences() throws ReflectiveOperationException {
+        GameState state = new GameState("Alice", "Bob");
+        BoardController controller = new BoardController(new Board(true), state);
+        GameStateListener listener = new GameStateListener() { };
+        controller.addListener(listener);
+        Field field = BoardController.class.getDeclaredField("listeners");
+        field.setAccessible(true);
+        assertEquals(List.of(listener), field.get(controller));
+
+        controller.deactivate();
+        controller.handleSquareClick(new Location(6, 0));
+
+        assertEquals(List.of(), field.get(controller));
+        assertTrue(controller.getSelectedLocation().isEmpty());
+    }
+
+    @Test
+    void onGameStatusChanged_DefaultListener_AllowsResignation() {
+        GameState state = new GameState("Alice", "Bob");
+        BoardController controller = new BoardController(new Board(true), state);
+        controller.addListener(new GameStateListener() { });
+
+        controller.resign();
+
+        assertEquals(Status.RESIGNATION, state.getStatus());
+    }
+}

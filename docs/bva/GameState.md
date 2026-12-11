@@ -599,3 +599,19 @@ state.
 | TC186: Paused expired clock | Live domain with already exhausted and stopped clock | False; TIMEOUT; no extra time read | :white_check_mark: |
 | TC187: Previously terminal | Every terminal status including agreement; actual winner fixtures where applicable | False; no read, no change to outcome, winner or chess state | :white_check_mark: |
 | TC188: Accepted agreement remains terminal | Repeat agreement, move, claim, resign, evaluate and timeout after acceptance | Original result retained; no reads or moves; legal destinations/check empty | :white_check_mark: |
+
+### Method under test: `getLegalDestinations(Board, Location)`
+
+Regression suite: `GameStateQualityTest`. Preserves the existing defensive-list contract used by the controller.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-queryIndependence: Rejected source | Empty square, inactive pawn, or terminal game; modify the returned list | Independent mutable result; next query still empty and history unchanged | :white_check_mark: |
+
+### Method under test: `setStatus(Status)`
+
+Regression suite: `GameStateQualityTest`. Uses a deterministic injected time source.
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01-statusInProgress: Live clock | Set IN_PROGRESS while a timed game is running | White clock continues to count down; no pause | :white_check_mark: |
