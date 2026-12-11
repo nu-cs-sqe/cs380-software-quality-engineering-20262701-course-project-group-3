@@ -84,6 +84,40 @@ To launch the chess application in a graphical window, use the following:
 
 > gradlew.bat test
 
+## Software Requirements
+The application provides a graphical, two-player chess experience. Players can make legal moves, manage timed games, view move history, and receive notifications when a game reaches a terminal state.
+
+### Functional Requirements
+
+| ID    | Requirement                                                                             |
+|-------|-----------------------------------------------------------------------------------------|
+| FR-01 | The system shall display a standard chessboard.                                         |
+| FR-02 | The system shall allow players to select pieces and make legal moves.                   |
+| FR-03 | The system shall reject illegal moves.                                                  |
+| FR-04 | The system shall support captures, castling, en passant, and pawn promotion.            |
+| FR-05 | The system shall prevent moves that leave the player's king in check.                   |
+| FR-06 | The system shall alternate turns between White and Black.                               |
+| FR-07 | The system shall detect checkmate and stalemate.                                        |
+| FR-08 | The system shall detect draws caused by insufficient mating material.                   |
+| FR-09 | The system shall support player resignation and determine the resulting winner or draw. |
+| FR-10 | The system shall support timed games and detect timeouts.                               |
+| FR-11 | The system shall display player names, clocks, and captured pieces.                     |
+| FR-12 | The system shall maintain and display move history in algebraic notation.               |
+| FR-13 | The system shall display the current game status.                                       |
+| FR-14 | The system shall support English and French localization.                               |
+
+### Non-Functional Requirements
+
+| ID     | Requirement                                                                                             |
+|--------|---------------------------------------------------------------------------------------------------------|
+| NFR-01 | The application shall provide an intuitive graphical interface.                                         |
+| NFR-02 | The application shall maintain consistent board and panel layouts when resized.                         |
+| NFR-03 | The application shall use modular components to separate game logic from presentation logic.            |
+| NFR-04 | The application shall validate moves reliably according to chess rules.                                 |
+| NFR-05 | The application shall provide automated tests for important game functionality and boundary conditions. |
+| NFR-06 | The application shall support execution using Java 11.                                                  |
+| NFR-07 | The application shall provide clear feedback when a game ends.                                          |
+
 ## ⦿ Testing
 
 ### Code Coverage
