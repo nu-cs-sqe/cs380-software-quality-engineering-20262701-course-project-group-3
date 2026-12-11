@@ -56,3 +56,17 @@ Here are 2 formats as references. You can use any of them or a revised version o
 - **TC4: NAME OF THE TEST CASE** ( implemented in TC1 )
     - **State of the system**: abc
     - **Expected output**: abc
+
+## Project-wide maintenance convention
+
+Use Format 1 for new and updated cases, with the following consistent headings:
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC01: Descriptive case | Preconditions, input and boundary/equivalence partition | Exact observable outcome | :x: |
+
+Use one method heading per table (or explicitly list the related methods). Case IDs must be unique within the document. Historical method-local numbers can be retained with a method or section suffix to preserve links to existing test names (for example, `TC01-setPiece`). The complete reference is the class/document name and case ID.
+
+Use `:white_check_mark:` only for implemented cases and `:x:` for pending cases. Include the automated test name when practical. A passing suite alone does not prove that every documented expected result is asserted; check correspondence during class-specific review.
+
+For new tests, use `method_Condition_ExpectedResult`, clear arrange/act/assert separation, deterministic fixtures, and exact assertions. Use parameterized tests for equivalent cases with different data, and EasyMock only when an external time source or collaborator interaction requires it. Preserve existing regression coverage and historical test identities when refactoring.

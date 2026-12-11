@@ -15,8 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * <u>ScalingPanel</u>
- * <p> A panel whose fonts and padding scale with the size of its parent container.
+ * A panel whose fonts and padding scale with the size of its parent container.
  *
  * <p> Components added through {@link #addFooterLabel} are
  * registered with a base font size and rescaled whenever the parent is resized.
@@ -35,8 +34,7 @@ class ScalingPanel extends JPanel {
     protected final Color textColor;
 
     /**
-     * <u>ScalingPanel</u>
-     * <p> Creates a panel that'll organize stats vertically.
+     * Creates a panel that organizes statistics vertically.
      */
     ScalingPanel(Color textColor) {
         this.textColor = textColor;
@@ -46,8 +44,7 @@ class ScalingPanel extends JPanel {
     }
 
     /**
-     * <u>addFooterLabel</u>
-     * <p> Used to add text to a panel (allows text to scale).
+     * Adds a footer label that participates in scaling.
      */
     void addFooterLabel(JLabel label, int baseSize) {
         style(label, baseSize, Color.WHITE);
@@ -55,13 +52,12 @@ class ScalingPanel extends JPanel {
     }
 
     /**
-     * <u>style</u>
-     * <p> Applies the font, color, and alignment shared by all labels and registers
+     * Applies the font, color, and alignment shared by all labels and registers
      * the label for scaling.
      */
-    protected void style(JLabel label, int baseSize, Color textcolor) {
+    protected void style(JLabel label, int baseSize, Color labelColor) {
         label.setFont(new Font("Arial", Font.BOLD, baseSize));
-        label.setForeground(textcolor);
+        label.setForeground(labelColor);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         labels.add(label);
         baseSizes.add(baseSize);
@@ -95,25 +91,24 @@ class ScalingPanel extends JPanel {
     }
 
     /**
-     * <u>applyScale</u>
-     * <p> Rescales all registered fonts and padding to match the parent's size.
+     * Rescales all registered fonts and padding to match the parent's size.
      * Does nothing if the scale changed by less than 1%.
      */
     private void applyScale() {
         Container parent = getParent();
-        if (parent == null){
+        if (parent == null) {
             return;
         }
 
         double scale = computeScale(parent);
-        if (Math.abs(scale - lastScale) < 0.01){
+        if (Math.abs(scale - lastScale) < 0.01) {
             return;
         }
         lastScale = scale;
 
         for (int i = 0; i < labels.size(); i++) {
-            JComponent c = labels.get(i);
-            c.setFont(c.getFont().deriveFont((float) Math.round(baseSizes.get(i) * scale)));
+            JComponent label = labels.get(i);
+            label.setFont(label.getFont().deriveFont((float) Math.round(baseSizes.get(i) * scale)));
         }
 
         int pad = (int) Math.round(8 * scale);
@@ -122,8 +117,7 @@ class ScalingPanel extends JPanel {
     }
 
     /**
-     * <u>computeScale</u>
-     * <p> Computes the scale factor from the parent's smaller dimension. Subclasses
+     * Computes the scale factor from the parent's smaller dimension. Subclasses
      * override this to base scaling on something else.
      */
     double computeScale(Container parent) {

@@ -1,7 +1,9 @@
 package domain.locale;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.ResourceBundle;
 
 public class LocaleComboBoxItem {
     private final Locale locale;
@@ -15,15 +17,18 @@ public class LocaleComboBoxItem {
     }
 
     public static LocaleComboBoxItem[] supported() {
-        return new LocaleComboBoxItem[] {
-            new LocaleComboBoxItem(Locale.ENGLISH),
-            new LocaleComboBoxItem(Locale.FRENCH)
-        };
+        String languageTags = ResourceBundle.getBundle("i18n.locales", Locale.ROOT)
+                .getString("supported.locales");
+        return Arrays.stream(languageTags.split(","))
+                .map(String::trim)
+                .map(Locale::forLanguageTag)
+                .map(LocaleComboBoxItem::new)
+                .toArray(LocaleComboBoxItem[]::new);
     }
 
     @Override
     public String toString() {
-        return locale.getDisplayLanguage();
+        return locale.getDisplayName(locale);
     }
 
     @Override
