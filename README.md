@@ -32,7 +32,9 @@ piece movement including pawn promotion, castling, en passant, etc.
 Our implementation includes things such as:
 
 - Automatic detection of checkmate and stalemate.
-- Automatic detection of draws due to insufficient mating material.
+- Automatic detection of draws due to insufficient mating material and the seventy-five-move rule.
+- Fifty-move draw claims and draws by mutual agreement.
+- New Game and Rematch after game termination.
 - Resignation with winner determination.
 - Timeout handling, including insufficient mating material adjudication.
 - Game status and winner announcements.
@@ -43,7 +45,7 @@ Our implementation includes things such as:
 - Display of player names and active player.
 - Individual clocks for timed games.
 - Captured-piece tracking for both players.
-- Move history displayed in algebraic notation.
+- Move history displayed in coordinate-based algebraic-style notation.
 
 ### User Interface
 Our implementation includes things such as:
@@ -86,6 +88,10 @@ To launch the chess application in a graphical window, use the following:
 
 > gradlew.bat test
 
+## Playing the Game
+
+Choose English or French at startup, enter the player names, and select Untimed, Blitz (3 minutes), Rapid (10 minutes), or Classical (60 minutes). White moves first. Click an active player’s movable piece, then a highlighted destination. Select a promotion piece when prompted. During play, eligible players can claim a draw, offer a draw, or resign on their turn. After termination, use New Game or Rematch. See the [game rules](docs/requirements/game-rules.md) for detailed behavior.
+
 ## Software Requirements
 The application provides a graphical, two-player chess experience. Players can make legal moves, manage timed games, view move history, and receive notifications when a game reaches a terminal state.
 
@@ -104,9 +110,12 @@ The application provides a graphical, two-player chess experience. Players can m
 | FR-09 | The system shall support player resignation and determine the resulting winner or draw. |
 | FR-10 | The system shall support timed games and detect timeouts.                               |
 | FR-11 | The system shall display player names, clocks, and captured pieces.                     |
-| FR-12 | The system shall maintain and display move history in algebraic notation.               |
+| FR-12 | The system shall maintain and display move history in coordinate-based notation.               |
 | FR-13 | The system shall display the current game status.                                       |
 | FR-14 | The system shall support English and French localization.                               |
+| FR-15 | The system shall support fifty-move claims, automatic seventy-five-move draws and draws by agreement. |
+| FR-16 | The system shall support New Game and Rematch after termination. |
+| FR-17 | The system shall allow additional locales through resource files without Java source changes. |
 
 ### Non-Functional Requirements
 
@@ -149,7 +158,7 @@ The game state layer manages the overall progress of a chess game. The main comp
 | Component     | Responsibility                                                                                          |
 |---------------|---------------------------------------------------------------------------------------------------------|
 | `GameState`   | Tracks the active player, game status, and terminal conditions.                                         |
-| `PlayerState` | Maintains player-specific state and information during a game.                                          |
+| `PlayerState` | Standalone player-state model from an earlier design; live castling rights are managed by `GameState`. |
 | `Move`        | Represents a chess move, including its source, destination, moved piece, and relevant move information. |
 | `MoveResult`  | Represents the outcome of an attempted game action.                                                     |
 
@@ -203,28 +212,70 @@ The project uses automated tools to help enforce coding and quality standards:
 | JaCoCo     | Measures automated test coverage.                       |
 | PIT        | Evaluates test effectiveness through mutation testing.  |
 
-## ⦿ Testing
+## ⦿ Testing and Quality
 
-### Code Coverage
-JaCoCo is configured to automatically generate a code coverage report when running:
+Verified baseline: `9739d6b` (December 10, 2026). Production code, tests, and Gradle quality configuration are unchanged in `8e1ffe4`.
+
+| Quality measure | Verified result |
+|---|---|
+| JUnit | 1,244 passed; zero failures, errors or skips |
+| Required JaCoCo cyclomatic complexity | 667 covered, 0 missed (100%) |
+| Raw PIT mutation score | 855/863 killed (99.07%); 8 survivors, 0 not covered |
+| Checkstyle | Zero reported violations |
+| SpotBugs | Zero reported findings at the configured high-confidence level |
+
+Reproduce the reports from the repository root (use `gradlew.bat` instead of `./gradlew` in Windows Command Prompt):
+
 ```bash
-./gradlew.bat test
+./gradlew clean test jacocoTestReport complexityBadge
+./gradlew build
+./gradlew pitest
 ```
-Report: `build/reports/jacoco/test/html/index.html`
 
-Current coverage is incomplete, particularly in `domain.piece` and `domain.state`. No minimum coverage threshold is enforced.
-### Mutation Testing
-PIT is configured to run mutation testing with:
-```bash
-./gradlew.bat pitest
-```
-Report: `build/reports/pitest/index.html`
+- JaCoCo: `build/reports/jacoco/test/html/index.html`
+- PIT: `build/reports/pitest/index.html` and `build/reports/pitest/mutations.xml`
+- JUnit: `build/reports/tests/test/index.html`
+- Checkstyle and SpotBugs: `build/reports/checkstyle/` and `build/reports/spotbugs/`
 
-Mutation testing currently targets the `domain` packages and excludes Swing UI classes. No minimum mutation coverage threshold is enforced.
-### Others
-- **Checkstyle:** Configured with team-specific rules in `config/checkstyle/`. Both `checkstyleMain` and `checkstyleTest` pass.
-- **SpotBugs:** Configured to analyze production and test code. Run `./gradlew.bat spotbugsMain spotbugsTest` to generate HTML reports under `build/reports/spotbugs/`. Only high-priority warnings are reported and treated as build failures. Medium-priority findings are reviewed and addressed as necessary. Before applying this threshold, the analysis identified two remaining medium-priority warnings: an intentional MVC controller reference in `BoardView` and an unused game-status field in `GameState` reserved for upcoming functionality.
-- **TDD Violation:** `GameState` was merged into `main` without corresponding tests, violating the required TDD workflow. This historical violation was identified in the [Week 7 instructor code review (PR #23)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/23).
+The Gradle build, SpotBugs and PIT workflow badges indicate CI execution status; the missed-complexity badge reports the configured JaCoCo metric. The PIT workflow does not enforce a minimum mutation score; inspect the mutation report and [survivor analysis](docs/mutation-testing.md).
+
+### Integration Testing
+
+Two main features are covered by integration suites using application components:
+
+| Feature | Test suite |
+|---|---|
+| Captured-piece rendering and synchronization after moves | [CapturedPiecesIntegrationTest](src/test/java/ui/CapturedPiecesIntegrationTest.java) |
+| New Game and Rematch, including state reset and resource lifecycle | [NewGameSessionTest](src/test/java/ui/NewGameSessionTest.java) |
+
+### Internationalization
+
+English and French are selectable at startup. To add another language, translate the root bundle (`messages.properties`) into a new locale-specific bundle and register its language tag in [`locales.properties`](src/main/resources/i18n/locales.properties). No existing Java code changes are required. The [localization documentation](docs/bva/I18n.md#adding-another-language-resource-only) explains the procedure; [LocalizationMaintenanceTest](src/test/java/domain/locale/LocalizationMaintenanceTest.java) verifies resource-based registration and translation consistency.
+
+## Special Decisions and Exceptions
+
+- **Cyclomatic coverage:** View classes, Main (including its nested session), and enum classes are excluded as specified by the coverage rubric. `TimeControlSelector` (including its renderer) is treated as a View because it extends Swing's `JComboBox` and handles presentation and selection rather than chess rules. No required complexity units are missed under this classification.
+- **Mutation testing:** PIT includes domain and UI production code and tests, with View, Main and enum exclusions aligned to the team's interpretation of the coverage scope. The eight surviving mutants have individual equivalence arguments under the supported application contract, including symmetric attack offsets and scaling invariants. The raw score is 99.07%; the classified non-equivalent score is 100% under these assumptions. No individual mutant is suppressed. The mutation exclusions and equivalence assumptions are detailed in [mutation testing](docs/mutation-testing.md).
+- **Gameplay scope:** Local two-player chess only. Repetition-based draws, prospective fifty-move claims, exhaustive dead-position and mate-reachability analysis, persistent draw offers, and tournament administration are outside the supported scope. Timeout and resignation use material-based adjudication. Resignation is immediate for the active player; New Game and Rematch are available only after termination. Move history uses coordinate-based notation rather than full SAN or PGN. See [game rules and limitations](docs/requirements/game-rules.md#scope-and-intentional-limitations).
+- **Static analysis:** SpotBugs reports high-confidence findings; zero reported findings does not imply zero findings at all confidence levels.
+- **Development process:** Early `GameState` code was merged without corresponding tests, a historical TDD violation discussed in [Week 7 feedback (PR #23)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/23). The team addressed the feedback in [issue #30](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/30) and subsequently added tests and documented TDD work. This exception is retained for transparency. Weekly reporting was required from Week 4; no completed entries were recorded in Week 3.
+
+## Documentation and Development Evidence
+
+| Resource | Location |
+|---|---|
+| Detailed requirements and supported rules | [Game rules](docs/requirements/game-rules.md) |
+| Architecture and design | [System design](docs/design/README.md), [PlantUML diagram](docs/design/chess-system-design.puml) |
+| Boundary value analysis and equivalence partitions | [BVA directory](docs/bva/) |
+| Automated tests | [Test source](src/test/java/) |
+| Mutation testing and equivalence analysis | [Mutation testing](docs/mutation-testing.md) |
+| Team standards and Clean Code conventions | [Coding standards](docs/coding-standards.md), [Checkstyle configuration](config/checkstyle/) |
+| Instructor review | [Feedback](docs/instructor-code-review.md), [Week 7 PR](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/23) |
+| Weekly planning and progress | [Weekly reports](docs/weekly-reports.md) |
+| CI configuration and results | [Workflows](.github/workflows/), [Actions](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/actions) |
+| Project management and peer review | [Issues](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues), [Pull requests](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pulls) |
+
+The team uses issue-based task planning, protected `main` with required PR approval, and automated CI checks. Representative development history includes [pawn promotion (PR #93)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/93), [clock switching (PR #79)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/79), [new game and rematch (PR #110)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/110), and [final quality audit (PR #114)](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/pull/114). These retain BVA, incremental test/implementation, and peer-review history.
 
 ## Acknowledgements
 1. Images used in the project are under Creative Commons License and can be found at:
