@@ -52,7 +52,11 @@ public final class SpriteCache {
         String path = "sprites/" + color.name().toLowerCase(Locale.ROOT) + "_"
                 + type.name().toLowerCase(Locale.ROOT) + ".png";
 
-        try (InputStream in = SpriteCache.class.getClassLoader().getResourceAsStream(path)) {
+        return readSprite(SpriteCache.class.getClassLoader().getResourceAsStream(path), path);
+    }
+
+    static BufferedImage readSprite(InputStream resource, String path) {
+        try (InputStream in = resource) {
             if (in == null) {
                 throw new IllegalStateException("Missing sprite resource: " + path);
             }
