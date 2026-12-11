@@ -45,10 +45,9 @@ the corresponding public functionality becomes available.
 
 ### Method under test: `setStatus()`
 
-| Test case                   | System under test                                                    | Expected output                                  | Implemented?       |
-|-----------------------------|----------------------------------------------------------------------|--------------------------------------------------|--------------------|
-| TC1: In-progress status     | Running clock; call `setStatus(IN_PROGRESS)`, then advance time      | Game is not over; clock keeps counting down      | :x:                |
-| TC2: Terminal status        | Running clock; call `setStatus()` with TIMEOUT, CHECKMATE, STALEMATE or COMPLETE, then advance time | Game is over; clock is paused | :white_check_mark: |
+| Test case               | System under test                                                                                   | Expected output                             | Implemented?       |
+|-------------------------|-----------------------------------------------------------------------------------------------------|---------------------------------------------|--------------------|
+| TC1: In-progress status | Running clock; call `setStatus(IN_PROGRESS)`, then advance time                                     | Game is not over; clock keeps counting down | :x:                |
 
 ### Method under test: `createMove()`
 
