@@ -21,7 +21,7 @@ import java.util.List;
  * <p> Components added through {@link #addFooterLabel} are
  * registered with a base font size and rescaled whenever the parent is resized.
  */
-class ScalingPanel extends JPanel {
+class ScalingPanelView extends JPanel {
     static final double MIN_SCALE = 0.5;
 
     private static final int BASE_SIZE = 400;
@@ -38,7 +38,7 @@ class ScalingPanel extends JPanel {
      * <u>ScalingPanel</u>
      * <p> Creates a panel that'll organize stats vertically.
      */
-    ScalingPanel(Color textColor) {
+    ScalingPanelView(Color textColor) {
         this.textColor = textColor;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setOpaque(true);

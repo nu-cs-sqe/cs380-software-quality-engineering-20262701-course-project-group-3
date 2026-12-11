@@ -76,7 +76,7 @@ public final class GameStatsView implements GameStateListener {
     private final JButton resignButton = new JButton(
             I18n.get().t("gameStatsView.resignButton"));
 
-    private final ScalingPanel historyPanel = new ScalingPanel(Color.WHITE) {
+    private final ScalingPanelView historyPanel = new ScalingPanelView(Color.WHITE) {
         @Override
         double computeScale(Container parent) {
             int board = boardSide(parent.getWidth(), parent.getHeight());
@@ -312,14 +312,14 @@ public final class GameStatsView implements GameStateListener {
      */
     public JPanel createContentPanel(Component boardView) {
         JPanel content = new JPanel(new BorderLayout());
-        content.setBackground(ScalingPanel.BACKGROUND_COLOR);
+        content.setBackground(ScalingPanelView.BACKGROUND_COLOR);
 
         content.add(blackPanel, BorderLayout.NORTH);
 
         JPanel center = new JPanel(
                 new MainView.BoardWithHistoryLayout(boardView, historyPanel)
         );
-        center.setBackground(ScalingPanel.BACKGROUND_COLOR);
+        center.setBackground(ScalingPanelView.BACKGROUND_COLOR);
         center.add(boardView);
         center.add(historyPanel);
         content.add(center, BorderLayout.CENTER);

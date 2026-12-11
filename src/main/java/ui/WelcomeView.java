@@ -42,7 +42,7 @@ public class WelcomeView extends JFrame {
 
     private void createWelcomeScreenUI() {
         JPanel welcomePanel = new JPanel(new GridBagLayout());
-        welcomePanel.setBackground(ScalingPanel.BACKGROUND_COLOR);
+        welcomePanel.setBackground(ScalingPanelView.BACKGROUND_COLOR);
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(10, 10, 10, 10);

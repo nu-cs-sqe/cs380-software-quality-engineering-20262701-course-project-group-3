@@ -18,7 +18,7 @@ import java.util.Map;
  * <u>PlayerPanel</u>
  * <p> A panel whose labels and captured pieces are arranged vertically.
  */
-class PlayerPanel extends ScalingPanel {
+class PlayerPanel extends ScalingPanelView {
     private static final int CAPTURED_ICON_SIZE = 18;
     private static final PieceType[] CAPTURED_DISPLAY_ORDER = {
         PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT, PieceType.PAWN
