@@ -20,10 +20,10 @@
 - **TC6: Top right out of bounds w/ integer max** ( :white_check_mark: )
     - **State of the system**: Call `Location()` constructor with `x = Int.MAX_VALUE`, `y = Int.MAX_VALUE`
     - **Expected output**: `IllegalArgumentException` is thrown
-- **TC7: Column below lower bound** ( :x: )
+- **TC7: Column below lower bound** ( :white_check_mark: )
   - **State of the system**: Call `Location()` constructor with `row = 0`, `col = -1`
   - **Expected output**: `IllegalArgumentException` is thrown
-- **TC8: Column above upper bound** ( :x: )
+- **TC8: Column above upper bound** ( :white_check_mark: )
   - **State of the system**: Call `Location()` constructor with `row = 0`, `col = 8`
   - **Expected output**: `IllegalArgumentException` is thrown
 

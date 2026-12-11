@@ -51,6 +51,16 @@ public class LocationTest {
     }
 
     @Test
+    void Location_ColBelowMinimum_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new Location(0, -1));
+    }
+
+    @Test
+    void Location_ColAboveMaximum_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new Location(0, 8));
+    }
+
+    @Test
     void equals_Null_ReturnsFalse() {
         Location location = new Location(4, 4);
         assertFalse(location.equals(null));
