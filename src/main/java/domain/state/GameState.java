@@ -117,7 +117,6 @@ public class GameState {
 
         // A timeout takes precedence over a resignation.
         if (checkTimeout(board)) {
-            clock.pause();
             return new MoveResult(MoveResult.Status.TIMED_OUT, null);
         }
 
@@ -202,14 +201,9 @@ public class GameState {
     }
 
     public int getCapturedPieceCount(PieceColor color, PieceType type) {
-        switch (color) {
-            case WHITE:
-                return piecesCapturedByWhitePlayer.get(type);
-            case BLACK:
-                return piecesCapturedByBlackPlayer.get(type);
-            default:
-                throw new IllegalArgumentException("Invalid piece color");
-        }
+        Objects.requireNonNull(color, "Piece color cannot be null.");
+        return (color == PieceColor.WHITE
+                ? piecesCapturedByWhitePlayer : piecesCapturedByBlackPlayer).get(type);
     }
 
     public boolean leavesKingAttacked(Board board, PieceColor mover, Move move) {
