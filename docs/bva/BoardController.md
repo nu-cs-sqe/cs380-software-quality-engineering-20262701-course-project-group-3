@@ -145,7 +145,7 @@ state.
 
 | Test case | System under test | Expected output | Implemented? |
 | --- | --- | --- | --- |
-| TC38: Null click | No selection or selected pawn; null input | Ignore; preserve selection and game state | Planned |
-| TC39: Unselectable square | Empty square, opponent piece, or blocked friendly piece; both colors; with or without selection | No selection or destinations; no domain mutation; no callbacks | Planned |
-| TC40: Repeated source | Select pawn, switch to knight, click knight again; both colors | Valid selection switches; repeated click clears both selection and destinations; no move or callbacks | Planned |
-| TC41: Repeated resignation | Resign twice or resign after agreed draw; both active colors | Exactly one status notification for the original terminal transition; no result overwrite, no move or turn event | Planned |
+| TC38: Null click | No selection or selected pawn; null input | Ignore; preserve selection and game state | :white_check_mark: |
+| TC39: Unselectable square | Empty square, opponent piece, or blocked friendly piece; both colors; with or without selection | No selection or destinations; no domain mutation; no callbacks | :white_check_mark: |
+| TC40: Repeated source | Select pawn, switch to knight, click knight again; both colors | Valid selection switches; repeated click clears both selection and destinations; no move or callbacks | :white_check_mark: |
+| TC41: Repeated resignation | Resign twice or resign after agreed draw; both active colors | Exactly one status notification for the original terminal transition; no result overwrite, no move or turn event | :white_check_mark: |

@@ -1219,7 +1219,7 @@ class BoardControllerTest {
 
     @ParameterizedTest
     @CsvSource({"WHITE, 4, 0", "WHITE, 1, 0", "WHITE, 7, 0",
-            "BLACK, 4, 0", "BLACK, 6, 0", "BLACK, 0, 0"})
+                "BLACK, 4, 0", "BLACK, 6, 0", "BLACK, 0, 0"})
     void handleSquareClick_UnselectableSquare_ClearsSelection(PieceColor color, int row, int col) {
         Board board = new Board(true);
         GameState state = new GameState("White", "Black");

@@ -1,6 +1,6 @@
 # Chess Game Rules and Requirements
 
-This document describes the supported local two-player chess game. The primary user stories are [#3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [#36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), and [#86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86). See [BVA](../bva/README.md) for test cases.
+This document describes the supported local two-player chess game. The primary user stories are [#3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [#36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), and [#86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86). See [acceptance audit](acceptance-audit.md) for remaining discrepancies and [BVA](../bva/README.md) for test cases.
 
 The rules below define the supported target behavior. Outstanding discrepancies are explicitly identified in the acceptance audit; this document is not a claim that every criterion has passed verification.
 
@@ -57,19 +57,19 @@ The rules below define the supported target behavior. Outstanding discrepancies 
 - An expired active clock produces an opponent win unless the supported mating-material analysis identifies insufficient mating material for the opponent, in which case the result is a draw.
 - Automatic insufficient-material draws include king versus king, king and a single bishop or knight versus king, and positions containing only kings and same-square-color bishops. King and two knights versus king is not automatically drawn on material alone. The analysis uses actual pieces, including promoted pieces.
 - At 100 completed halfmoves without a pawn move or capture, the active player may claim a fifty-move draw. It is not automatic at 100. At 150 such halfmoves, the game automatically draws unless the final move delivers checkmate. Stalemate and insufficient material are also evaluated before the automatic move-count draw. A pawn move or capture removes claim eligibility by resetting the counter.
-- Either player may resign with explicit confirmation. The opponent wins unless the supported material analysis identifies insufficient mating material, in which case the result is a draw. Timeout takes precedence over late confirmation. Cancellation leaves the game in progress unless another terminal condition has occurred.
+- The active player may resign immediately; White and Black may each resign during their respective turns. The opponent wins unless the supported material analysis identifies insufficient mating material, in which case the result is a draw. Timeout takes precedence if the active clock expires before resignation is processed. There is no resignation confirmation dialog.
 - The active player may offer a draw. The local opponent explicitly accepts or declines in a dialog; an offer alone is not terminal. Acceptance produces a draw only if the game is still in progress and time has not expired. Decline or dismissal does not change turns or board state.
 - All terminal results stop the clocks, preserve history, captures and the last move, clear ordinary selection and prevent further moves. Repeated terminal actions must not overwrite a result or publish duplicate completion notifications. The result is displayed in the chosen language.
 
 ## New game and rematch
 
-- New Game returns to setup, allowing new names and a different time control. Starting a new game during play requires confirmation; cancellation preserves the current session, apart from naturally elapsed time or an independent timeout.
+- New Game is available following termination and returns to setup, allowing new names and a different time control. Neither replay action is available during ongoing play; players may end the current game by resignation or draw by agreement.
 - Rematch is available after termination and preserves names, assigned colors, time control and locale. Both actions create a fresh board, state, clock, controller and views. All initial-state requirements apply, including cleared highlights, history, captures, en passant target and results, and restored castling rights.
 - Retired session timers stop and listeners are released. Old or queued actions must not affect the replacement session.
 
 ## Scope and intentional limitations
 
 - Local two-player play only; no network play, computer opponent, saved games, or tournament administration.
-- Material-based adjudication is the supported approximation for timeout, resignation and insufficient-material results.
+- No threefold/fivefold repetition, draw claims based on an intended but not yet played move, exhaustive dead-position or legal mate-reachability analysis, or persistent draw offers across turns. Material-based adjudication is the supported approximation for timeout, resignation and insufficient-material results.
 - English and French are selected before setup; live language switching is not supported. Localization extensibility and complete translation coverage are verified separately in the maintenance audit.
 - Move history uses the application's coordinate-based algebraic-style notation, not full standard algebraic notation or PGN export.
