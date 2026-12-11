@@ -6,6 +6,8 @@
 
 ![SpotBugs](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/actions/workflows/spotbugs.yml/badge.svg?branch=main)
 
+![PIT Mutation Testing](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/actions/workflows/pitest.yml/badge.svg?branch=main)
+
 ## ⦿ Contributors
 - Larry Ling
 - Raymond Gu
