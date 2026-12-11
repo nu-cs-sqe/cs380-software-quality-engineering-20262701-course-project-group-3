@@ -23,7 +23,7 @@
 
 ## Method: `equals()`
 
-| Test case                   | System under test                                                                  | Expected output      | Implemented? |
-|-----------------------------|------------------------------------------------------------------------------------|----------------------|--------------|
-| TC1: Null equality          | Call `equals()` on a `Location` with null                                            | Returns false        | ✅           |
-| TC2: Different class        | Call `equals()` on a `Location` with a String                                        | Returns false        | ✅           |
+| Test case            | System under test                             | Expected output | Implemented? |
+|----------------------|-----------------------------------------------|-----------------|--------------|
+| TC1: Null equality   | Call `equals()` on a `Location` with null     | Returns false   | ✅           |
+| TC2: Different class | Call `equals()` on a `Location` with a String | Returns false   | ✅           |

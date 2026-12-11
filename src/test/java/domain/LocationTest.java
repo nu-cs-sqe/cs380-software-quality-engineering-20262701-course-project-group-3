@@ -49,4 +49,16 @@ public class LocationTest {
             new Location(Integer.MAX_VALUE, Integer.MAX_VALUE);
         });
     }
+
+    @Test
+    void equals_Null_ReturnsFalse() {
+        Location location = new Location(4, 4);
+        assertFalse(location.equals(null));
+    }
+
+    @Test
+    void equals_DifferentClass_ReturnsFalse() {
+        Location location = new Location(4, 4);
+        assertFalse(location.equals("not a location"));
+    }
 }
