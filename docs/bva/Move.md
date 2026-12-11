@@ -51,7 +51,7 @@ execution is covered in Board.md; castling and en passant execution remain separ
 | TC19: Pawn promotes to Pawn          | Construct a Pawn move promoting to another Pawn           | Throws `IllegalArgumentException` | :white_check_mark: |
 | TC22: Null From Location             | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
 | TC24: Null To Location               | Construct a move with null reference                      | Throws `IllegalArgumentException` | :white_check_mark: |
-| TC24: Null moved piece               | Construct a piece with null reference                     | Throws `IllegalArgumentException` | :white_check_mark: |
+| TC57: Null moved piece               | Construct a piece with null reference                     | Throws `IllegalArgumentException` | :white_check_mark: |
 
 ### Method under test: `getRookMovement()`
 
@@ -69,7 +69,7 @@ execution is covered in Board.md; castling and en passant execution remain separ
 
 |                           | System under test                                           | Expected output             | Implemented?       |
 |---------------------------|-------------------------------------------------------------|-----------------------------|--------------------|
-| TC21: Valid From Location | Construct a move with valid from location; call `getFrom()` | Return Move's from location | :white_check_mark: |
+| TC58: Valid From Location | Construct a move with valid from location; call `getFrom()` | Return Move's from location | :white_check_mark: |
 
 ### Method under test: `getTo()`
 
@@ -109,7 +109,7 @@ execution is covered in Board.md; castling and en passant execution remain separ
 |                        | System under test                                       | Expected output                  | Implemented?       |
 |------------------------|---------------------------------------------------------|----------------------------------|--------------------|
 | TC37: Identical fields | Construct two normal moves with identical fields        | Hash Codes asserted as equal     | :white_check_mark: |
-| TC38: Identical fields | Construct two moves, differing in From and To locations | Hash Codes asserted as not equal | :white_check_mark: |
+| TC38: Different fields | Construct two moves, differing in From and To locations | Hash Codes asserted as not equal | :white_check_mark: |
 
 # Sebastian Pacheco
 
@@ -162,3 +162,13 @@ metadata and geometry on application.
 |--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|--------------------|
 | TC52: Castling notation                    | Construct valid CASTLE metadata for all four color/side combinations                                                                                      | Kingside O-O; queenside O-O-O; notation independent of color                                         | :white_check_mark: |
 | TC53: Castling move equality with metadata | Compare otherwise identical CASTLE moves with equivalent independently constructed RookMovement, different rook source or destination, or absent metadata | Equivalent moves equal with equal hash codes; differing or missing rook metadata makes moves unequal | :white_check_mark: |
+
+## Final maintenance — value semantics
+
+### Method under test: `equals(Object)`, `toAlgebraicNotation()`, `Move(...)`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC54: Equality field partitions | Same instance, distinct equal move, null, unrelated type and one changed field at a time: from, to, mover, capture, promotion, move type, rook metadata and capture location | Only identical fields compare equal; symmetric results | :x: |
+| TC55: King notation | White king e1-f1 in normal move | `Ke1-f1` | :x: |
+| TC56: En passant with final-rank promotion | White pawn moves to row 0 with valid choice and captured pawn, move type EN_PASSANT | Reject combination specifically as en passant with promotion | :x: |

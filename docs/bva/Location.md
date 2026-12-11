@@ -1,22 +1,19 @@
 # BVA Analysis for Location
 
-## Method: `Location()`
+### Method under test: `Location()`
 
-- **TC1: Bottom left corner** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = 0`, `y = 0`
-    - **Expected output**: Location successfully created
-- **TC2: Top right corner** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = 7`, `y = 7`
-    - **Expected output**: Location successfully created
-- **TC3: Bottom left out of bounds** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = -1`, `y = -1`
-    - **Expected output**: `IllegalArgumentException` is thrown
-- **TC4: Top right out of bounds** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = 8`, `y = 8`
-    - **Expected output**: `IllegalArgumentException` is thrown
-- **TC5: Bottom left out of bounds w/ integer min** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = Int.MIN_VALUE`, `y = Int.MIN_VALUE`
-    - **Expected output**: `IllegalArgumentException` is thrown
-- **TC6: Top right out of bounds w/ integer max** ( :white_check_mark: )
-    - **State of the system**: Call `Location()` constructor with `x = Int.MAX_VALUE`, `y = Int.MAX_VALUE`
-    - **Expected output**: `IllegalArgumentException` is thrown
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC1: Top left corner | Call `Location()` constructor with `row = 0`, `col = 0` | Location successfully created | :white_check_mark: |
+| TC2: Bottom right corner | Call `Location()` constructor with `row = 7`, `col = 7` | Location successfully created | :white_check_mark: |
+| TC3: Top left out of bounds | Call `Location()` constructor with `row = -1`, `col = -1` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC4: Bottom right out of bounds | Call `Location()` constructor with `row = 8`, `col = 8` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC5: Top left out of bounds w/ integer min | Call `Location()` constructor with `row = Integer.MIN_VALUE`, `col = Integer.MIN_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
+| TC6: Bottom right out of bounds w/ integer max | Call `Location()` constructor with `row = Integer.MAX_VALUE`, `col = Integer.MAX_VALUE` | `IllegalArgumentException` is thrown | :white_check_mark: |
+
+### Method under test: `Location(int, int)` / `equals(Object)` / `hashCode()` / `toString()`
+
+| Test case | System under test | Expected output | Implemented? |
+|---|---|---|---|
+| TC07: Independent coordinate boundaries | Rows and columns independently at -1, 0, 7 and 8, other coordinate valid | Valid corners/edges retained; out-of-range coordinates throw | :x: |
+| TC08: Value equality | Same object, distinct equal coordinates, different row, different column, null and unrelated type | Equality is reflexive and symmetric; unequal values rejected; equal hash codes and correct string | :x: |
