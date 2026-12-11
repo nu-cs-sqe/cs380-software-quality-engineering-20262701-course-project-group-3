@@ -139,13 +139,19 @@ state.
 
 ## Final maintenance audit (#111)
 
-**Scope:** Only active pieces with at least one legal destination can be selected. Null clicks are ignored; invalid squares and repeated source clicks clear selection. A different movable friendly piece replaces the selection. Canceling promotion remains a distinct interaction that preserves selection. Resignation is immediate for the active player; terminal actions must not publish duplicate status events.
+**Scope:** Only active pieces with at least one legal destination can be selected. Null clicks are ignored; invalid
+squares and repeated source clicks clear selection. A different movable friendly piece replaces the selection. Canceling
+promotion remains a distinct interaction that preserves selection. Resignation is immediate for the active player;
+terminal actions must not publish duplicate status events.
 
-**BVA / equivalence partitions:** Null versus on-board click; zero versus positive legal destinations; no selection versus existing selection; same versus different source; both active colors; in-progress versus terminal game. Off-board coordinates cannot be constructed as `Location`. Use real domain objects and a strict EasyMock listener to verify the absence of extra events.
+**BVA / equivalence partitions:** Null versus on-board click; zero versus positive legal destinations; no selection
+versus existing selection; same versus different source; both active colors; in-progress versus terminal game. Off-board
+coordinates cannot be constructed as `Location`. Use real domain objects and a strict EasyMock listener to verify the
+absence of extra events.
 
-| Test case | System under test | Expected output | Implemented? |
-| --- | --- | --- | --- |
-| TC38: Null click | No selection or selected pawn; null input | Ignore; preserve selection and game state | :white_check_mark: |
-| TC39: Unselectable square | Empty square, opponent piece, or blocked friendly piece; both colors; with or without selection | No selection or destinations; no domain mutation; no callbacks | :white_check_mark: |
-| TC40: Repeated source | Select pawn, switch to knight, click knight again; both colors | Valid selection switches; repeated click clears both selection and destinations; no move or callbacks | :white_check_mark: |
-| TC41: Repeated resignation | Resign twice or resign after agreed draw; both active colors | Exactly one status notification for the original terminal transition; no result overwrite, no move or turn event | :white_check_mark: |
+| Test case                  | System under test                                                                               | Expected output                                                                                                  | Implemented?       |
+|----------------------------|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|--------------------|
+| TC38: Null click           | No selection or selected pawn; null input                                                       | Ignore; preserve selection and game state                                                                        | :white_check_mark: |
+| TC39: Unselectable square  | Empty square, opponent piece, or blocked friendly piece; both colors; with or without selection | No selection or destinations; no domain mutation; no callbacks                                                   | :white_check_mark: |
+| TC40: Repeated source      | Select pawn, switch to knight, click knight again; both colors                                  | Valid selection switches; repeated click clears both selection and destinations; no move or callbacks            | :white_check_mark: |
+| TC41: Repeated resignation | Resign twice or resign after agreed draw; both active colors                                    | Exactly one status notification for the original terminal transition; no result overwrite, no move or turn event | :white_check_mark: |

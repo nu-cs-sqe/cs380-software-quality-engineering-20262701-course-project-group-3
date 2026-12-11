@@ -18,4 +18,4 @@ The [class diagram](chess-system-design.puml) describes the implemented architec
 3. Timeout: the statistics view polls the controller, which asks the state to checkpoint the clock and adjudicate expiration. A new terminal result is published to the listeners.
 4. Replay: the statistics view invokes the configured session action, releases the timer and listeners, closes the old window and opens setup or creates a fresh session with the previous configuration.
 
-The diagram documents implemented structure, not proof of acceptance-criteria compliance. See [requirements and audit](../requirements/acceptance-audit.md) for open functional discrepancies.
+See [Game Rules and Requirements](../requirements/game-rules.md) for supported gameplay behavior.

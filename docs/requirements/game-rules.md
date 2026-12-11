@@ -1,8 +1,7 @@
 # Chess Game Rules and Requirements
 
-This document describes the supported local two-player chess game. The primary user stories are [#3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [#36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), and [#86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86). See [acceptance audit](acceptance-audit.md) for remaining discrepancies and [BVA](../bva/README.md) for test cases.
+This document describes the supported local two-player chess game. The primary user stories are [#3](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/3), [#36](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/36), and [#86](https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-3/issues/86). See [BVA](../bva/README.md) for test cases.
 
-The rules below define the supported target behavior. Outstanding discrepancies are explicitly identified in the acceptance audit; this document is not a claim that every criterion has passed verification.
 
 ## Game setup
 
