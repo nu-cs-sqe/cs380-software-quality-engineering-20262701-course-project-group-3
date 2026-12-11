@@ -240,7 +240,6 @@ public class MoveTest {
         });
     }
 
-
     @Test
     void constructor_EnPassantMoveWithPromotion_ThrowsIllegalArgumentException() {
         Location from = new Location(1, 4);
@@ -765,5 +764,88 @@ public class MoveTest {
         assertFalse(original.equals(differentDestination));
         assertFalse(original.equals(absent));
         assertFalse(absent.equals(original));
+    }
+
+    @Test
+    void equals_NullOrDifferentClass_ReturnsFalse() {
+        Move move = new Move(
+                new Location(6, 4),
+                new Location(5, 4),
+                new Pawn(PieceColor.WHITE),
+                null, null, MoveType.NORMAL);
+
+        assertFalse(move.equals(null));
+        assertFalse(move.equals("not a Move"));
+    }
+
+    @Test
+    void equals_DifferentToLocation_ReturnsFalse() {
+        Piece pawn = new Pawn(PieceColor.WHITE);
+        Move first = new Move(new Location(6, 4), new Location(5, 4), pawn, null, null, MoveType.NORMAL);
+        Move second = new Move(new Location(6, 4), new Location(4, 4), pawn, null, null, MoveType.NORMAL);
+
+        assertNotEquals(first, second);
+    }
+
+    @Test
+    void equals_DifferentMovedPiece_ReturnsFalse() {
+        Location from = new Location(6, 4);
+        Location to = new Location(5, 4);
+        Move first = new Move(from, to, new Pawn(PieceColor.WHITE), null, null, MoveType.NORMAL);
+        Move second = new Move(from, to, new Rook(PieceColor.WHITE), null, null, MoveType.NORMAL);
+
+        assertNotEquals(first, second);
+    }
+
+    @Test
+    void equals_DifferentCapturedPiece_ReturnsFalse() {
+        Location from = new Location(6, 4);
+        Location to = new Location(5, 4);
+        Piece movedPiece = new Pawn(PieceColor.WHITE);
+
+        Move withoutCapture = new Move(from, to, movedPiece, null, null, MoveType.NORMAL);
+        Move withCapture = new Move(from, to, movedPiece, new Pawn(PieceColor.BLACK), null, MoveType.NORMAL);
+
+        assertFalse(withoutCapture.equals(withCapture));
+        assertFalse(withCapture.equals(withoutCapture));
+    }
+
+    @Test
+    void equals_DifferentPromotion_ReturnsFalse() {
+        Location from = new Location(1, 4);
+        Location to = new Location(0, 4);
+        Piece pawn = new Pawn(PieceColor.WHITE);
+
+        Move queen = new Move(from, to, pawn, null, PieceType.QUEEN, MoveType.NORMAL);
+        Move rook = new Move(from, to, pawn, null, PieceType.ROOK, MoveType.NORMAL);
+
+        assertNotEquals(queen, rook);
+    }
+
+    @Test
+    void equals_DifferentMoveType_ReturnsFalse() {
+        Location from = new Location(7, 4);
+        Location to = new Location(7, 6);
+        Piece king = new King(PieceColor.WHITE);
+
+        Move normal = new Move(from, to, king, null, null, MoveType.NORMAL);
+        Move castle = new Move(from, to, king, null, null, MoveType.CASTLE);
+
+        assertNotEquals(normal, castle);
+    }
+
+    @Test
+    void equals_DifferentCapturedLocation_ReturnsFalse() {
+        Piece whitePawn = new Pawn(PieceColor.WHITE);
+        Piece blackPawn = new Pawn(PieceColor.BLACK);
+        Location from = new Location(3, 4);
+        Location to = new Location(2, 5);
+
+        Move first = new Move(from, to, whitePawn, blackPawn, null,
+                MoveType.EN_PASSANT, null, new Location(3, 5));
+        Move second = new Move(from, to, whitePawn, blackPawn, null,
+                MoveType.EN_PASSANT, null, new Location(3, 4));
+
+        assertNotEquals(first, second);
     }
 }
