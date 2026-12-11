@@ -88,33 +88,31 @@ public final class Move {
     private static void validateSpecialMove(
             MoveType moveType, Piece movedPiece, Piece capturedPiece,
             PieceType promotion) {
-        switch (moveType) {
-            case NORMAL:
-                break;
-            case CASTLE:
-                if (promotion != null) {
-                    throw new IllegalArgumentException("Castling cannot include promotion");
-                }
-                if (capturedPiece != null) {
-                    throw new IllegalArgumentException("Castling cannot capture pieces");
-                }
-                if (!(movedPiece instanceof King)) {
-                    throw new IllegalArgumentException("Only kings can castle");
-                }
-                break;
-            case EN_PASSANT:
-                if (!(capturedPiece instanceof Pawn)) {
-                    throw new IllegalArgumentException("En passant requires a captured pawn");
-                }
-                if (!(movedPiece instanceof Pawn)) {
-                    throw new IllegalArgumentException("Only pawns can perform en passant");
-                }
-                if (promotion != null) {
-                    throw new IllegalArgumentException("En passant cannot include promotion");
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported move type");
+
+        if (moveType == MoveType.CASTLE) {
+            if (promotion != null) {
+                throw new IllegalArgumentException("Castling cannot include promotion");
+            }
+            if (capturedPiece != null) {
+                throw new IllegalArgumentException("Castling cannot capture pieces");
+            }
+            if (!(movedPiece instanceof King)) {
+                throw new IllegalArgumentException("Only kings can castle");
+            }
+
+            return;
+        }
+
+        if (moveType == MoveType.EN_PASSANT) {
+            if (!(capturedPiece instanceof Pawn)) {
+                throw new IllegalArgumentException("En passant requires a captured pawn");
+            }
+            if (!(movedPiece instanceof Pawn)) {
+                throw new IllegalArgumentException("Only pawns can perform en passant");
+            }
+            if (promotion != null) {
+                throw new IllegalArgumentException("En passant cannot include promotion");
+            }
         }
     }
 
